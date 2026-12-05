@@ -188,11 +188,43 @@ static void clockpopup(HWND w) {
 }
 static void word(BYTE FAR **p,unsigned v){*(*p)++=(BYTE)v;*(*p)++=(BYTE)(v>>8);}
 static void dword(BYTE FAR **p,DWORD v){word(p,(unsigned)v);word(p,(unsigned)(v>>16));}
+/* Optional seven-pixel face for the two small dialogs only. Keep stock
+   System when it is already larger or the optional file is not installed. */
+static HFONT dialogFace;
+static char dialogFontPath[144];
+static int dialogFontTried;
+static HFONT dialogfont(HWND w) {
+ HDC dc;HFONT stock,old,tryfont;TEXTMETRIC tm;char face[32];HFILE f;
+ stock=(HFONT)GetStockObject(SYSTEM_FONT);
+ if(dialogFace)return dialogFace;
+ if(dialogFontTried)return stock;
+ dialogFontTried=1;
+ dc=GetDC(w);if(!dc)return stock;
+ old=(HFONT)SelectObject(dc,stock);
+ if(!GetTextMetrics(dc,&tm)||tm.tmHeight!=6){SelectObject(dc,old);ReleaseDC(w,dc);return stock;}
+ if(!GetWindowsDirectory(dialogFontPath,sizeof(dialogFontPath)-13)){SelectObject(dc,old);ReleaseDC(w,dc);return stock;}
+ lstrcat(dialogFontPath,"\\TSUI7.FON");
+ f=_lopen(dialogFontPath,OF_READ);
+ if(f==HFILE_ERROR){SelectObject(dc,old);ReleaseDC(w,dc);return stock;}
+ _lclose(f);
+ if(AddFontResource(dialogFontPath)){
+  tryfont=CreateFont(7,0,0,0,700,0,0,0,ANSI_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,DEFAULT_QUALITY,VARIABLE_PITCH|FF_SWISS,"Tandy Dialog");
+  if(tryfont){
+   SelectObject(dc,tryfont);
+   if(GetTextMetrics(dc,&tm)&&tm.tmHeight==7&&GetTextFace(dc,sizeof(face),face)&&!lstrcmpi(face,"Tandy Dialog"))dialogFace=tryfont;
+   SelectObject(dc,stock);
+   if(!dialogFace)DeleteObject(tryfont);
+  }
+  if(!dialogFace)RemoveFontResource(dialogFontPath);
+ }
+ SelectObject(dc,old);ReleaseDC(w,dc);
+ return dialogFace?dialogFace:stock;
+}
 static int exitInset;
 BOOL FAR PASCAL ExitProc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
  HDC dc;HFONT font,old;TEXTMETRIC tm;PAINTSTRUCT ps;RECT r,c;
  int ww,hh,exitW,cancelW,line,gap,buttonY,buttonH,bodyW;
- font=(HFONT)GetStockObject(SYSTEM_FONT);
+ font=dialogfont(w);
  if(m==WM_INITDIALOG){
   dc=GetDC(w);if(!dc){EndDialog(w,IDCANCEL);return TRUE;}
   old=(HFONT)SelectObject(dc,font);
@@ -522,7 +554,7 @@ BOOL FAR PASCAL RunProc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
  int ww,hh,n,i,editY,editHeight,browseY,actionsY,buttonHeight,runW,cancelW,browseW,gap,border;
  HBRUSH editBrush;
  UINT result;char cmd[128],error[17];
- font=(HFONT)GetStockObject(SYSTEM_FONT);
+ font=dialogfont(w);
  if(m==WM_INITDIALOG){
   runStatus[0]=0;
   dc=GetDC(w);if(!dc){EndDialog(w,IDCANCEL);return TRUE;}
@@ -698,5 +730,6 @@ int PASCAL WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show) {
   if(msg.message==WM_SYSKEYDOWN&&msg.wParam=='S'){popup(w);continue;}
   TranslateMessage(&msg);DispatchMessage(&msg);
  }
+ if(dialogFace){DeleteObject(dialogFace);RemoveFontResource(dialogFontPath);}
  return msg.wParam;
 }
