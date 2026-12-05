@@ -5,6 +5,7 @@
 #include "TNOTICE.H"
 #include "TSDATE.H"
 #include "DTCORE.H"
+#include "TSDLG.H"
 
 #define DATE_WIDTH 128
 #define DATE_HEIGHT 164
@@ -16,7 +17,7 @@
 
 static HINSTANCE dateInstance;
 static HWND dateWindow;
-static int dateBusy, dateApplying, dateLoaded, dateClosing;
+static int dateBusy, dateApplying, dateLoaded, dateClosing, dateGap, dateLine, dateTimeY, dateNoteY;
 static char loadedDate[11], loadedTime[9];
 
 static int readClock(void *context, DTVALUE *v)
@@ -138,27 +139,40 @@ BOOL FAR PASCAL DateProc(HWND w, UINT m, WPARAM wp, LPARAM lp)
     HFONT oldfont;
     PAINTSTRUCT ps;
     HWND child;
-    int ww, hh;
+    int ww, hh, editH, dateY, timeY, reloadY, action, reload, apply, cancel, bh;
+    TSDLG sizes;
     if (m == WM_INITDIALOG) {
         dateWindow = w;
+        tsdlgOpen(w,&sizes);
+        dateGap=sizes.gap;dateLine=sizes.line;bh=sizes.button;
+        reload=tsdlgButton(&sizes,"Reload");apply=tsdlgButton(&sizes,"Apply");cancel=tsdlgButton(&sizes,"Cancel");
+        tsdlgClose(w,&sizes);
+        if(apply+cancel+3*dateGap>DATE_WIDTH)apply-=dateGap;
+        editH=dateLine+8;
+        dateY=2*dateGap+dateLine;
+        dateTimeY=dateY+editH+dateGap;
+        timeY=dateTimeY+dateLine+dateGap;
+        reloadY=timeY+editH+dateGap;
+        dateNoteY=reloadY+bh+dateGap;
+        action=dateNoteY+2*dateLine+2*dateGap;
         GetWindowRect(w, &r); GetClientRect(w, &c);
         ww = DATE_WIDTH + r.right - r.left - c.right;
-        hh = DATE_HEIGHT + r.bottom - r.top - c.bottom;
+        hh = action+bh+dateGap + r.bottom - r.top - c.bottom;
         if (ww > GetSystemMetrics(SM_CXSCREEN) || hh > GetSystemMetrics(SM_CYSCREEN)) {
             EndDialog(w, IDCANCEL); return TRUE;
         }
         SetWindowPos(w, NULL, (GetSystemMetrics(SM_CXSCREEN) - ww) / 2,
                      (GetSystemMetrics(SM_CYSCREEN) - hh) / 2, ww, hh, SWP_NOZORDER);
         if (!makeControl(w, "EDIT", "", WS_BORDER | ES_AUTOHSCROLL,
-                         6, 20, 116, 18, DATE_EDIT) ||
+                         dateGap,dateY,DATE_WIDTH-2*dateGap,editH,DATE_EDIT) ||
             !makeControl(w, "EDIT", "", WS_BORDER | ES_AUTOHSCROLL,
-                         6, 58, 116, 18, TIME_EDIT) ||
-            !makeControl(w, "BUTTON", "&Reload current", BS_PUSHBUTTON,
-                         6, 80, 116, 20, DATE_RELOAD) ||
+                         dateGap,timeY,DATE_WIDTH-2*dateGap,editH,TIME_EDIT) ||
+            !makeControl(w, "BUTTON", "&Reload", BS_PUSHBUTTON,
+                         dateGap,reloadY,reload,bh,DATE_RELOAD) ||
             !makeControl(w, "BUTTON", "&Apply", BS_PUSHBUTTON,
-                         6, 140, 54, 20, DATE_APPLY) ||
+                         dateGap,action,apply,bh,DATE_APPLY) ||
             !makeControl(w, "BUTTON", "&Cancel", BS_DEFPUSHBUTTON,
-                         68, 140, 54, 20, IDCANCEL)) {
+                         DATE_WIDTH-dateGap-cancel,action,cancel,bh,IDCANCEL)) {
             EndDialog(w, IDCANCEL); return TRUE;
         }
         SendDlgItemMessage(w, DATE_EDIT, EM_LIMITTEXT, FIELD_MAX, 0L);
@@ -172,10 +186,10 @@ BOOL FAR PASCAL DateProc(HWND w, UINT m, WPARAM wp, LPARAM lp)
         dc = BeginPaint(w, &ps);
         oldfont = SelectObject(dc, GetStockObject(SYSTEM_FIXED_FONT));
         SetBkMode(dc, TRANSPARENT); SetTextColor(dc, GetSysColor(COLOR_WINDOWTEXT));
-        TextOut(dc, 6, 2, "YYYY-MM-DD", 10);
-        TextOut(dc, 6, 40, "HH:MM:SS 24h", 12);
-        TextOut(dc, 6, 104, "Apply changes", 13);
-        TextOut(dc, 6, 120, "system clock.", 13);
+        TextOut(dc,dateGap,dateGap, "YYYY-MM-DD", 10);
+        TextOut(dc,dateGap,dateTimeY, "HH:MM:SS 24h", 12);
+        TextOut(dc,dateGap,dateNoteY, "Apply changes", 13);
+        TextOut(dc,dateGap,dateNoteY+dateLine+dateGap, "system clock.", 13);
         SelectObject(dc, oldfont); EndPaint(w, &ps); return TRUE;
     }
     if (m == WM_COMMAND) {

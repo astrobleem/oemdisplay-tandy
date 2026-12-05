@@ -13,7 +13,9 @@
 #include "TSHOLD.H"
 #include "TSCP.H"
 #include "TSMENU.H"
+#include "TSBAR.H"
 #include "LTWUI.H"
+#include "TSDLG.H"
 #define START 1
 #define FIRSTAPP 20
 #define EXITWIN 40
@@ -26,6 +28,9 @@
 #define SAVERSETUP 48
 #define SYSTEMMENU 49
 #define SETTINGSMENU 50
+#define DISPLAYWIDTH 52
+#define PANTOGGLE 53
+#define PANOPTIONS 54
 #define STARTBOOT (WM_USER+3)
 #define OPENSYSTEM (WM_USER+4)
 #define OPENPROGRAMS (WM_USER+5)
@@ -48,7 +53,24 @@ static char *masks[]={"*.EXE","*.COM","*.BAT","*.PIF"};
 #define BROWSE_FILTERS (sizeof(masks)/sizeof(masks[0]))
 static HINSTANCE instance;
 static HWND start;
-static int primaryShell, shellMode, width, barHeight=22, minute=-1;
+static int primaryShell, shellMode, width, screenHeight, minute=-1;
+static TSBAR bar;
+/* Also works on Win3.0, which has no WM_DISPLAYCHANGE. */
+static void barlayout(HWND w) {
+ width=GetSystemMetrics(SM_CXSCREEN);screenHeight=GetSystemMetrics(SM_CYSCREEN);
+ TSBarMeasure(w,width,&bar);
+ if(w){
+  SetWindowPos(w,NULL,0,screenHeight-bar.height,width,bar.height,SWP_NOZORDER|SWP_NOACTIVATE);
+  if(start){
+   SendMessage(start,WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FONT),0L);
+   MoveWindow(start,bar.inset,bar.inset,bar.buttonWidth,bar.buttonHeight,TRUE);
+  }
+  InvalidateRect(w,NULL,TRUE);
+ }
+}
+static void checkbar(HWND w) {
+ if(width!=GetSystemMetrics(SM_CXSCREEN)||screenHeight!=GetSystemMetrics(SM_CYSCREEN))barlayout(w);
+}
 static int systemQueued,programsQueued;
 static char clockText[6]="--:--";
 static char *names[]={"&Program Mgr"};
@@ -69,7 +91,7 @@ static void clockread(HWND w) {
  if(v==minute)return;minute=v;
  clockText[0]=(char)('0'+now.hour/10);clockText[1]=(char)('0'+now.hour%10);
  clockText[2]=':';clockText[3]=(char)('0'+now.minute/10);clockText[4]=(char)('0'+now.minute%10);
- r.left=width-45;r.top=0;r.right=width;r.bottom=barHeight;InvalidateRect(w,&r,TRUE);
+ r.left=width-bar.clockWidth;r.top=0;r.right=width;r.bottom=bar.height;InvalidateRect(w,&r,TRUE);
 }
 static void launch(HWND w,int i) {
  UINT result;HWND manager;char message[80];
@@ -106,8 +128,53 @@ static int popupheight(HWND w,HMENU menu) {
  }
  return height;
 }
+static HWND panowner(void) {
+ HWND h=FindWindow("XTPan",NULL);
+ if(!h)h=FindWindow("XYOverviewControl",NULL);
+ if(!h)h=FindWindow("CGAPan",NULL);
+ if(!h)h=FindWindow("CGASlide",NULL);
+ return h;
+}
+static BOOL displaytool(char *name,char *path) {
+ OFSTRUCT of;int n=GetWindowsDirectory(path,120);
+ if(!n||n>115)return FALSE;
+ if(path[n-1]!='\\')lstrcat(path,"\\");
+ lstrcat(path,name);
+ return OpenFile(path,&of,OF_EXIST)!=HFILE_ERROR;
+}
+static BOOL livewidth(void) {
+ HMODULE d=GetModuleHandle("DISPLAY");
+ return d&&GetProcAddress(d,"LayoutProbe")!=NULL;
+}
+static void displayitems(HMENU menu) {
+ HMENU d;char path[144];int pan,available;
+ d=CreatePopupMenu();if(!d)return;
+ available=livewidth()&&displaytool("WINVIEW.EXE",path);pan=panowner()!=NULL;
+ AppendMenu(d,MF_STRING|(available?0:MF_GRAYED),DISPLAYWIDTH,"&Resolution...");
+ available=displaytool("PANCFG.EXE",path);
+ AppendMenu(d,MF_STRING|(available?0:MF_GRAYED)|(pan?MF_CHECKED:0),PANTOGGLE,"&Panning");
+ AppendMenu(d,MF_STRING|(available&&pan?0:MF_GRAYED),PANOPTIONS,"Panning &options...");
+ if(!AppendMenu(menu,MF_POPUP,(UINT)d,"Displa&y"))DestroyMenu(d);
+}
+static void displaycommand(HWND w,int command) {
+ char path[144];HWND panel=FindWindow("ViewQaPanel","Tandy Width"),pan=panowner();
+ if(command==DISPLAYWIDTH){
+  if(panel){SetActiveWindow(panel);return;}
+  if(pan){TinyNotice(w,instance,"Resolution","Turn panning off\nfirst.");return;}
+  if(!livewidth()||!displaytool("WINVIEW.EXE",path))return;
+  lstrcat(path," /KEEP");
+ }else{
+  if(panel){TinyNotice(w,instance,"Panning","Close Resolution\nfirst.");return;}
+  if(!displaytool("PANCFG.EXE",path))return;
+  if(command==PANOPTIONS){if(!pan)return;lstrcat(path," SETTINGS");}
+  else if(pan)lstrcat(path," OFF");
+  else lstrcat(path," ON");
+ }
+ if(WinExec(path,SW_SHOWNORMAL)<32)TinyNotice(w,instance,"Display","Cannot start\ndisplay tool.");
+}
 static void settingsitems(HMENU menu) {
  TSControlMenu(menu);
+ displayitems(menu);
  AppendMenu(menu,MF_SEPARATOR,0,NULL);
  AppendMenu(menu,MF_STRING,SAVERSETUP,"Screen sa&ver...");
 }
@@ -170,18 +237,70 @@ static void clockpopup(HWND w) {
 }
 static void word(BYTE FAR **p,unsigned v){*(*p)++=(BYTE)v;*(*p)++=(BYTE)(v>>8);}
 static void dword(BYTE FAR **p,DWORD v){word(p,(unsigned)v);word(p,(unsigned)(v>>16));}
+/* Optional seven-pixel face for the two small dialogs only. Keep stock
+   System when it is already larger or the optional file is not installed. */
+static HFONT dialogFace;
+static char dialogFontPath[144];
+static int dialogFontTried;
+static HFONT dialogfont(HWND w) {
+ HDC dc;HFONT stock,old,tryfont;TEXTMETRIC tm;char face[32];HFILE f;
+ stock=(HFONT)GetStockObject(SYSTEM_FONT);
+ if(dialogFace)return dialogFace;
+ if(dialogFontTried)return stock;
+ dialogFontTried=1;
+ dc=GetDC(w);if(!dc)return stock;
+ old=(HFONT)SelectObject(dc,stock);
+ if(!GetTextMetrics(dc,&tm)||tm.tmHeight!=6){SelectObject(dc,old);ReleaseDC(w,dc);return stock;}
+ if(!GetWindowsDirectory(dialogFontPath,sizeof(dialogFontPath)-13)){SelectObject(dc,old);ReleaseDC(w,dc);return stock;}
+ lstrcat(dialogFontPath,"\\TSUI7.FON");
+ f=_lopen(dialogFontPath,OF_READ);
+ if(f==HFILE_ERROR){SelectObject(dc,old);ReleaseDC(w,dc);return stock;}
+ _lclose(f);
+ if(AddFontResource(dialogFontPath)){
+  tryfont=CreateFont(7,0,0,0,700,0,0,0,ANSI_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,DEFAULT_QUALITY,VARIABLE_PITCH|FF_SWISS,"Tandy Dialog");
+  if(tryfont){
+   SelectObject(dc,tryfont);
+   if(GetTextMetrics(dc,&tm)&&tm.tmHeight==7&&GetTextFace(dc,sizeof(face),face)&&!lstrcmpi(face,"Tandy Dialog"))dialogFace=tryfont;
+   SelectObject(dc,stock);
+   if(!dialogFace)DeleteObject(tryfont);
+  }
+  if(!dialogFace)RemoveFontResource(dialogFontPath);
+ }
+ SelectObject(dc,old);ReleaseDC(w,dc);
+ return dialogFace?dialogFace:stock;
+}
+static int exitInset;
 BOOL FAR PASCAL ExitProc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
- HDC dc;PAINTSTRUCT ps;RECT r,c;int ww,hh;
+ HDC dc;HFONT font,old;TEXTMETRIC tm;PAINTSTRUCT ps;RECT r,c;
+ int ww,hh,exitW,cancelW,line,gap,buttonY,buttonH,bodyW;
+ font=dialogfont(w);
  if(m==WM_INITDIALOG){
-  GetWindowRect(w,&r);GetClientRect(w,&c);ww=128+r.right-r.left-c.right;hh=58+r.bottom-r.top-c.bottom;
-  SetWindowPos(w,NULL,(GetSystemMetrics(SM_CXSCREEN)-ww)/2,(GetSystemMetrics(SM_CYSCREEN)-hh)/2,ww,hh,SWP_NOZORDER);
-  MoveWindow(GetDlgItem(w,IDOK),6,32,54,20,TRUE);MoveWindow(GetDlgItem(w,IDCANCEL),68,32,54,20,TRUE);
-  SendMessage(GetDlgItem(w,IDOK),WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FIXED_FONT),0L);
-  SendMessage(GetDlgItem(w,IDCANCEL),WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FIXED_FONT),0L);
+  dc=GetDC(w);if(!dc){EndDialog(w,IDCANCEL);return TRUE;}
+  old=(HFONT)SelectObject(dc,font);
+  if(!GetTextMetrics(dc,&tm)){
+   SelectObject(dc,old);ReleaseDC(w,dc);EndDialog(w,IDCANCEL);return TRUE;
+  }
+  line=tm.tmHeight+tm.tmExternalLeading;
+  gap=tm.tmAveCharWidth/2;if(gap<3)gap=3;
+  bodyW=LOWORD(GetTextExtent(dc,"Exit Windows?",13))+2*gap;
+  exitW=LOWORD(GetTextExtent(dc,"Exit",4))+4*gap;
+  cancelW=LOWORD(GetTextExtent(dc,"Cancel",6))+4*gap;
+  SelectObject(dc,old);ReleaseDC(w,dc);
+  ww=exitW+cancelW+3*gap;if(ww<bodyW)ww=bodyW;
+  exitInset=gap;buttonY=2*gap+line;buttonH=line+6;
+  GetWindowRect(w,&r);GetClientRect(w,&c);
+  hh=buttonY+buttonH+gap+r.bottom-r.top-c.bottom;
+  bodyW=ww+r.right-r.left-c.right;
+  SetWindowPos(w,NULL,(GetSystemMetrics(SM_CXSCREEN)-bodyW)/2,(GetSystemMetrics(SM_CYSCREEN)-hh)/2,bodyW,hh,SWP_NOZORDER);
+  MoveWindow(GetDlgItem(w,IDOK),gap,buttonY,exitW,buttonH,TRUE);
+  MoveWindow(GetDlgItem(w,IDCANCEL),ww-gap-cancelW,buttonY,cancelW,buttonH,TRUE);
+  SendMessage(GetDlgItem(w,IDOK),WM_SETFONT,(WPARAM)font,0L);
+  SendMessage(GetDlgItem(w,IDCANCEL),WM_SETFONT,(WPARAM)font,0L);
   SendMessage(w,DM_SETDEFID,IDCANCEL,0L);
   SetFocus(GetDlgItem(w,IDCANCEL));return FALSE;
  }
- if(m==WM_PAINT){dc=BeginPaint(w,&ps);SelectObject(dc,GetStockObject(SYSTEM_FIXED_FONT));SetBkMode(dc,TRANSPARENT);TextOut(dc,8,8,"Exit Windows?",13);EndPaint(w,&ps);return TRUE;}
+ if(m==WM_PAINT){dc=BeginPaint(w,&ps);old=(HFONT)SelectObject(dc,font);SetBkMode(dc,TRANSPARENT);
+  TextOut(dc,exitInset,exitInset,"Exit Windows?",13);SelectObject(dc,old);EndPaint(w,&ps);return TRUE;}
  if(m==WM_COMMAND&&(wp==IDOK||wp==IDCANCEL)){EndDialog(w,wp);return TRUE;}
  if(m==WM_CLOSE){EndDialog(w,IDCANCEL);return TRUE;}return FALSE;
 }
@@ -397,21 +516,23 @@ static void browsefinish(HWND w,int result) {
  browsepaint(w,1);browsefinishwork(w,result);browsepaint(w,0);
 }
 BOOL FAR PASCAL BrowseProc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
- HWND child;RECT r,c;int i,n,clientWidth,ww,hh;char item[144],cwd[144];
+ HWND child;RECT r,c;int i,n,clientWidth,ww,hh,openW,upW,bh;char item[144],cwd[144];
+ TSDLG sizes;
  /* USER may route Enter through the default ID even with Up focused. */
  if(m==WM_COMMAND&&wp==IDOK&&!lp&&GetFocus()==GetDlgItem(w,BROWSEUP))wp=BROWSEUP;
  if(m==WM_INITDIALOG){
   browseBusy=0;browseValid=0;browseListed[0]=0;TSNamesEnd();
+  tsdlgOpen(w,&sizes);upW=tsdlgButton(&sizes,"^");openW=tsdlgButton(&sizes,"Open");bh=sizes.button;tsdlgClose(w,&sizes);
   clientWidth=GetSystemMetrics(SM_CXSCREEN)-32;if(clientWidth<128)clientWidth=128;if(clientWidth>288)clientWidth=288;
   GetWindowRect(w,&r);GetClientRect(w,&c);ww=clientWidth+r.right-r.left-c.right;hh=BROWSEHEIGHT+r.bottom-r.top-c.bottom;
   SetWindowPos(w,NULL,(GetSystemMetrics(SM_CXSCREEN)-ww)/2,(GetSystemMetrics(SM_CYSCREEN)-hh)/2,ww,hh,SWP_NOZORDER);
-  CreateWindow("BUTTON","^",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,6,4,18,16,w,(HMENU)BROWSEUP,instance,NULL);
-  CreateWindow("STATIC","",WS_CHILD|WS_VISIBLE|WS_BORDER|SS_LEFT,28,4,clientWidth-34,16,w,(HMENU)PATHBOX,instance,NULL);
-  CreateWindow("COMBOBOX","",WS_CHILD|WS_VISIBLE|WS_TABSTOP|CBS_DROPDOWNLIST|WS_VSCROLL,6,23,clientWidth-60,64,w,(HMENU)FILTER,instance,NULL);
+  CreateWindow("BUTTON","^",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,6,4,upW,bh,w,(HMENU)BROWSEUP,instance,NULL);
+  CreateWindow("STATIC","",WS_CHILD|WS_VISIBLE|WS_BORDER|SS_LEFT,upW+10,4,clientWidth-upW-16,16,w,(HMENU)PATHBOX,instance,NULL);
+  CreateWindow("COMBOBOX","",WS_CHILD|WS_VISIBLE|WS_TABSTOP|CBS_DROPDOWNLIST|WS_VSCROLL,6,23,clientWidth-openW-16,64,w,(HMENU)FILTER,instance,NULL);
   CreateWindow("LISTBOX","",WS_CHILD|WS_VISIBLE|WS_TABSTOP|WS_BORDER|WS_VSCROLL|WS_HSCROLL|LBS_NOTIFY,6,45,clientWidth-12,96,w,(HMENU)FILELIST,instance,NULL);
   CreateWindow("LISTBOX","",WS_CHILD,0,0,0,0,w,(HMENU)NATIVELIST,instance,NULL);
   CreateWindow("STATIC","",WS_CHILD|WS_VISIBLE|WS_BORDER|SS_LEFT,6,146,clientWidth-12,16,w,(HMENU)SHORTBOX,instance,NULL);
-  CreateWindow("BUTTON","&Open",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_DEFPUSHBUTTON,clientWidth-50,23,44,18,w,(HMENU)IDOK,instance,NULL);
+  CreateWindow("BUTTON","&Open",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_DEFPUSHBUTTON,clientWidth-openW-6,23,openW,bh,w,(HMENU)IDOK,instance,NULL);
   for(i=0;i<7;i++){child=GetDlgItem(w,i==0?PATHBOX:i==1?FILTER:i==2?FILELIST:i==3?IDOK:i==4?BROWSEUP:i==5?NATIVELIST:SHORTBOX);if(!child){EndDialog(w,IDCANCEL);return TRUE;}SendMessage(child,WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FIXED_FONT),0L);}
   for(i=0;i<BROWSE_FILTERS;i++)SendDlgItemMessage(w,FILTER,CB_ADDSTRING,0,(LPARAM)(LPSTR)masks[i]);
   SendDlgItemMessage(w,FILTER,CB_SETCURSEL,browseFilter,0L);
@@ -472,30 +593,78 @@ static void computerbrowse(HWND w) {
  if(result<0){TinyNotice(w,instance,"My Computer",result==-2?"Path restore\nfailed.":"Browse failed.");return;}
  if(result)PmLaunch(w,chosen);
 }
+/* Run dimensioned in screen pixels from the same font used for drawing. */
+static int runLeft,runLabelY,runStatusY,runLine,runWidth;
+static RECT runEditFrame;
 static void runstatus(HWND w,char *s) {
- RECT r;lstrcpy(runStatus,s);r.left=0;r.top=66;r.right=128;r.bottom=84;
+ RECT r;lstrcpy(runStatus,s);r.left=0;r.top=runStatusY;r.right=runWidth;r.bottom=runStatusY+runLine;
  InvalidateRect(w,&r,TRUE);SetFocus(GetDlgItem(w,RUNEDIT));
 }
 BOOL FAR PASCAL RunProc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
- RECT r,c;HDC dc;PAINTSTRUCT ps;HWND edit;int ww,hh,n,i;UINT result;char cmd[128],error[17];
+ RECT r,c;HDC dc;PAINTSTRUCT ps;HWND edit;HFONT font,oldFont;TEXTMETRIC tm;
+ int ww,hh,n,i,editY,editHeight,browseY,actionsY,buttonHeight,runW,cancelW,browseW,gap,border;
+ HBRUSH editBrush;
+ UINT result;char cmd[128],error[17];
+ font=dialogfont(w);
  if(m==WM_INITDIALOG){
-  runStatus[0]=0;GetWindowRect(w,&r);GetClientRect(w,&c);
-  ww=128+r.right-r.left-c.right;hh=114+r.bottom-r.top-c.bottom;
+  runStatus[0]=0;
+  dc=GetDC(w);if(!dc){EndDialog(w,IDCANCEL);return TRUE;}
+  oldFont=(HFONT)SelectObject(dc,font);
+  if(!GetTextMetrics(dc,&tm)){
+   SelectObject(dc,oldFont);ReleaseDC(w,dc);EndDialog(w,IDCANCEL);return TRUE;
+  }
+  runLine=tm.tmHeight+tm.tmExternalLeading;
+  gap=tm.tmAveCharWidth/2;if(gap<3)gap=3;
+  border=GetSystemMetrics(SM_CYBORDER);if(border<1)border=1;
+  runW=LOWORD(GetTextExtent(dc,"Run",3))+4*gap;
+  cancelW=LOWORD(GetTextExtent(dc,"Cancel",6))+4*gap;
+  browseW=LOWORD(GetTextExtent(dc,"Browse",6))+4*gap;
+  runWidth=LOWORD(GetTextExtent(dc,"Command:126 max",15))+4*gap;
+  SelectObject(dc,oldFont);ReleaseDC(w,dc);
+  if(runWidth<runW+cancelW+3*gap)runWidth=runW+cancelW+3*gap;
+  if(runWidth<96)runWidth=96;
+  runLeft=gap;runLabelY=gap;
+  editY=runLabelY+runLine+gap;
+  /* Single-line EDIT also needs its inside margins and both borders. */
+  editHeight=runLine+2*border+6;
+  buttonHeight=runLine+2*border+4;
+  browseY=editY+editHeight+gap;
+  runStatusY=browseY+buttonHeight+gap;
+  actionsY=runStatusY+runLine+gap;
+  GetWindowRect(w,&r);GetClientRect(w,&c);
+  ww=runWidth+r.right-r.left-c.right;hh=actionsY+buttonHeight+gap+r.bottom-r.top-c.bottom;
   SetWindowPos(w,NULL,(GetSystemMetrics(SM_CXSCREEN)-ww)/2,(GetSystemMetrics(SM_CYSCREEN)-hh)/2,ww,hh,SWP_NOZORDER);
-  edit=CreateWindow("EDIT","",WS_CHILD|WS_VISIBLE|WS_TABSTOP|WS_BORDER|ES_AUTOHSCROLL,6,20,116,18,w,(HMENU)RUNEDIT,instance,NULL);
-  CreateWindow("BUTTON","&Run",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_DEFPUSHBUTTON,6,88,54,20,w,(HMENU)IDOK,instance,NULL);
-  CreateWindow("BUTTON","&Cancel",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,68,88,54,20,w,(HMENU)IDCANCEL,instance,NULL);
-  CreateWindow("BUTTON","&Browse",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,6,43,70,20,w,(HMENU)BROWSE,instance,NULL);
-  SendDlgItemMessage(w,BROWSE,WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FIXED_FONT),0L);
+  /* Win3.0 single-line EDIT fixes its text at the top of its own client.
+     Draw the outer border separately so the EDIT cannot paint over it. */
+  SetRect(&runEditFrame,runLeft,editY,runWidth-gap,editY+editHeight);
+  edit=CreateWindow("EDIT","",WS_CHILD|WS_VISIBLE|WS_TABSTOP|ES_AUTOHSCROLL,
+        runEditFrame.left+2,runEditFrame.top+4,runEditFrame.right-runEditFrame.left-4,
+        editHeight-6,w,(HMENU)RUNEDIT,instance,NULL);
+  CreateWindow("BUTTON","&Browse",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,runLeft,browseY,browseW,buttonHeight,w,(HMENU)BROWSE,instance,NULL);
+  CreateWindow("BUTTON","&Run",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_DEFPUSHBUTTON,runWidth-2*gap-runW-cancelW,actionsY,runW,buttonHeight,w,(HMENU)IDOK,instance,NULL);
+  CreateWindow("BUTTON","&Cancel",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,runWidth-gap-cancelW,actionsY,cancelW,buttonHeight,w,(HMENU)IDCANCEL,instance,NULL);
   if(!edit||!GetDlgItem(w,IDOK)||!GetDlgItem(w,IDCANCEL)||!GetDlgItem(w,BROWSE)){EndDialog(w,IDCANCEL);return TRUE;}
   SendMessage(edit,EM_LIMITTEXT,RUNMAX+1,0L);
-  SendMessage(edit,WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FIXED_FONT),0L);
-  SendDlgItemMessage(w,IDOK,WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FIXED_FONT),0L);
-  SendDlgItemMessage(w,IDCANCEL,WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FIXED_FONT),0L);
+  SendMessage(edit,WM_SETFONT,(WPARAM)font,0L);
+  SendDlgItemMessage(w,BROWSE,WM_SETFONT,(WPARAM)font,0L);
+  SendDlgItemMessage(w,IDOK,WM_SETFONT,(WPARAM)font,0L);
+  SendDlgItemMessage(w,IDCANCEL,WM_SETFONT,(WPARAM)font,0L);
   SetFocus(edit);return FALSE;
  }
- if(m==WM_PAINT){dc=BeginPaint(w,&ps);SelectObject(dc,GetStockObject(SYSTEM_FIXED_FONT));SetBkMode(dc,TRANSPARENT);
-  TextOut(dc,4,5,"Command:126 max",15);TextOut(dc,4,67,runStatus,lstrlen(runStatus));EndPaint(w,&ps);return TRUE;}
+ if(m==WM_PAINT){dc=BeginPaint(w,&ps);oldFont=(HFONT)SelectObject(dc,font);SetBkMode(dc,TRANSPARENT);
+  TextOut(dc,runLeft,runLabelY,"Command:126 max",15);TextOut(dc,runLeft,runStatusY,runStatus,lstrlen(runStatus));
+  /* Paint only the padding bands, never the EDIT's client pixels. */
+  editBrush=CreateSolidBrush(GetSysColor(COLOR_WINDOW));
+  if(editBrush){
+   r=runEditFrame;InflateRect(&r,-1,-1);c=r;c.bottom=r.top+3;FillRect(dc,&c,editBrush);
+   c=r;c.top=c.bottom-1;FillRect(dc,&c,editBrush);
+   c=r;c.right=c.left+1;FillRect(dc,&c,editBrush);
+   c=r;c.left=c.right-1;FillRect(dc,&c,editBrush);
+   DeleteObject(editBrush);
+  }
+  editBrush=CreateSolidBrush(GetSysColor(COLOR_WINDOWFRAME));
+  if(editBrush){FrameRect(dc,&runEditFrame,editBrush);DeleteObject(editBrush);}
+  SelectObject(dc,oldFont);EndPaint(w,&ps);return TRUE;}
  if(m==WM_COMMAND&&wp==BROWSE){
   edit=GetDlgItem(w,RUNEDIT);n=GetWindowTextLength(edit);if(n>RUNMAX){runstatus(w,"Max 126 chars");return TRUE;}
   GetWindowText(edit,cmd,sizeof(cmd));
@@ -532,18 +701,19 @@ LONG FAR PASCAL WndProc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
  HDC dc;PAINTSTRUCT ps;RECT r;
  switch(m){
  case WM_CREATE:
-  start=CreateWindow("BUTTON","&Start",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,2,2,58,18,w,(HMENU)START,instance,NULL);
+  start=CreateWindow("BUTTON","&Start",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,bar.inset,bar.inset,bar.buttonWidth,bar.buttonHeight,w,(HMENU)START,instance,NULL);
   if(!start)return -1L;
-  SendMessage(start,WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FIXED_FONT),0L);
+  SendMessage(start,WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FONT),0L);
   clockread(w);
   if(!SetTimer(w,1,10000,NULL))lstrcpy(clockText,"NoClk");
   return 0;
  case WM_PAINT:
-  dc=BeginPaint(w,&ps);GetClientRect(w,&r);SelectObject(dc,GetStockObject(SYSTEM_FIXED_FONT));
+  checkbar(w);dc=BeginPaint(w,&ps);GetClientRect(w,&r);SelectObject(dc,GetStockObject(SYSTEM_FONT));
   SetBkMode(dc,TRANSPARENT);SetTextColor(dc,GetSysColor(COLOR_WINDOWTEXT));
-  MoveTo(dc,0,0);LineTo(dc,width,0);TextOut(dc,width-43,7,clockText,5);EndPaint(w,&ps);return 0;
+  MoveTo(dc,0,0);LineTo(dc,width,0);TextOut(dc,r.right-bar.clockPad-(int)LOWORD(GetTextExtent(dc,clockText,5)),(r.bottom-bar.textHeight)/2,clockText,5);EndPaint(w,&ps);return 0;
+ case WM_WININICHANGE:case WM_FONTCHANGE:barlayout(w);return 0;
  case WM_TIMECHANGE:minute=-1;clockread(w);return 0;
- case WM_TIMER:if(wp==HOLD_CLOSE_TIMER){if(TandyHoldCloseTick(w))DestroyWindow(w);}else if(wp==BOOT_TIMER){TandyBootTick(w);TandyHoldRefresh();}else if(wp==1)clockread(w);else if(wp==SAVER_TIMER)TSSaverTick(w);return 0;
+ case WM_TIMER:if(wp==HOLD_CLOSE_TIMER){if(TandyHoldCloseTick(w))DestroyWindow(w);}else if(wp==BOOT_TIMER){TandyBootTick(w);TandyHoldRefresh();}else if(wp==1){checkbar(w);clockread(w);}else if(wp==SAVER_TIMER)TSSaverTick(w);return 0;
  case STARTBOOT:if(primaryShell){TandyBootBegin(w);TSSaverBegin(w,instance);TandyHoldBegin(w,instance);}return 0;
  case HOLD_START:if(TandyHoldRequest(w,lp))popup(w);return 0;
  case OPENSYSTEM:
@@ -555,10 +725,10 @@ LONG FAR PASCAL WndProc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
   programsQueued=0;TSSaverHold(1);if(GetActiveWindow()==w)PmPrograms(w,instance);TSSaverHold(0);TandyHoldMenuDone(1);return 0;
  case WM_INITMENUPOPUP:PmMenuInit((HMENU)wp);return 0;
  case WM_LBUTTONDBLCLK:
-  if((int)LOWORD(lp)>=width-45&&(int)LOWORD(lp)<width&&(int)HIWORD(lp)>=0&&(int)HIWORD(lp)<barHeight){TSSaverHold(1);TandyClock(w,instance);TSSaverHold(0);}
+  if((int)LOWORD(lp)>=width-bar.clockWidth&&(int)LOWORD(lp)<width&&(int)HIWORD(lp)>=0&&(int)HIWORD(lp)<bar.height){TSSaverHold(1);TandyClock(w,instance);TSSaverHold(0);}
   return 0;
  case WM_RBUTTONUP:
-  if((int)LOWORD(lp)>=width-45&&(int)LOWORD(lp)<width&&(int)HIWORD(lp)>=0&&(int)HIWORD(lp)<barHeight)clockpopup(w);
+  if((int)LOWORD(lp)>=width-bar.clockWidth&&(int)LOWORD(lp)<width&&(int)HIWORD(lp)>=0&&(int)HIWORD(lp)<bar.height)clockpopup(w);
   return 0;
  case WM_SETFOCUS:return 0;
  case WM_COMMAND:
@@ -573,6 +743,7 @@ LONG FAR PASCAL WndProc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
    TSSaverHold(1);TSControlPanel(w,instance,wp==CP_OPEN?-1:wp-CP_FIRST);TSSaverHold(0);return 0;
   }
   if(wp>=FIRSTAPP&&wp<FIRSTAPP+1){launch(w,wp-FIRSTAPP);return 0;}
+  if(wp==DISPLAYWIDTH||wp==PANTOGGLE||wp==PANOPTIONS){TSSaverHold(1);displaycommand(w,wp);TSSaverHold(0);return 0;}
   if(wp==RUNAPP){TSSaverHold(1);runcommand(w);TSSaverHold(0);return 0;}
   if(wp==PROGRAMS){
    if(!programsQueued){programsQueued=1;if(!PostMessage(w,OPENPROGRAMS,0,0L))programsQueued=0;}
@@ -597,13 +768,13 @@ int PASCAL WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show) {
  GetWindowsDirectory(ini,sizeof(ini));lstrcat(ini,"\\SYSTEM.INI");
  GetPrivateProfileString("boot","shell","",configured,sizeof(configured),ini);
  if(!lstrcmpi(configured,"TSHELL.EXE")){shellMode=1;primaryShell=1;}
- width=GetSystemMetrics(SM_CXSCREEN);
  if(prev)return 0;
+ barlayout(NULL);
  if(primaryShell)TandyBootCommand(cmd);
  wc.style=CS_DBLCLKS;wc.lpfnWndProc=WndProc;wc.cbClsExtra=0;wc.cbWndExtra=0;wc.hInstance=inst;wc.hIcon=NULL;
  wc.hCursor=LoadCursor(NULL,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_BTNFACE+1);wc.lpszMenuName=NULL;wc.lpszClassName="TandyStart";
  if(!RegisterClass(&wc))return 1;
- w=CreateWindow("TandyStart","Tandy Start",WS_POPUP|WS_VISIBLE,0,GetSystemMetrics(SM_CYSCREEN)-barHeight,width,barHeight,NULL,NULL,inst,NULL);
+ w=CreateWindow("TandyStart","Tandy Start",WS_POPUP|WS_VISIBLE,0,screenHeight-bar.height,width,bar.height,NULL,NULL,inst,NULL);
  if(!w)return 1;ShowWindow(w,SW_SHOWNORMAL);UpdateWindow(w);
  if(primaryShell)PostMessage(w,STARTBOOT,0,0L);else TandyHoldBegin(w,instance);
  while(GetMessage(&msg,NULL,0,0)){
@@ -611,5 +782,6 @@ int PASCAL WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show) {
   if(msg.message==WM_SYSKEYDOWN&&msg.wParam=='S'){popup(w);continue;}
   TranslateMessage(&msg);DispatchMessage(&msg);
  }
+ if(dialogFace){DeleteObject(dialogFace);RemoveFontResource(dialogFontPath);}
  return msg.wParam;
 }

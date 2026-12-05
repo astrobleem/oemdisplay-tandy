@@ -3,6 +3,7 @@
 #include <windows.h>
 #include "TSSVOPT.H"
 #include "TNOTICE.H"
+#include "TSDLG.H"
 #define OPT_WIDTH 128
 #define OPT_HEIGHT 144
 #define OPT_SLOW 130
@@ -13,30 +14,37 @@
 #define OPT_64 135
 static HINSTANCE optInstance;
 static HWND optWindow;
-static int optBusy, optSpeed, optStars;
-static HWND control(HWND w,char *text,DWORD style,int x,int y,int id)
+static int optBusy, optSpeed, optStars, optGap, optLine, optNotes;
+static HWND control(HWND w,char *text,DWORD style,int x,int y,int width,int height,int id)
 {
  HWND child=CreateWindow("BUTTON",text,WS_CHILD|WS_VISIBLE|WS_TABSTOP|style,
-                        x,y,54,20,w,(HMENU)id,optInstance,NULL);
+                        x,y,width,height,w,(HMENU)id,optInstance,NULL);
  if(child)SendMessage(child,WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FIXED_FONT),0L);
  return child;
 }
 BOOL FAR PASCAL StarOptProc(HWND w,UINT m,WPARAM wp,LPARAM lp)
 {
- RECT r,c;PAINTSTRUCT ps;HDC dc;HFONT oldfont;int ww,hh;HWND button;
+ RECT r,c;PAINTSTRUCT ps;HDC dc;HFONT oldfont;int ww,hh,row,bh,radio,ok,can;HWND button;
+ TSDLG sizes;
  if(m==WM_INITDIALOG){
-  optWindow=w;GetWindowRect(w,&r);GetClientRect(w,&c);
-  ww=OPT_WIDTH+r.right-r.left-c.right;hh=OPT_HEIGHT+r.bottom-r.top-c.bottom;
+  optWindow=w;tsdlgOpen(w,&sizes);
+  optGap=sizes.gap;optLine=sizes.line;bh=sizes.button;radio=optLine+5;
+  ok=tsdlgButton(&sizes,"OK");can=tsdlgButton(&sizes,"Cancel");tsdlgClose(w,&sizes);
+  row=2*optGap+optLine;optNotes=row+3*radio+optGap;
+  GetWindowRect(w,&r);GetClientRect(w,&c);
+  ww=OPT_WIDTH+r.right-r.left-c.right;
+  hh=optNotes+2*optLine+3*optGap+bh+r.bottom-r.top-c.bottom;
   if(ww>GetSystemMetrics(SM_CXSCREEN)||hh>GetSystemMetrics(SM_CYSCREEN)){EndDialog(w,IDCANCEL);return TRUE;}
   SetWindowPos(w,NULL,(GetSystemMetrics(SM_CXSCREEN)-ww)/2,(GetSystemMetrics(SM_CYSCREEN)-hh)/2,ww,hh,SWP_NOZORDER);
-  if(!control(w,"&1",BS_RADIOBUTTON|WS_GROUP,6,18,OPT_SLOW)||
-     !control(w,"&2",BS_RADIOBUTTON,6,38,OPT_MEDIUM)||
-     !control(w,"&3",BS_RADIOBUTTON,6,58,OPT_FAST)||
-     !control(w,"16",BS_RADIOBUTTON|WS_GROUP,68,18,OPT_16)||
-     !control(w,"32",BS_RADIOBUTTON,68,38,OPT_32)||
-     !control(w,"64",BS_RADIOBUTTON,68,58,OPT_64)||
-     !control(w,"&OK",BS_PUSHBUTTON|WS_GROUP,6,120,IDOK)||
-     !control(w,"&Cancel",BS_DEFPUSHBUTTON,68,120,IDCANCEL)){EndDialog(w,IDCANCEL);return TRUE;}
+  if(!control(w,"&1",BS_RADIOBUTTON|WS_GROUP,optGap,row,42,radio,OPT_SLOW)||
+     !control(w,"&2",BS_RADIOBUTTON,optGap,row+radio,42,radio,OPT_MEDIUM)||
+     !control(w,"&3",BS_RADIOBUTTON,optGap,row+2*radio,42,radio,OPT_FAST)||
+     !control(w,"16",BS_RADIOBUTTON|WS_GROUP,66,row,42,radio,OPT_16)||
+     !control(w,"32",BS_RADIOBUTTON,66,row+radio,42,radio,OPT_32)||
+     !control(w,"64",BS_RADIOBUTTON,66,row+2*radio,42,radio,OPT_64)||
+     !control(w,"&OK",BS_PUSHBUTTON|WS_GROUP,optGap,optNotes+2*optLine+2*optGap,ok,bh,IDOK)||
+     !control(w,"&Cancel",BS_DEFPUSHBUTTON,OPT_WIDTH-optGap-can,optNotes+2*optLine+2*optGap,can,bh,IDCANCEL)){
+    EndDialog(w,IDCANCEL);return TRUE;}
   CheckRadioButton(w,OPT_SLOW,OPT_FAST,OPT_SLOW+optSpeed-1);
   CheckRadioButton(w,OPT_16,OPT_64,optStars==16?OPT_16:optStars==64?OPT_64:OPT_32);
   SendMessage(w,DM_SETDEFID,IDCANCEL,0L);SetFocus(GetDlgItem(w,IDCANCEL));return FALSE;
@@ -44,8 +52,8 @@ BOOL FAR PASCAL StarOptProc(HWND w,UINT m,WPARAM wp,LPARAM lp)
  if(m==WM_PAINT){
   dc=BeginPaint(w,&ps);oldfont=SelectObject(dc,GetStockObject(SYSTEM_FIXED_FONT));
   SetBkMode(dc,TRANSPARENT);SetTextColor(dc,GetSysColor(COLOR_WINDOWTEXT));
-  TextOut(dc,6,0,"Speed",5);TextOut(dc,68,0,"Stars",5);
-  TextOut(dc,6,82,"1 slow,3 fast",13);TextOut(dc,6,100,"OK, then Apply",14);
+  TextOut(dc,optGap,optGap,"Speed",5);TextOut(dc,66,optGap,"Stars",5);
+  TextOut(dc,optGap,optNotes,"1 slow,3 fast",13);TextOut(dc,optGap,optNotes+optLine+optGap,"OK, then Apply",14);
   SelectObject(dc,oldfont);EndPaint(w,&ps);return TRUE;
  }
  if(m==WM_COMMAND){

@@ -7,6 +7,7 @@
 #include "TSSAVCFG.H"
 #include "TSSVOPT.H"
 #include "PROGMENU.H"
+#include "TSDLG.H"
 #define CFG_WIDTH 128
 #define CFG_HEIGHT 164
 #define CFG_MATRIX 120
@@ -24,7 +25,7 @@
 static HINSTANCE cfgInstance;
 static HWND cfgWindow;
 static int cfgBusy, cfgApplying, cfgLoaded, cfgClosing, cfgPreviewPending;
-static int cfgCompact;
+static int cfgCompact, cfgLabelY;
 static int stagedSpeed, stagedStars, optionsDirty;
 static SCCONFIG loaded;
 static char iniPath[144];
@@ -207,12 +208,26 @@ BOOL FAR PASCAL SaverCfgProc(HWND w, UINT m, WPARAM wp, LPARAM lp)
     HFONT oldfont;
     HWND child;
     char command[128];
-    int ww, hh, choice;
+    int ww, hh, choice, gap, body, radio, row, field, opt, preview, apply, cancel, action, eh, bh, previewRow, extraRadio;
+    TSDLG sizes;
     if (m == WM_INITDIALOG) {
         cfgWindow = w;
+        tsdlgOpen(w,&sizes);
+        gap=sizes.gap;body=CFG_WIDTH-2*gap;radio=sizes.line+5;
+        eh=sizes.line+7;bh=sizes.button;
+        opt=tsdlgButton(&sizes,"Options");preview=tsdlgButton(&sizes,"Preview");
+        extraRadio=tsdlgButton(&sizes,"Matrix")>body/2 ? radio : 0;
+        apply=tsdlgButton(&sizes,"Apply");cancel=tsdlgButton(&sizes,"Cancel");
+        if(apply+cancel+3*gap>CFG_WIDTH)apply-=gap;
+        tsdlgClose(w,&sizes);
+        field=cfgCompact ? gap+2*radio+gap : gap+3*radio+gap+extraRadio;
+        cfgLabelY=field+2;
+        row=field+eh+gap;
+        previewRow=opt+preview+gap<=body ? row : row+bh+gap;
+        action=previewRow+bh+gap;
         GetWindowRect(w, &r); GetClientRect(w, &c);
         ww = CFG_WIDTH + r.right - r.left - c.right;
-        hh = (cfgCompact ? 88 : CFG_HEIGHT) + r.bottom - r.top - c.bottom;
+        hh = action+bh+gap + r.bottom - r.top - c.bottom;
         if (ww > GetSystemMetrics(SM_CXSCREEN) || hh > GetSystemMetrics(SM_CYSCREEN)) {
             EndDialog(w, IDCANCEL); return TRUE;
         }
@@ -220,13 +235,7 @@ BOOL FAR PASCAL SaverCfgProc(HWND w, UINT m, WPARAM wp, LPARAM lp)
                      (GetSystemMetrics(SM_CYSCREEN) - hh) / 2, ww, hh, SWP_NOZORDER);
         if (cfgCompact) {
             if (!makeControl(w, "COMBOBOX", "", CBS_DROPDOWNLIST | WS_VSCROLL | WS_GROUP,
-                             6, 14, 116, 72, CFG_CHOICE) ||
-                !makeControl(w, "EDIT", "", WS_BORDER | ES_AUTOHSCROLL | WS_GROUP,
-                             38, 32, 84, 16, CFG_SECONDS) ||
-                !makeControl(w, "BUTTON", "&Options", BS_PUSHBUTTON, 6, 50, 54, 16, CFG_OPTIONS) ||
-                !makeControl(w, "BUTTON", "&Preview", BS_PUSHBUTTON, 68, 50, 54, 16, CFG_PREVIEW) ||
-                !makeControl(w, "BUTTON", "&Apply", BS_PUSHBUTTON, 6, 70, 54, 16, CFG_APPLY) ||
-                !makeControl(w, "BUTTON", "&Cancel", BS_DEFPUSHBUTTON, 68, 70, 54, 16, IDCANCEL)) {
+                             gap, gap+radio, body, 72, CFG_CHOICE)) {
                 EndDialog(w, IDCANCEL); return TRUE;
             }
             SendDlgItemMessage(w, CFG_CHOICE, CB_ADDSTRING, 0, (LPARAM)(LPSTR)"Matrix");
@@ -235,25 +244,25 @@ BOOL FAR PASCAL SaverCfgProc(HWND w, UINT m, WPARAM wp, LPARAM lp)
             SendDlgItemMessage(w, CFG_CHOICE, CB_ADDSTRING, 0, (LPARAM)(LPSTR)"Cube");
             SendDlgItemMessage(w, CFG_CHOICE, CB_ADDSTRING, 0, (LPARAM)(LPSTR)"None");
         } else if (!makeControl(w, "BUTTON", "&Matrix", BS_RADIOBUTTON | WS_GROUP,
-                         6, 0, 116, 16, CFG_MATRIX) ||
+                         gap,gap,extraRadio?body:body/2,radio,CFG_MATRIX) ||
             !makeControl(w, "BUTTON", "&Ovals", BS_RADIOBUTTON,
-                         6, 16, 116, 16, CFG_OVALS) ||
+                         extraRadio?gap:gap+body/2,gap+extraRadio,extraRadio?body:body/2,radio,CFG_OVALS) ||
             !makeControl(w, "BUTTON", "&Starfield", BS_RADIOBUTTON,
-                         6, 32, 116, 16, CFG_STARFIELD) ||
+                         gap,gap+radio+extraRadio,body,radio,CFG_STARFIELD) ||
             !makeControl(w, "BUTTON", "&None", BS_RADIOBUTTON,
-                         6, 48, 54, 16, CFG_NONE) ||
+                         gap,gap+2*radio+extraRadio,body/2,radio,CFG_NONE) ||
             !makeControl(w, "BUTTON", "&Cube", BS_RADIOBUTTON,
-                         68, 48, 54, 16, CFG_CUBE) ||
-            !makeControl(w, "EDIT", "", WS_BORDER | ES_AUTOHSCROLL | WS_GROUP,
-                         6, 80, 116, 18, CFG_SECONDS) ||
-            !makeControl(w, "BUTTON", "&Options...", BS_PUSHBUTTON,
-                         6, 100, 116, 18, CFG_OPTIONS) ||
-            !makeControl(w, "BUTTON", "&Preview", BS_PUSHBUTTON,
-                         6, 120, 116, 20, CFG_PREVIEW) ||
-            !makeControl(w, "BUTTON", "&Apply", BS_PUSHBUTTON,
-                         6, 142, 54, 20, CFG_APPLY) ||
-            !makeControl(w, "BUTTON", "&Cancel", BS_DEFPUSHBUTTON,
-                         68, 142, 54, 20, IDCANCEL)) {
+                         gap+body/2,gap+2*radio+extraRadio,body/2,radio,CFG_CUBE)) {
+            EndDialog(w, IDCANCEL); return TRUE;
+        }
+        if (!makeControl(w,"EDIT","",WS_BORDER|ES_AUTOHSCROLL|WS_GROUP,
+                         CFG_WIDTH-gap-43,field,43,eh,CFG_SECONDS) ||
+            !makeControl(w,"BUTTON","&Options",BS_PUSHBUTTON,gap,row,opt,bh,CFG_OPTIONS) ||
+            !makeControl(w,"BUTTON","&Preview",BS_PUSHBUTTON,
+                         previewRow==row?CFG_WIDTH-gap-preview:gap,previewRow,preview,bh,CFG_PREVIEW) ||
+            !makeControl(w,"BUTTON","&Apply",BS_PUSHBUTTON,gap,action,apply,bh,CFG_APPLY) ||
+            !makeControl(w,"BUTTON","&Cancel",BS_DEFPUSHBUTTON,
+                         CFG_WIDTH-gap-cancel,action,cancel,bh,IDCANCEL)) {
             EndDialog(w, IDCANCEL); return TRUE;
         }
         SendDlgItemMessage(w, CFG_SECONDS, EM_LIMITTEXT, 11, 0L);
@@ -277,12 +286,8 @@ BOOL FAR PASCAL SaverCfgProc(HWND w, UINT m, WPARAM wp, LPARAM lp)
         dc = BeginPaint(w, &ps);
         oldfont = SelectObject(dc, GetStockObject(SYSTEM_FIXED_FONT));
         SetBkMode(dc, TRANSPARENT); SetTextColor(dc, GetSysColor(COLOR_WINDOWTEXT));
-        if (cfgCompact) {
-            TextOut(dc, 6, 0, "Screen saver", 12);
-            TextOut(dc, 6, 34, "Sec:", 4);
-        } else {
-            TextOut(dc, 6, 64, "10-3600 sec:", 12);
-        }
+        if (cfgCompact) TextOut(dc, 4, 3, "Screen saver", 12);
+        TextOut(dc, 4, cfgLabelY, "Idle sec:", 9);
         SelectObject(dc, oldfont); EndPaint(w, &ps); return TRUE;
     }
     if (m == WM_COMMAND) {

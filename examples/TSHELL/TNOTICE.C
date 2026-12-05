@@ -2,6 +2,7 @@
 #define WINVER 0x0300
 #include <windows.h>
 #include "TNOTICE.H"
+#include "TSDLG.H"
 
 #define NOTICE_WIDTH 128
 #define NOTICE_BODY 116
@@ -26,9 +27,13 @@ BOOL FAR PASCAL NoticeProc(HWND w, UINT m, WPARAM wp, LPARAM lp)
     PAINTSTRUCT ps;
     HFONT oldfont;
     HWND button;
-    int ww, hh;
+    int ww, hh, bw, bh, inset;
+    TSDLG sizes;
     if (m == WM_INITDIALOG) {
         noticeWindow = w;
+        tsdlgOpen(w,&sizes);
+        bw=tsdlgButton(&sizes,"OK");bh=sizes.button;inset=sizes.gap;
+        tsdlgClose(w,&sizes);
         dc = GetDC(w);
         oldfont = SelectObject(dc, GetStockObject(SYSTEM_FIXED_FONT));
         SetRect(&body, 0, 0, NOTICE_BODY, 0);
@@ -43,18 +48,18 @@ BOOL FAR PASCAL NoticeProc(HWND w, UINT m, WPARAM wp, LPARAM lp)
         SelectObject(dc, oldfont);
         ReleaseDC(w, dc);
         noticeTextHeight = body.bottom;
-        if (noticeTextHeight < 16) noticeTextHeight = 16;
+        if (noticeTextHeight < sizes.line) noticeTextHeight = sizes.line;
         GetWindowRect(w, &r);
         GetClientRect(w, &c);
         ww = NOTICE_WIDTH + r.right - r.left - c.right;
-        hh = noticeTextHeight + 38 + r.bottom - r.top - c.bottom;
+        hh = noticeTextHeight + bh + 9 + inset + r.bottom - r.top - c.bottom;
         SetWindowPos(w, NULL, (GetSystemMetrics(SM_CXSCREEN) - ww) / 2,
                      (GetSystemMetrics(SM_CYSCREEN) - hh) / 2,
                      ww, hh, SWP_NOZORDER);
         button = CreateWindow("BUTTON", "&OK",
                               WS_CHILD | WS_VISIBLE | WS_TABSTOP |
-                              BS_DEFPUSHBUTTON, 35, noticeTextHeight + 12,
-                              58, 20, w, (HMENU)IDOK, noticeInstance, NULL);
+                              BS_DEFPUSHBUTTON, (NOTICE_WIDTH-bw)/2, noticeTextHeight + 6 + inset,
+                              bw, bh, w, (HMENU)IDOK, noticeInstance, NULL);
         if (!button) { EndDialog(w, IDCANCEL); return TRUE; }
         SendMessage(button, WM_SETFONT,
                     (WPARAM)GetStockObject(SYSTEM_FIXED_FONT), 0L);
