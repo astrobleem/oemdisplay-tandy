@@ -188,18 +188,38 @@ static void clockpopup(HWND w) {
 }
 static void word(BYTE FAR **p,unsigned v){*(*p)++=(BYTE)v;*(*p)++=(BYTE)(v>>8);}
 static void dword(BYTE FAR **p,DWORD v){word(p,(unsigned)v);word(p,(unsigned)(v>>16));}
+static int exitInset;
 BOOL FAR PASCAL ExitProc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
- HDC dc;PAINTSTRUCT ps;RECT r,c;int ww,hh;
+ HDC dc;HFONT font,old;TEXTMETRIC tm;PAINTSTRUCT ps;RECT r,c;
+ int ww,hh,exitW,cancelW,line,gap,buttonY,buttonH,bodyW;
+ font=(HFONT)GetStockObject(SYSTEM_FONT);
  if(m==WM_INITDIALOG){
-  GetWindowRect(w,&r);GetClientRect(w,&c);ww=128+r.right-r.left-c.right;hh=58+r.bottom-r.top-c.bottom;
-  SetWindowPos(w,NULL,(GetSystemMetrics(SM_CXSCREEN)-ww)/2,(GetSystemMetrics(SM_CYSCREEN)-hh)/2,ww,hh,SWP_NOZORDER);
-  MoveWindow(GetDlgItem(w,IDOK),6,32,54,20,TRUE);MoveWindow(GetDlgItem(w,IDCANCEL),68,32,54,20,TRUE);
-  SendMessage(GetDlgItem(w,IDOK),WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FIXED_FONT),0L);
-  SendMessage(GetDlgItem(w,IDCANCEL),WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FIXED_FONT),0L);
+  dc=GetDC(w);if(!dc){EndDialog(w,IDCANCEL);return TRUE;}
+  old=(HFONT)SelectObject(dc,font);
+  if(!GetTextMetrics(dc,&tm)){
+   SelectObject(dc,old);ReleaseDC(w,dc);EndDialog(w,IDCANCEL);return TRUE;
+  }
+  line=tm.tmHeight+tm.tmExternalLeading;
+  gap=tm.tmAveCharWidth/2;if(gap<3)gap=3;
+  bodyW=LOWORD(GetTextExtent(dc,"Exit Windows?",13))+2*gap;
+  exitW=LOWORD(GetTextExtent(dc,"Exit",4))+4*gap;
+  cancelW=LOWORD(GetTextExtent(dc,"Cancel",6))+4*gap;
+  SelectObject(dc,old);ReleaseDC(w,dc);
+  ww=exitW+cancelW+3*gap;if(ww<bodyW)ww=bodyW;
+  exitInset=gap;buttonY=2*gap+line;buttonH=line+6;
+  GetWindowRect(w,&r);GetClientRect(w,&c);
+  hh=buttonY+buttonH+gap+r.bottom-r.top-c.bottom;
+  bodyW=ww+r.right-r.left-c.right;
+  SetWindowPos(w,NULL,(GetSystemMetrics(SM_CXSCREEN)-bodyW)/2,(GetSystemMetrics(SM_CYSCREEN)-hh)/2,bodyW,hh,SWP_NOZORDER);
+  MoveWindow(GetDlgItem(w,IDOK),gap,buttonY,exitW,buttonH,TRUE);
+  MoveWindow(GetDlgItem(w,IDCANCEL),ww-gap-cancelW,buttonY,cancelW,buttonH,TRUE);
+  SendMessage(GetDlgItem(w,IDOK),WM_SETFONT,(WPARAM)font,0L);
+  SendMessage(GetDlgItem(w,IDCANCEL),WM_SETFONT,(WPARAM)font,0L);
   SendMessage(w,DM_SETDEFID,IDCANCEL,0L);
   SetFocus(GetDlgItem(w,IDCANCEL));return FALSE;
  }
- if(m==WM_PAINT){dc=BeginPaint(w,&ps);SelectObject(dc,GetStockObject(SYSTEM_FIXED_FONT));SetBkMode(dc,TRANSPARENT);TextOut(dc,8,8,"Exit Windows?",13);EndPaint(w,&ps);return TRUE;}
+ if(m==WM_PAINT){dc=BeginPaint(w,&ps);old=(HFONT)SelectObject(dc,font);SetBkMode(dc,TRANSPARENT);
+  TextOut(dc,exitInset,exitInset,"Exit Windows?",13);SelectObject(dc,old);EndPaint(w,&ps);return TRUE;}
  if(m==WM_COMMAND&&(wp==IDOK||wp==IDCANCEL)){EndDialog(w,wp);return TRUE;}
  if(m==WM_CLOSE){EndDialog(w,IDCANCEL);return TRUE;}return FALSE;
 }
@@ -492,6 +512,7 @@ static void computerbrowse(HWND w) {
 }
 /* Run dimensioned in screen pixels from the same font used for drawing. */
 static int runLeft,runLabelY,runStatusY,runLine,runWidth;
+static RECT runEditFrame;
 static void runstatus(HWND w,char *s) {
  RECT r;lstrcpy(runStatus,s);r.left=0;r.top=runStatusY;r.right=runWidth;r.bottom=runStatusY+runLine;
  InvalidateRect(w,&r,TRUE);SetFocus(GetDlgItem(w,RUNEDIT));
@@ -499,6 +520,7 @@ static void runstatus(HWND w,char *s) {
 BOOL FAR PASCAL RunProc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
  RECT r,c;HDC dc;PAINTSTRUCT ps;HWND edit;HFONT font,oldFont;TEXTMETRIC tm;
  int ww,hh,n,i,editY,editHeight,browseY,actionsY,buttonHeight,runW,cancelW,browseW,gap,border;
+ HBRUSH editBrush;
  UINT result;char cmd[128],error[17];
  font=(HFONT)GetStockObject(SYSTEM_FONT);
  if(m==WM_INITDIALOG){
@@ -529,7 +551,12 @@ BOOL FAR PASCAL RunProc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
   GetWindowRect(w,&r);GetClientRect(w,&c);
   ww=runWidth+r.right-r.left-c.right;hh=actionsY+buttonHeight+gap+r.bottom-r.top-c.bottom;
   SetWindowPos(w,NULL,(GetSystemMetrics(SM_CXSCREEN)-ww)/2,(GetSystemMetrics(SM_CYSCREEN)-hh)/2,ww,hh,SWP_NOZORDER);
-  edit=CreateWindow("EDIT","",WS_CHILD|WS_VISIBLE|WS_TABSTOP|WS_BORDER|ES_AUTOHSCROLL,runLeft,editY,runWidth-2*gap,editHeight,w,(HMENU)RUNEDIT,instance,NULL);
+  /* Win3.0 single-line EDIT fixes its text at the top of its own client.
+     Draw the outer border separately so the EDIT cannot paint over it. */
+  SetRect(&runEditFrame,runLeft,editY,runWidth-gap,editY+editHeight);
+  edit=CreateWindow("EDIT","",WS_CHILD|WS_VISIBLE|WS_TABSTOP|ES_AUTOHSCROLL,
+        runEditFrame.left+2,runEditFrame.top+4,runEditFrame.right-runEditFrame.left-4,
+        editHeight-6,w,(HMENU)RUNEDIT,instance,NULL);
   CreateWindow("BUTTON","&Browse",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,runLeft,browseY,browseW,buttonHeight,w,(HMENU)BROWSE,instance,NULL);
   CreateWindow("BUTTON","&Run",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_DEFPUSHBUTTON,runWidth-2*gap-runW-cancelW,actionsY,runW,buttonHeight,w,(HMENU)IDOK,instance,NULL);
   CreateWindow("BUTTON","&Cancel",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,runWidth-gap-cancelW,actionsY,cancelW,buttonHeight,w,(HMENU)IDCANCEL,instance,NULL);
@@ -543,6 +570,17 @@ BOOL FAR PASCAL RunProc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
  }
  if(m==WM_PAINT){dc=BeginPaint(w,&ps);oldFont=(HFONT)SelectObject(dc,font);SetBkMode(dc,TRANSPARENT);
   TextOut(dc,runLeft,runLabelY,"Command:126 max",15);TextOut(dc,runLeft,runStatusY,runStatus,lstrlen(runStatus));
+  /* Paint only the padding bands, never the EDIT's client pixels. */
+  editBrush=CreateSolidBrush(GetSysColor(COLOR_WINDOW));
+  if(editBrush){
+   r=runEditFrame;InflateRect(&r,-1,-1);c=r;c.bottom=r.top+3;FillRect(dc,&c,editBrush);
+   c=r;c.top=c.bottom-1;FillRect(dc,&c,editBrush);
+   c=r;c.right=c.left+1;FillRect(dc,&c,editBrush);
+   c=r;c.left=c.right-1;FillRect(dc,&c,editBrush);
+   DeleteObject(editBrush);
+  }
+  editBrush=CreateSolidBrush(GetSysColor(COLOR_WINDOWFRAME));
+  if(editBrush){FrameRect(dc,&runEditFrame,editBrush);DeleteObject(editBrush);}
   SelectObject(dc,oldFont);EndPaint(w,&ps);return TRUE;}
  if(m==WM_COMMAND&&wp==BROWSE){
   edit=GetDlgItem(w,RUNEDIT);n=GetWindowTextLength(edit);if(n>RUNMAX){runstatus(w,"Max 126 chars");return TRUE;}
