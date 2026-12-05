@@ -15,6 +15,7 @@
 #include "TSMENU.H"
 #include "TSBAR.H"
 #include "LTWUI.H"
+#include "TSDLG.H"
 #define START 1
 #define FIRSTAPP 20
 #define EXITWIN 40
@@ -27,6 +28,9 @@
 #define SAVERSETUP 48
 #define SYSTEMMENU 49
 #define SETTINGSMENU 50
+#define DISPLAYWIDTH 52
+#define PANTOGGLE 53
+#define PANOPTIONS 54
 #define STARTBOOT (WM_USER+3)
 #define OPENSYSTEM (WM_USER+4)
 #define OPENPROGRAMS (WM_USER+5)
@@ -124,8 +128,53 @@ static int popupheight(HWND w,HMENU menu) {
  }
  return height;
 }
+static HWND panowner(void) {
+ HWND h=FindWindow("XTPan",NULL);
+ if(!h)h=FindWindow("XYOverviewControl",NULL);
+ if(!h)h=FindWindow("CGAPan",NULL);
+ if(!h)h=FindWindow("CGASlide",NULL);
+ return h;
+}
+static BOOL displaytool(char *name,char *path) {
+ OFSTRUCT of;int n=GetWindowsDirectory(path,120);
+ if(!n||n>115)return FALSE;
+ if(path[n-1]!='\\')lstrcat(path,"\\");
+ lstrcat(path,name);
+ return OpenFile(path,&of,OF_EXIST)!=HFILE_ERROR;
+}
+static BOOL livewidth(void) {
+ HMODULE d=GetModuleHandle("DISPLAY");
+ return d&&GetProcAddress(d,"LayoutProbe")!=NULL;
+}
+static void displayitems(HMENU menu) {
+ HMENU d;char path[144];int pan,available;
+ d=CreatePopupMenu();if(!d)return;
+ available=livewidth()&&displaytool("WINVIEW.EXE",path);pan=panowner()!=NULL;
+ AppendMenu(d,MF_STRING|(available?0:MF_GRAYED),DISPLAYWIDTH,"&Resolution...");
+ available=displaytool("PANCFG.EXE",path);
+ AppendMenu(d,MF_STRING|(available?0:MF_GRAYED)|(pan?MF_CHECKED:0),PANTOGGLE,"&Panning");
+ AppendMenu(d,MF_STRING|(available&&pan?0:MF_GRAYED),PANOPTIONS,"Panning &options...");
+ if(!AppendMenu(menu,MF_POPUP,(UINT)d,"Displa&y"))DestroyMenu(d);
+}
+static void displaycommand(HWND w,int command) {
+ char path[144];HWND panel=FindWindow("ViewQaPanel","Tandy Width"),pan=panowner();
+ if(command==DISPLAYWIDTH){
+  if(panel){SetActiveWindow(panel);return;}
+  if(pan){TinyNotice(w,instance,"Resolution","Turn panning off\nfirst.");return;}
+  if(!livewidth()||!displaytool("WINVIEW.EXE",path))return;
+  lstrcat(path," /KEEP");
+ }else{
+  if(panel){TinyNotice(w,instance,"Panning","Close Resolution\nfirst.");return;}
+  if(!displaytool("PANCFG.EXE",path))return;
+  if(command==PANOPTIONS){if(!pan)return;lstrcat(path," SETTINGS");}
+  else if(pan)lstrcat(path," OFF");
+  else lstrcat(path," ON");
+ }
+ if(WinExec(path,SW_SHOWNORMAL)<32)TinyNotice(w,instance,"Display","Cannot start\ndisplay tool.");
+}
 static void settingsitems(HMENU menu) {
  TSControlMenu(menu);
+ displayitems(menu);
  AppendMenu(menu,MF_SEPARATOR,0,NULL);
  AppendMenu(menu,MF_STRING,SAVERSETUP,"Screen sa&ver...");
 }
@@ -467,21 +516,23 @@ static void browsefinish(HWND w,int result) {
  browsepaint(w,1);browsefinishwork(w,result);browsepaint(w,0);
 }
 BOOL FAR PASCAL BrowseProc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
- HWND child;RECT r,c;int i,n,clientWidth,ww,hh;char item[144],cwd[144];
+ HWND child;RECT r,c;int i,n,clientWidth,ww,hh,openW,upW,bh;char item[144],cwd[144];
+ TSDLG sizes;
  /* USER may route Enter through the default ID even with Up focused. */
  if(m==WM_COMMAND&&wp==IDOK&&!lp&&GetFocus()==GetDlgItem(w,BROWSEUP))wp=BROWSEUP;
  if(m==WM_INITDIALOG){
   browseBusy=0;browseValid=0;browseListed[0]=0;TSNamesEnd();
+  tsdlgOpen(w,&sizes);upW=tsdlgButton(&sizes,"^");openW=tsdlgButton(&sizes,"Open");bh=sizes.button;tsdlgClose(w,&sizes);
   clientWidth=GetSystemMetrics(SM_CXSCREEN)-32;if(clientWidth<128)clientWidth=128;if(clientWidth>288)clientWidth=288;
   GetWindowRect(w,&r);GetClientRect(w,&c);ww=clientWidth+r.right-r.left-c.right;hh=BROWSEHEIGHT+r.bottom-r.top-c.bottom;
   SetWindowPos(w,NULL,(GetSystemMetrics(SM_CXSCREEN)-ww)/2,(GetSystemMetrics(SM_CYSCREEN)-hh)/2,ww,hh,SWP_NOZORDER);
-  CreateWindow("BUTTON","^",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,6,4,18,16,w,(HMENU)BROWSEUP,instance,NULL);
-  CreateWindow("STATIC","",WS_CHILD|WS_VISIBLE|WS_BORDER|SS_LEFT,28,4,clientWidth-34,16,w,(HMENU)PATHBOX,instance,NULL);
-  CreateWindow("COMBOBOX","",WS_CHILD|WS_VISIBLE|WS_TABSTOP|CBS_DROPDOWNLIST|WS_VSCROLL,6,23,clientWidth-60,64,w,(HMENU)FILTER,instance,NULL);
+  CreateWindow("BUTTON","^",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,6,4,upW,bh,w,(HMENU)BROWSEUP,instance,NULL);
+  CreateWindow("STATIC","",WS_CHILD|WS_VISIBLE|WS_BORDER|SS_LEFT,upW+10,4,clientWidth-upW-16,16,w,(HMENU)PATHBOX,instance,NULL);
+  CreateWindow("COMBOBOX","",WS_CHILD|WS_VISIBLE|WS_TABSTOP|CBS_DROPDOWNLIST|WS_VSCROLL,6,23,clientWidth-openW-16,64,w,(HMENU)FILTER,instance,NULL);
   CreateWindow("LISTBOX","",WS_CHILD|WS_VISIBLE|WS_TABSTOP|WS_BORDER|WS_VSCROLL|WS_HSCROLL|LBS_NOTIFY,6,45,clientWidth-12,96,w,(HMENU)FILELIST,instance,NULL);
   CreateWindow("LISTBOX","",WS_CHILD,0,0,0,0,w,(HMENU)NATIVELIST,instance,NULL);
   CreateWindow("STATIC","",WS_CHILD|WS_VISIBLE|WS_BORDER|SS_LEFT,6,146,clientWidth-12,16,w,(HMENU)SHORTBOX,instance,NULL);
-  CreateWindow("BUTTON","&Open",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_DEFPUSHBUTTON,clientWidth-50,23,44,18,w,(HMENU)IDOK,instance,NULL);
+  CreateWindow("BUTTON","&Open",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_DEFPUSHBUTTON,clientWidth-openW-6,23,openW,bh,w,(HMENU)IDOK,instance,NULL);
   for(i=0;i<7;i++){child=GetDlgItem(w,i==0?PATHBOX:i==1?FILTER:i==2?FILELIST:i==3?IDOK:i==4?BROWSEUP:i==5?NATIVELIST:SHORTBOX);if(!child){EndDialog(w,IDCANCEL);return TRUE;}SendMessage(child,WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FIXED_FONT),0L);}
   for(i=0;i<BROWSE_FILTERS;i++)SendDlgItemMessage(w,FILTER,CB_ADDSTRING,0,(LPARAM)(LPSTR)masks[i]);
   SendDlgItemMessage(w,FILTER,CB_SETCURSEL,browseFilter,0L);
@@ -692,6 +743,7 @@ LONG FAR PASCAL WndProc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
    TSSaverHold(1);TSControlPanel(w,instance,wp==CP_OPEN?-1:wp-CP_FIRST);TSSaverHold(0);return 0;
   }
   if(wp>=FIRSTAPP&&wp<FIRSTAPP+1){launch(w,wp-FIRSTAPP);return 0;}
+  if(wp==DISPLAYWIDTH||wp==PANTOGGLE||wp==PANOPTIONS){TSSaverHold(1);displaycommand(w,wp);TSSaverHold(0);return 0;}
   if(wp==RUNAPP){TSSaverHold(1);runcommand(w);TSSaverHold(0);return 0;}
   if(wp==PROGRAMS){
    if(!programsQueued){programsQueued=1;if(!PostMessage(w,OPENPROGRAMS,0,0L))programsQueued=0;}
