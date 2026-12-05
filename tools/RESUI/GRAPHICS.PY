@@ -27,13 +27,14 @@ def profile(width):
  if width==320:return 'UI6SYS.FON','200,48,48',6,4
  return 'CG1SYS.FON','200,48,40',5,3
 
-def driver(original,width):
+def driver(original,width,preserve_cursor=False):
  old={(r['type'],r['id']):r for r in N.resources(original)[2]}
  small=[dict(r) for r in donor(width)]
- # CONFIG's first six words are UI sizes. Preserve the target's own aspect,
- # monochrome/color configuration and complete system-color table afterward.
+ # Use the donor's thumb and icon sizes only. Keep the target's cursor
+ # compression, aspect/color configuration, and full system-color table.
  cfg=next(r for r in small if (r['type'],r['id'])==(0xf006,0x8001))
- cfg['data']=cfg['data'][:12]+old[0xf006,0x8001]['data'][12:]
+ keep=8 if preserve_cursor else 12
+ cfg['data']=cfg['data'][:keep]+old[0xf006,0x8001]['data'][keep:]
  desc=next(r for r in small if (r['type'],r['id'])==(0xf006,0x8003))
  b=bytearray(old[0xf006,0x8003]['data']);pos=b.index(b'Helv')-18
  _,_,height,avg=profile(width);struct.pack_into('<HH',b,pos,height,avg)
@@ -42,7 +43,7 @@ def driver(original,width):
  desc['data']=bytes(b)
  out,_=N.transplant(original,small)
  actual={(r['type'],r['id']):r['data'] for r in N.resources(out)[2]}
- assert actual[0xf006,0x8001][12:]==old[0xf006,0x8001]['data'][12:]
+ assert actual[0xf006,0x8001][keep:]==old[0xf006,0x8001]['data'][keep:]
  assert actual[0xf006,0x8002]==old[0xf006,0x8002]['data'] # hardware palette
  assert actual[0xf006,0x8003][:pos]==old[0xf006,0x8003]['data'][:pos]
  return out
