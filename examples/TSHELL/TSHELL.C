@@ -490,30 +490,60 @@ static void computerbrowse(HWND w) {
  if(result<0){TinyNotice(w,instance,"My Computer",result==-2?"Path restore\nfailed.":"Browse failed.");return;}
  if(result)PmLaunch(w,chosen);
 }
+/* Run dimensioned in screen pixels from the same font used for drawing. */
+static int runLeft,runLabelY,runStatusY,runLine,runWidth;
 static void runstatus(HWND w,char *s) {
- RECT r;lstrcpy(runStatus,s);r.left=0;r.top=66;r.right=128;r.bottom=84;
+ RECT r;lstrcpy(runStatus,s);r.left=0;r.top=runStatusY;r.right=runWidth;r.bottom=runStatusY+runLine;
  InvalidateRect(w,&r,TRUE);SetFocus(GetDlgItem(w,RUNEDIT));
 }
 BOOL FAR PASCAL RunProc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
- RECT r,c;HDC dc;PAINTSTRUCT ps;HWND edit;int ww,hh,n,i;UINT result;char cmd[128],error[17];
+ RECT r,c;HDC dc;PAINTSTRUCT ps;HWND edit;HFONT font,oldFont;TEXTMETRIC tm;
+ int ww,hh,n,i,editY,editHeight,browseY,actionsY,buttonHeight,runW,cancelW,browseW,gap,border;
+ UINT result;char cmd[128],error[17];
+ font=(HFONT)GetStockObject(SYSTEM_FONT);
  if(m==WM_INITDIALOG){
-  runStatus[0]=0;GetWindowRect(w,&r);GetClientRect(w,&c);
-  ww=128+r.right-r.left-c.right;hh=114+r.bottom-r.top-c.bottom;
+  runStatus[0]=0;
+  dc=GetDC(w);if(!dc){EndDialog(w,IDCANCEL);return TRUE;}
+  oldFont=(HFONT)SelectObject(dc,font);
+  if(!GetTextMetrics(dc,&tm)){
+   SelectObject(dc,oldFont);ReleaseDC(w,dc);EndDialog(w,IDCANCEL);return TRUE;
+  }
+  runLine=tm.tmHeight+tm.tmExternalLeading;
+  gap=tm.tmAveCharWidth/2;if(gap<3)gap=3;
+  border=GetSystemMetrics(SM_CYBORDER);if(border<1)border=1;
+  runW=LOWORD(GetTextExtent(dc,"Run",3))+4*gap;
+  cancelW=LOWORD(GetTextExtent(dc,"Cancel",6))+4*gap;
+  browseW=LOWORD(GetTextExtent(dc,"Browse",6))+4*gap;
+  runWidth=LOWORD(GetTextExtent(dc,"Command:126 max",15))+4*gap;
+  SelectObject(dc,oldFont);ReleaseDC(w,dc);
+  if(runWidth<runW+cancelW+3*gap)runWidth=runW+cancelW+3*gap;
+  if(runWidth<96)runWidth=96;
+  runLeft=gap;runLabelY=gap;
+  editY=runLabelY+runLine+gap;
+  /* Single-line EDIT also needs its inside margins and both borders. */
+  editHeight=runLine+2*border+6;
+  buttonHeight=runLine+2*border+4;
+  browseY=editY+editHeight+gap;
+  runStatusY=browseY+buttonHeight+gap;
+  actionsY=runStatusY+runLine+gap;
+  GetWindowRect(w,&r);GetClientRect(w,&c);
+  ww=runWidth+r.right-r.left-c.right;hh=actionsY+buttonHeight+gap+r.bottom-r.top-c.bottom;
   SetWindowPos(w,NULL,(GetSystemMetrics(SM_CXSCREEN)-ww)/2,(GetSystemMetrics(SM_CYSCREEN)-hh)/2,ww,hh,SWP_NOZORDER);
-  edit=CreateWindow("EDIT","",WS_CHILD|WS_VISIBLE|WS_TABSTOP|WS_BORDER|ES_AUTOHSCROLL,6,20,116,18,w,(HMENU)RUNEDIT,instance,NULL);
-  CreateWindow("BUTTON","&Run",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_DEFPUSHBUTTON,6,88,54,20,w,(HMENU)IDOK,instance,NULL);
-  CreateWindow("BUTTON","&Cancel",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,68,88,54,20,w,(HMENU)IDCANCEL,instance,NULL);
-  CreateWindow("BUTTON","&Browse",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,6,43,70,20,w,(HMENU)BROWSE,instance,NULL);
-  SendDlgItemMessage(w,BROWSE,WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FIXED_FONT),0L);
+  edit=CreateWindow("EDIT","",WS_CHILD|WS_VISIBLE|WS_TABSTOP|WS_BORDER|ES_AUTOHSCROLL,runLeft,editY,runWidth-2*gap,editHeight,w,(HMENU)RUNEDIT,instance,NULL);
+  CreateWindow("BUTTON","&Browse",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,runLeft,browseY,browseW,buttonHeight,w,(HMENU)BROWSE,instance,NULL);
+  CreateWindow("BUTTON","&Run",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_DEFPUSHBUTTON,runWidth-2*gap-runW-cancelW,actionsY,runW,buttonHeight,w,(HMENU)IDOK,instance,NULL);
+  CreateWindow("BUTTON","&Cancel",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,runWidth-gap-cancelW,actionsY,cancelW,buttonHeight,w,(HMENU)IDCANCEL,instance,NULL);
   if(!edit||!GetDlgItem(w,IDOK)||!GetDlgItem(w,IDCANCEL)||!GetDlgItem(w,BROWSE)){EndDialog(w,IDCANCEL);return TRUE;}
   SendMessage(edit,EM_LIMITTEXT,RUNMAX+1,0L);
-  SendMessage(edit,WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FIXED_FONT),0L);
-  SendDlgItemMessage(w,IDOK,WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FIXED_FONT),0L);
-  SendDlgItemMessage(w,IDCANCEL,WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FIXED_FONT),0L);
+  SendMessage(edit,WM_SETFONT,(WPARAM)font,0L);
+  SendDlgItemMessage(w,BROWSE,WM_SETFONT,(WPARAM)font,0L);
+  SendDlgItemMessage(w,IDOK,WM_SETFONT,(WPARAM)font,0L);
+  SendDlgItemMessage(w,IDCANCEL,WM_SETFONT,(WPARAM)font,0L);
   SetFocus(edit);return FALSE;
  }
- if(m==WM_PAINT){dc=BeginPaint(w,&ps);SelectObject(dc,GetStockObject(SYSTEM_FIXED_FONT));SetBkMode(dc,TRANSPARENT);
-  TextOut(dc,4,5,"Command:126 max",15);TextOut(dc,4,67,runStatus,lstrlen(runStatus));EndPaint(w,&ps);return TRUE;}
+ if(m==WM_PAINT){dc=BeginPaint(w,&ps);oldFont=(HFONT)SelectObject(dc,font);SetBkMode(dc,TRANSPARENT);
+  TextOut(dc,runLeft,runLabelY,"Command:126 max",15);TextOut(dc,runLeft,runStatusY,runStatus,lstrlen(runStatus));
+  SelectObject(dc,oldFont);EndPaint(w,&ps);return TRUE;}
  if(m==WM_COMMAND&&wp==BROWSE){
   edit=GetDlgItem(w,RUNEDIT);n=GetWindowTextLength(edit);if(n>RUNMAX){runstatus(w,"Max 126 chars");return TRUE;}
   GetWindowText(edit,cmd,sizeof(cmd));
