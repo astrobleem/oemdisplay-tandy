@@ -14,6 +14,30 @@ utilities to Windows 3.0 real mode on the original Tandy 1000 EX/HX.
 [Get started](#get-started) · [Other machines](#other-machines) ·
 [All downloads](docs/DOWNLOADS.MD) · [Screenshots](docs/SHOWCASE.MD)
 
+## New on the Tandy desktop
+
+| 320×200 desktop | Smaller Run and Exit dialogs | 160×200 live |
+| --- | --- | --- |
+| [<img src="docs/SHOTS/LIVEWIDTH/desktop-320.png" alt="Windows XT with a compact proportional Start bar, Calculator and Clock" width="260">](docs/SHOTS/LIVEWIDTH/desktop-320.png) | [<img src="docs/SHOTS/LIVEWIDTH/run-320.png" alt="Compact Run dialog with inset command field and smaller buttons" width="260">](docs/SHOTS/LIVEWIDTH/run-320.png) | [<img src="docs/SHOTS/LIVEWIDTH/resolution-160.png" alt="Tandy Width at 160×200 with Calculator still open" width="260">](docs/SHOTS/LIVEWIDTH/resolution-160.png) |
+
+- **Live 16-color switching and panning.** Open **Start → Settings → Display**
+  to switch between **320×200** and **160×200** without closing Windows.
+  The same menu lets you turn panning on or off and open its options.
+- **Smaller controls that fit the font.** The Start bar and menus fit the active
+  font. Run gives typed text room inside its border, and the
+  [Exit confirmation](docs/SHOTS/LIVEWIDTH/exit-320.png) takes up less space.
+  The button audit also tightened up Screen Saver, Starfield options, Date/Time,
+  Browse and shared notices.
+- **Less drawing per keystroke.** The driver copies clipped regions for eligible
+  lines, pixels, blits and text fills instead of updating the whole screen.
+  In the matched emulator test, the same Notepad typing run at 320×200 fell
+  from about **3.0 s to 0.6 s**, with identical pixels.
+
+These are [Windows 3.0 emulator captures](docs/SHOWCASE.MD#compact-tandy-desktop-and-live-width)
+of the new source. The installer download below is unchanged. A live switch to
+160×200 with Notepad open can still freeze on the real Tandy; test it on a
+spare install.
+
 ## Get started
 
 **[Download WXTF1107.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/WXTF1107.ZIP)**

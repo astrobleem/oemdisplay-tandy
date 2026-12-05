@@ -10,6 +10,24 @@ Use [current downloads](DOWNLOADS.MD) for Windows XT and Minesweeper.
 Historical records remain in the [rc.7 notes](RELEASES/RC7.MD) and
 [rc.6 qualification](QUAL/RC6.MD).
 
+## Compact Tandy desktop and live width
+
+Windows 3.0 real mode in DOSBox-X, using the Tandy 16-color driver and the
+updated Tandy Start shell. The images are captures of the running Windows
+desktop, not mockups. Open an image at full size to read the controls.
+
+| Screen | What changed |
+| --- | --- |
+| [<img src="SHOTS/LIVEWIDTH/desktop-320.png" alt="Compact Start bar under Calculator and Clock in 320×200" width="320">](SHOTS/LIVEWIDTH/desktop-320.png) | **320×200:** The Start bar and clock fit the active font. |
+| [<img src="SHOTS/LIVEWIDTH/run-320.png" alt="Run dialog with a smaller Browse button and an inset edit field" width="320">](SHOTS/LIVEWIDTH/run-320.png) | **Run:** A separate border around the text box and smaller Run, Browse and Cancel buttons. |
+| [<img src="SHOTS/LIVEWIDTH/exit-320.png" alt="Compact Exit Windows dialog with Exit and Cancel" width="320">](SHOTS/LIVEWIDTH/exit-320.png) | **Exit:** A small confirmation box with Cancel selected by default. |
+| [<img src="SHOTS/LIVEWIDTH/display-320.png" alt="Tandy Start Settings Display menu showing Resolution and Panning" width="320">](SHOTS/LIVEWIDTH/display-320.png) | **Display:** Resolution and panning have their own submenu under Settings. |
+| [<img src="SHOTS/LIVEWIDTH/resolution-160.png" alt="Calculator remains open at 160×200 after a live resolution switch" width="320">](SHOTS/LIVEWIDTH/resolution-160.png) | **160×200:** The session switched live with Calculator still open. |
+
+The [live-width source](../experiments/LIVEWIDTH) includes the clipped drawing
+paths and documents the remaining hardware freeze. The current installer
+download does not include these changes.
+
 ## Startup, desktop and colors
 
 The front page's startup, hill desktop, moon-and-stars shutdown and before/after
