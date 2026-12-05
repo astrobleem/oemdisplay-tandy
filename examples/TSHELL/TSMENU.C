@@ -6,8 +6,7 @@
 #define LEVELS 16
 #define LABEL 256
 #define EDGE 1
-#define PAD 4
-#define GUTTER 8
+static int pad=4, gutter=8;
 
 typedef struct {
     HMENU menu;
@@ -130,7 +129,7 @@ static void paint(int index, HDC dc, RECT *damage)
             y += h; continue;
         }
         if (separator(flags)) {
-            r.left += PAD; r.right -= PAD;
+            r.left += pad; r.right -= pad;
             r.top += h / 2; r.bottom = r.top + 1;
             FillRect(dc, &r, GetStockObject(GRAY_BRUSH));
         } else {
@@ -143,10 +142,10 @@ static void paint(int index, HDC dc, RECT *damage)
             }
             SetTextColor(dc, GetSysColor(color));
             label(p, i);
-            fit(dc, width - 2 * (EDGE + PAD) - GUTTER);
-            TextOut(dc, EDGE + PAD, y + 1, fitted, lstrlen(fitted));
+            fit(dc, width - 2 * (EDGE + pad) - gutter);
+            TextOut(dc, EDGE + pad, y + 1, fitted, lstrlen(fitted));
             if (flags & MF_POPUP)
-                TextOut(dc, width - EDGE - GUTTER, y + 1, ">", 1);
+                TextOut(dc, width - EDGE - gutter, y + 1, ">", 1);
         }
         y += h;
     }
@@ -291,7 +290,7 @@ static int openmenu(HMENU menu, int x, int y)
         height += itemheight(p, i);
     }
     SelectObject(dc, old); ReleaseDC(menuOwner, dc);
-    width += 2 * (EDGE + PAD) + GUTTER;
+    width += 2 * (EDGE + pad) + gutter;
     if (width > screenW) width = screenW;
     if (height > screenH) height = screenH;
     /* Width depends solely on this menu and the viewport, never depth.
@@ -402,6 +401,9 @@ void FAR TSMenuTrack(HMENU menu, int x, int y, HWND owner)
     dc = GetDC(owner); if (!dc) return;
     old = (HFONT)SelectObject(dc, GetStockObject(SYSTEM_FONT));
     i = GetTextMetrics(dc, &tm);
+    pad = (extent(dc,"n")+1)/2;
+    if (pad < 1) pad = 1;
+    gutter = extent(dc,">") + pad;
     SelectObject(dc, old); ReleaseDC(owner, dc);
     if (!i || tm.tmHeight < 1) return;
     row = tm.tmHeight + 1;

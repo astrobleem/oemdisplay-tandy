@@ -13,6 +13,7 @@
 #include "TSHOLD.H"
 #include "TSCP.H"
 #include "TSMENU.H"
+#include "TSBAR.H"
 #include "LTWUI.H"
 #define START 1
 #define FIRSTAPP 20
@@ -48,7 +49,24 @@ static char *masks[]={"*.EXE","*.COM","*.BAT","*.PIF"};
 #define BROWSE_FILTERS (sizeof(masks)/sizeof(masks[0]))
 static HINSTANCE instance;
 static HWND start;
-static int primaryShell, shellMode, width, barHeight=22, minute=-1;
+static int primaryShell, shellMode, width, screenHeight, minute=-1;
+static TSBAR bar;
+/* Also works on Win3.0, which has no WM_DISPLAYCHANGE. */
+static void barlayout(HWND w) {
+ width=GetSystemMetrics(SM_CXSCREEN);screenHeight=GetSystemMetrics(SM_CYSCREEN);
+ TSBarMeasure(w,width,&bar);
+ if(w){
+  SetWindowPos(w,NULL,0,screenHeight-bar.height,width,bar.height,SWP_NOZORDER|SWP_NOACTIVATE);
+  if(start){
+   SendMessage(start,WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FONT),0L);
+   MoveWindow(start,bar.inset,bar.inset,bar.buttonWidth,bar.buttonHeight,TRUE);
+  }
+  InvalidateRect(w,NULL,TRUE);
+ }
+}
+static void checkbar(HWND w) {
+ if(width!=GetSystemMetrics(SM_CXSCREEN)||screenHeight!=GetSystemMetrics(SM_CYSCREEN))barlayout(w);
+}
 static int systemQueued,programsQueued;
 static char clockText[6]="--:--";
 static char *names[]={"&Program Mgr"};
@@ -69,7 +87,7 @@ static void clockread(HWND w) {
  if(v==minute)return;minute=v;
  clockText[0]=(char)('0'+now.hour/10);clockText[1]=(char)('0'+now.hour%10);
  clockText[2]=':';clockText[3]=(char)('0'+now.minute/10);clockText[4]=(char)('0'+now.minute%10);
- r.left=width-45;r.top=0;r.right=width;r.bottom=barHeight;InvalidateRect(w,&r,TRUE);
+ r.left=width-bar.clockWidth;r.top=0;r.right=width;r.bottom=bar.height;InvalidateRect(w,&r,TRUE);
 }
 static void launch(HWND w,int i) {
  UINT result;HWND manager;char message[80];
@@ -532,18 +550,19 @@ LONG FAR PASCAL WndProc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
  HDC dc;PAINTSTRUCT ps;RECT r;
  switch(m){
  case WM_CREATE:
-  start=CreateWindow("BUTTON","&Start",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,2,2,58,18,w,(HMENU)START,instance,NULL);
+  start=CreateWindow("BUTTON","&Start",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_PUSHBUTTON,bar.inset,bar.inset,bar.buttonWidth,bar.buttonHeight,w,(HMENU)START,instance,NULL);
   if(!start)return -1L;
-  SendMessage(start,WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FIXED_FONT),0L);
+  SendMessage(start,WM_SETFONT,(WPARAM)GetStockObject(SYSTEM_FONT),0L);
   clockread(w);
   if(!SetTimer(w,1,10000,NULL))lstrcpy(clockText,"NoClk");
   return 0;
  case WM_PAINT:
-  dc=BeginPaint(w,&ps);GetClientRect(w,&r);SelectObject(dc,GetStockObject(SYSTEM_FIXED_FONT));
+  checkbar(w);dc=BeginPaint(w,&ps);GetClientRect(w,&r);SelectObject(dc,GetStockObject(SYSTEM_FONT));
   SetBkMode(dc,TRANSPARENT);SetTextColor(dc,GetSysColor(COLOR_WINDOWTEXT));
-  MoveTo(dc,0,0);LineTo(dc,width,0);TextOut(dc,width-43,7,clockText,5);EndPaint(w,&ps);return 0;
+  MoveTo(dc,0,0);LineTo(dc,width,0);TextOut(dc,r.right-bar.clockPad-(int)LOWORD(GetTextExtent(dc,clockText,5)),(r.bottom-bar.textHeight)/2,clockText,5);EndPaint(w,&ps);return 0;
+ case WM_WININICHANGE:case WM_FONTCHANGE:barlayout(w);return 0;
  case WM_TIMECHANGE:minute=-1;clockread(w);return 0;
- case WM_TIMER:if(wp==HOLD_CLOSE_TIMER){if(TandyHoldCloseTick(w))DestroyWindow(w);}else if(wp==BOOT_TIMER){TandyBootTick(w);TandyHoldRefresh();}else if(wp==1)clockread(w);else if(wp==SAVER_TIMER)TSSaverTick(w);return 0;
+ case WM_TIMER:if(wp==HOLD_CLOSE_TIMER){if(TandyHoldCloseTick(w))DestroyWindow(w);}else if(wp==BOOT_TIMER){TandyBootTick(w);TandyHoldRefresh();}else if(wp==1){checkbar(w);clockread(w);}else if(wp==SAVER_TIMER)TSSaverTick(w);return 0;
  case STARTBOOT:if(primaryShell){TandyBootBegin(w);TSSaverBegin(w,instance);TandyHoldBegin(w,instance);}return 0;
  case HOLD_START:if(TandyHoldRequest(w,lp))popup(w);return 0;
  case OPENSYSTEM:
@@ -555,10 +574,10 @@ LONG FAR PASCAL WndProc(HWND w,UINT m,WPARAM wp,LPARAM lp) {
   programsQueued=0;TSSaverHold(1);if(GetActiveWindow()==w)PmPrograms(w,instance);TSSaverHold(0);TandyHoldMenuDone(1);return 0;
  case WM_INITMENUPOPUP:PmMenuInit((HMENU)wp);return 0;
  case WM_LBUTTONDBLCLK:
-  if((int)LOWORD(lp)>=width-45&&(int)LOWORD(lp)<width&&(int)HIWORD(lp)>=0&&(int)HIWORD(lp)<barHeight){TSSaverHold(1);TandyClock(w,instance);TSSaverHold(0);}
+  if((int)LOWORD(lp)>=width-bar.clockWidth&&(int)LOWORD(lp)<width&&(int)HIWORD(lp)>=0&&(int)HIWORD(lp)<bar.height){TSSaverHold(1);TandyClock(w,instance);TSSaverHold(0);}
   return 0;
  case WM_RBUTTONUP:
-  if((int)LOWORD(lp)>=width-45&&(int)LOWORD(lp)<width&&(int)HIWORD(lp)>=0&&(int)HIWORD(lp)<barHeight)clockpopup(w);
+  if((int)LOWORD(lp)>=width-bar.clockWidth&&(int)LOWORD(lp)<width&&(int)HIWORD(lp)>=0&&(int)HIWORD(lp)<bar.height)clockpopup(w);
   return 0;
  case WM_SETFOCUS:return 0;
  case WM_COMMAND:
@@ -597,13 +616,13 @@ int PASCAL WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show) {
  GetWindowsDirectory(ini,sizeof(ini));lstrcat(ini,"\\SYSTEM.INI");
  GetPrivateProfileString("boot","shell","",configured,sizeof(configured),ini);
  if(!lstrcmpi(configured,"TSHELL.EXE")){shellMode=1;primaryShell=1;}
- width=GetSystemMetrics(SM_CXSCREEN);
  if(prev)return 0;
+ barlayout(NULL);
  if(primaryShell)TandyBootCommand(cmd);
  wc.style=CS_DBLCLKS;wc.lpfnWndProc=WndProc;wc.cbClsExtra=0;wc.cbWndExtra=0;wc.hInstance=inst;wc.hIcon=NULL;
  wc.hCursor=LoadCursor(NULL,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_BTNFACE+1);wc.lpszMenuName=NULL;wc.lpszClassName="TandyStart";
  if(!RegisterClass(&wc))return 1;
- w=CreateWindow("TandyStart","Tandy Start",WS_POPUP|WS_VISIBLE,0,GetSystemMetrics(SM_CYSCREEN)-barHeight,width,barHeight,NULL,NULL,inst,NULL);
+ w=CreateWindow("TandyStart","Tandy Start",WS_POPUP|WS_VISIBLE,0,screenHeight-bar.height,width,bar.height,NULL,NULL,inst,NULL);
  if(!w)return 1;ShowWindow(w,SW_SHOWNORMAL);UpdateWindow(w);
  if(primaryShell)PostMessage(w,STARTBOOT,0,0L);else TandyHoldBegin(w,instance);
  while(GetMessage(&msg,NULL,0,0)){
