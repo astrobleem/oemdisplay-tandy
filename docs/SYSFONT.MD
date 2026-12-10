@@ -22,6 +22,21 @@ spacing remain intact. Existing low-resolution dialog clipping can remain.
 | Olivetti PC1 / Yamaha B000h | [SFPC1.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/SFPC1.ZIP) |
 | Yamaha B800h | [SFYAMA.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/SFYAMA.ZIP) |
 
+## Optional System sizes
+
+Choose a proportional System face by pixel height: [7](../tools/XTFONTS/EXTRAS/UI7SYS.FON),
+[9](../tools/XTFONTS/EXTRAS/UI9SYS.FON), [10](../tools/XTFONTS/EXTRAS/UI10SYS.FON),
+or [11](../tools/XTFONTS/EXTRAS/UI11SYS.FON). The existing fonts and package defaults
+are unchanged. All four booted and rendered in Windows 3.0 real mode at 160x200 and
+320x200 in emulation; some dialogs may not fit with larger fonts.
+
+With Windows closed, back up SYSTEM.INI, copy the chosen file beside it, and set
+`fonts.fon` under `[boot]` to that filename. Leave the Fixed and OEM font lines
+unchanged. Start Windows with the usual adapter launcher and memory reservation.
+Restore the prior `fonts.fon` value to undo the change.
+
+## Drivers-only packages
+
 Use an existing Windows 3.0 installation. Exit Windows, extract the matching
 folder to the location required by its existing launcher: Tandy under
 `C:\SFONTS\WINXT` (preserving any installed `C:\WINXT`), PCjr at `C:\JRPAN`,
