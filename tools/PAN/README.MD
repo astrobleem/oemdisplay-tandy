@@ -1,5 +1,7 @@
 # One panning application
 
+This producer packages the controls for the installed driver. The separate [live display previews](../../docs/LIVE-DISPLAY.MD) are not part of PAN.ZIP.
+
 Consumers use PAN and its one configuration entry, PAN /SETTINGS. A standalone
 expanded PAN.ZIP installs all backend files automatically; updated normal driver
 packets include that same application. One detected backend runs at a time.

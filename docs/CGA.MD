@@ -1,5 +1,10 @@
 # Install the CGA driver for Windows 3.0
 
+The current CGA ZIP selects its profiles in Setup. The [live CGA previews](LIVE-DISPLAY.MD#what-was-demonstrated)
+are separate: one switches between 320×200 and 640×200 with two displayed inks;
+another enters a 320×200 logical desktop through a 160×100 RGBI text-raster
+viewport. Neither is a native 160×200 mode.
+
 > Feature-branch candidate: the 320 default below requires the rebuilt
 > installer/OEM descriptor. Published release archives are unchanged at this checkpoint.
 

@@ -1,5 +1,10 @@
 # Yamaha V6355D and Olivetti PC1 display drivers
 
+The [live PC1 and Yamaha previews](../../../docs/LIVE-DISPLAY.MD#what-was-demonstrated)
+use separate emulator profiles. Both demonstrated 160×200 at 16 colors ↔
+320×200 at four; their larger panning desktops are different. The fixed-mode
+packets below do not include these controls.
+
 Choose the profile for your hardware. Both use Windows 3.0 real mode,
 640 KB and a 160x200, 16-color desktop:
 

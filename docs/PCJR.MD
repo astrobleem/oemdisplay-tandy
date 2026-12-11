@@ -1,4 +1,8 @@
-> For the current PCjr two-axis desktop and common Panning application, see [Panning](PANNING.MD). The fixed-driver proposal and tests below are retained as an earlier record.
+> For the current PCjr two-axis desktop and common Panning application, see
+> [Panning](PANNING.MD). Separate [live previews](LIVE-DISPLAY.MD#what-was-demonstrated)
+> demonstrated 160×200 ↔ 320×200 at 16 colors and fixed ↔ panning in DOSBox-X;
+> the current ZIPs stayed unchanged. The fixed-driver proposal below is retained
+> as an earlier record.
 
 # IBM PCjr driver proposal (TNDYJR): first probe results
 

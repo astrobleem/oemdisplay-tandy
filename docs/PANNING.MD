@@ -39,7 +39,11 @@ commands after busy drawing completes; the input hook never draws.
 These are backends of PAN, not different panning applications. Hardware mode
 appears only where the installed driver supports it. A window workspace keeps
 the fixed framebuffer; it moves existing windows rather than inventing a larger
-framebuffer. Changing a Windows 3.0 display driver requires exiting Windows.
+framebuffer. With the current packages, exit Windows to select a different
+driver or profile. `PAN OFF` does not shrink an extended desktop to its fixed
+mode. [Separate live panning previews](LIVE-DISPLAY.MD#what-was-demonstrated)
+show entry and return without exiting Windows in the tested emulator sessions;
+their controls are not part of PAN.ZIP.
 
 The PCjr and ColorPlus software desktop uses two 64,000-byte shadow bands:
 128,000 bytes total, 64,000 more than the former vertical-only desktop. It keeps

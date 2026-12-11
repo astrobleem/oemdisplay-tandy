@@ -1,5 +1,9 @@
 # IBM PCjr clean Setup — experimental download
 
+This packet is for a fixed 320×200 desktop. See the separate
+[PCjr live display preview](../../../docs/LIVE-DISPLAY.MD#what-was-demonstrated)
+and the [current two-axis installation](../../../docs/SOFTPAN/RELEASE.MD).
+
 **[Download PCJRSET.ZIP](https://raw.githubusercontent.com/astrobleem/oemdisplay-tandy/main/downloads/experimental/PCJR/PCJRSET.ZIP)** · [Full install/recovery guide](../../../src/pcjr/INSTALL/INSTALL.TXT)
 
 Windows 3.0 real mode, 320×200 in 16 colors, with an existing PCjr memory

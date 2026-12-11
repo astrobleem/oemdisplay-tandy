@@ -24,9 +24,26 @@ desktop, not mockups. Open an image at full size to read the controls.
 | [<img src="SHOTS/LIVEWIDTH/display-320.png" alt="Tandy Start Settings Display menu showing Resolution and Panning" width="320">](SHOTS/LIVEWIDTH/display-320.png) | **Display:** Resolution and panning have their own submenu under Settings. |
 | [<img src="SHOTS/LIVEWIDTH/resolution-160.png" alt="Calculator remains open at 160×200 after a live resolution switch" width="320">](SHOTS/LIVEWIDTH/resolution-160.png) | **160×200:** The session switched live with Calculator still open. |
 
-The [live-width source](../experiments/LIVEWIDTH) includes the clipped drawing
-paths and documents the remaining hardware freeze. The current installer
+The [live-width source](../experiments/LIVEWIDTH/README.md) includes the clipped
+drawing paths and documents the remaining hardware freeze. The current installer
 download does not include these changes.
+
+## Live display previews across eight adapters
+
+The [live display matrix](LIVE-DISPLAY.MD) lists the exact mode pairs,
+viewport sizes and controls demonstrated without closing Windows on Tandy
+EX/HX, Tandy SL/2, IBM CGA, IBM PCjr, Amstrad PC1512, ColorPlus, Olivetti
+PC1 and standalone Yamaha. These demonstrations are separate from the
+public [Windows XT overview video](https://youtu.be/A1i9R6zSxHY)
+and current install packages.
+
+[![Two ColorPlus emulator captures: the same yellow tile moves up and left as the viewport pans](SHOTS/LIVE-DISPLAY/ColorPlus-pan-overlap.png)](SHOTS/LIVE-DISPLAY/ColorPlus-pan-overlap.png)
+
+*Plantronics ColorPlus in 86Box, Windows 3.0 real mode. Top: origin (0,0).
+Bottom: origin (160,100). The yellow tile is the same part of a 640×400 logical
+desktop, viewed through a 320×200 screen; the cyan tile comes into view.
+These are two unscaled frames from the same preview session, not simulated
+scrolling or a physical-hardware capture.*
 
 ## Startup, desktop and colors
 

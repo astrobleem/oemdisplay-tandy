@@ -10,6 +10,8 @@ available. Fonts, grabber and static startup artwork are included. This
 route keeps your existing shell, keyboard, mouse and sound selections when
 you change only Display. It also installs the matching DOS clipboard and
 panning support. It does not install the full desktop or its animated startup.
+[Live width and live panning](LIVE-DISPLAY.MD) are separate previews; use Setup
+to choose a display profile with this driver-only packet.
 
 Back up Windows first. If the separate UISET compact-controls add-on is
 enabled, restore it with `UISET C:\WINDOWS OFF` for each enabled display

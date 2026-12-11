@@ -1,5 +1,7 @@
 # Experimental HPAN R3 and HPXY R1 downloads
 
+These older packets pan an already selected viewport. The [live fixed↔panning preview](../../../docs/LIVE-DISPLAY.MD#what-was-demonstrated) was verified separately in emulation.
+
 These experimental candidate packages are stored as repository files, not GitHub Release assets. Each ZIP contains the candidate source snapshot, driver/helper binaries, tests, and qualification evidence. Neither is an installer. Read the package README and qualification files before use, and follow the isolated Windows profile and rollback instructions inside the ZIP. No Windows installation media, ROMs, emulator, or compiler/SDK is included.
 
 Canonical development repository: [astrobleem/oemdisplay-tandy](https://github.com/astrobleem/oemdisplay-tandy). The source commit pins below are recorded in the packages but do not resolve in the repository's public Git history; the ZIPs include the source snapshots.

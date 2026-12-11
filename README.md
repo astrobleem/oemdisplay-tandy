@@ -12,7 +12,8 @@ utilities to Windows 3.0 real mode on the original Tandy 1000 EX/HX.
 | <img src="docs/PROMO/XTWAVE.GIF" alt="Windows XT animated startup" width="260"> | <img src="examples/HILLS/HILL320.PNG" alt="Tandy Start with optional green hill wallpaper" width="260"> | <img src="docs/PROMO/XTEXIT.PNG" alt="Windows XT moon-and-stars shutdown screen" width="260"> |
 
 [Get started](#get-started) · [Other machines](#other-machines) ·
-[All downloads](docs/DOWNLOADS.MD) · [Screenshots](docs/SHOWCASE.MD)
+[All downloads](docs/DOWNLOADS.MD) · [Screenshots](docs/SHOWCASE.MD) ·
+[Live display previews](docs/LIVE-DISPLAY.MD)
 
 ## New on the Tandy desktop
 
@@ -20,9 +21,11 @@ utilities to Windows 3.0 real mode on the original Tandy 1000 EX/HX.
 | --- | --- | --- |
 | [<img src="docs/SHOTS/LIVEWIDTH/desktop-320.png" alt="Windows XT with a compact proportional Start bar, Calculator and Clock" width="260">](docs/SHOTS/LIVEWIDTH/desktop-320.png) | [<img src="docs/SHOTS/LIVEWIDTH/run-320.png" alt="Compact Run dialog with inset command field and smaller buttons" width="260">](docs/SHOTS/LIVEWIDTH/run-320.png) | [<img src="docs/SHOTS/LIVEWIDTH/resolution-160.png" alt="Tandy Width at 160×200 with Calculator still open" width="260">](docs/SHOTS/LIVEWIDTH/resolution-160.png) |
 
-- **Live 16-color switching and panning.** Open **Start → Settings → Display**
-  to switch between **320×200** and **160×200** without closing Windows.
-  The same menu lets you turn panning on or off and open its options.
+- **Live 16-color switching (preview).** The Tandy width panel under
+  **Start → Settings → Display** switches **320×200 ↔ 160×200** without
+  closing Windows. A separate preview can also enter and leave the
+  **640×256** panning desktop live, through a **320×200** viewport.
+  See [what was demonstrated on all eight adapters](docs/LIVE-DISPLAY.MD).
 - **Smaller controls that fit the font.** The Start bar and menus fit the active
   font. Run gives typed text room inside its border, and the
   [Exit confirmation](docs/SHOTS/LIVEWIDTH/exit-320.png) takes up less space.
@@ -33,10 +36,10 @@ utilities to Windows 3.0 real mode on the original Tandy 1000 EX/HX.
   In the matched emulator test, the same Notepad typing run at 320×200 fell
   from about **3.0 s to 0.6 s**, with identical pixels.
 
-These are [Windows 3.0 emulator captures](docs/SHOWCASE.MD#compact-tandy-desktop-and-live-width)
-of the new source. The installer download below is unchanged. A live switch to
-160×200 with Notepad open can still freeze on the real Tandy; test it on a
-spare install.
+These are [Windows 3.0 emulator captures](docs/SHOWCASE.MD#compact-tandy-desktop-and-live-width).
+The live previews are separate from the installer download below. A live
+switch to 160×200 with Notepad open has frozen on a real Tandy; use the
+released profiles for a normal installation.
 
 ## Get started
 
@@ -148,7 +151,9 @@ updates an existing supported display installation.
 In Windows, run **`PAN /SETTINGS`** to get started. While panning is running,
 **Ctrl+Alt+S** opens settings, **Ctrl+Alt+arrows** move, **Ctrl+Alt+Home**
 returns home and **Ctrl+Alt+End** brings the active window into view.
-`PAN OFF` disables panning; `PAN` enables it again.
+`PAN OFF` disables panning; `PAN` enables it again. These commands control
+the selected profile; they do not live-switch a released driver between fixed
+and extended desktops.
 [Installation, controls and memory requirements](docs/PANNING.MD).
 
 ## Optional fonts
@@ -207,7 +212,8 @@ Choose the download for your adapter:
 - **Amstrad PC1512, Olivetti PC1, standalone Yamaha and text-mode profiles:**
   [hardware choices and limits](docs/PLATFORM.MD).
 
-[All hardware downloads](docs/DOWNLOADS.MD).
+[All hardware downloads](docs/DOWNLOADS.MD) ·
+[Live mode and panning preview matrix](docs/LIVE-DISPLAY.MD).
 
 ## Compatibility and source
 

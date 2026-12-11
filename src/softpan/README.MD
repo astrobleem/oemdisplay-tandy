@@ -1,5 +1,10 @@
 # Software panning candidates
 
+This guide describes the older vertical-only candidate. For the released
+two-axis PCjr and ColorPlus drivers use [the installation guide](../../docs/SOFTPAN/RELEASE.MD).
+For distinct runtime mode and fixed↔panning changes, see the
+[live display previews](../../docs/LIVE-DISPLAY.MD#what-was-demonstrated).
+
 The opt-in PCjr candidate presents a 320x400, 16-color logical desktop through
 a 320x200 viewport. It composes the current staged BUILD88 renderer, PCjr
 physical video-page mapping and XTPAN software clipping. Every pan converts

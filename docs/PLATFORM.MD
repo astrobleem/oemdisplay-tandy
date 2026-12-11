@@ -4,7 +4,8 @@ Use [current downloads](DOWNLOADS.MD) for one current packet per hardware or
 display profile. These drivers target Windows 3.0 real mode.
 
 [Panning settings](PANNING.MD) describes each display's available viewport or
-window workspace and its Home recovery control.
+window workspace and its Home recovery control. The [live display matrix](LIVE-DISPLAY.MD)
+lists separately demonstrated emulator previews, not features of every download.
 
 | Hardware or profile | Driver and install guide | Required distinction |
 | --- | --- | --- |

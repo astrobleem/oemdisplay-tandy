@@ -8,7 +8,8 @@ presentation engines stay on disk. No rendering runs inside the input hook.
 
 See [the consumer guide](../../docs/PANNING.MD),
 [current native acceptance](../../docs/QUAL/PAN/README.MD) and
-[current packet producer](../../tools/PAN/README.MD).
+[current packet producer](../../tools/PAN/README.MD). The shared PAN controls
+do not install or enable the separate [live geometry previews](../../docs/LIVE-DISPLAY.MD).
 
 ## Common experience, adapter-specific presentation
 

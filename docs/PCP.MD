@@ -1,5 +1,10 @@
 # Windows 3.0 on Plantronics ColorPlus
 
+The [live ColorPlus previews](LIVE-DISPLAY.MD#what-was-demonstrated) demonstrated
+320×200 at 16 colors ↔ 640×200 at four, and live entry/return for the software
+viewport, in isolated emulator sessions. The current CPPAN.ZIP still selects
+the fixed or panning profile in Setup.
+
 **[Download CPPAN.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/CPPAN.ZIP)**
 
 1. Extract all files to `C:\CPPAN`. Exit Windows to DOS.

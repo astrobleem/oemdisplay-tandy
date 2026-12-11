@@ -1,5 +1,10 @@
 # PCjr and ColorPlus: one Panning application
 
+The [live PCjr and ColorPlus previews](../LIVE-DISPLAY.MD#what-was-demonstrated)
+were tested separately. These current ZIPs require Setup to change between
+fixed and panning display profiles; the PAN controls only move the selected
+panning view.
+
 The current drivers expose a 640x400 desktop through a 320x200, 16-color screen.
 Both axes move. The normal driver launcher installs the same Panning application
 and selects its backend automatically. See [Panning](../PANNING.MD) for settings,

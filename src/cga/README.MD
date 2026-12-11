@@ -1,5 +1,9 @@
 # CGA source candidate
 
+See [live CGA preview status](../../docs/LIVE-DISPLAY.MD#what-was-demonstrated)
+for the separate conventional two-ink 320↔640 test and the 16-color 160×100
+RGBI text-raster viewport. The commands below do not install those previews.
+
 This is locally qualified native-emulation source, not a released packet.
 Physical hardware qualification remains separate. See [coverage, evidence and remaining gates](../../docs/CGA.MD) and
 NATIVE.JSN. Accepted binaries, packets and publication pins stay unchanged.

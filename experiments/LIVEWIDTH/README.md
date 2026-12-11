@@ -9,7 +9,9 @@ before it attempts a change. Turn panning off before changing resolution.
 The preview uses a clipped shadow-buffer copy for eligible lines, pixels,
 blits and opaque text fills. This reduces repaint work while typing in Notepad.
 TStart's bar and dialog controls use the active font's dimensions. Fixed-mode
-drivers and the existing installer remain unchanged.
+drivers and the existing installer remain unchanged. The separate
+[live panning preview and cross-adapter matrix](../../docs/LIVE-DISPLAY.MD)
+do not change this width panel's requirement to turn panning off first.
 
 **Preview status:** The 320↔160 round trip was tested in emulation. A switch to
 160 with Notepad open has frozen on real hardware, so keep a spare install

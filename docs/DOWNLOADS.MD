@@ -2,6 +2,8 @@
 
 All current packets are in the [Windows XT release](https://github.com/astrobleem/oemdisplay-tandy/releases/tag/windows-xt).
 Choose your hardware or application. You supply DOS and Windows 3.0.
+The [live display previews](LIVE-DISPLAY.MD) are separate from the release
+packages listed here.
 
 For revised menu/title **System fonts**, use the eight [graphics driver packages](SYSFONT.MD) through ordinary Windows Setup. Full-install archives below remain available.
 

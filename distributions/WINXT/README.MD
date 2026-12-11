@@ -1,6 +1,7 @@
 > Historical / development guide. For the current download and installation,
 > use the [current downloads](../../docs/DOWNLOADS.MD). The commands below describe the
-> earlier package or source checkpoint.
+> earlier package or source checkpoint. The newer [live display previews](../../docs/LIVE-DISPLAY.MD)
+> are separate from this historical source revision.
 
 # Unpublished combined source revision
 

@@ -1,6 +1,7 @@
 > Historical / development guide. For the current download and installation,
-> use the [XR1 install guide](../../docs/RELEASES/RC8.MD). The commands below describe the
-> earlier package or source checkpoint.
+> see [current downloads](../../docs/DOWNLOADS.MD). For the newer emulator
+> work, see [live display previews](../../docs/LIVE-DISPLAY.MD).
+> The commands below describe the earlier package or source checkpoint.
 
 # Tandy 1000 EX/HX Windows 3.0 display driver
 
