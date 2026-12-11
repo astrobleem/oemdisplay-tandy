@@ -43,13 +43,18 @@ and the [Tandy live-width source guide](../experiments/LIVEWIDTH/README.md).
 
 ## Build the previews from source
 
+- Tandy EX/HX: [live width source](../experiments/LIVEWIDTH/README.md).
+  The later full-panning demo has no matching source build in this tree.
 - [IBM CGA live width and RGBI panning](../experiments/CGALIVE/README.md)
 - [Amstrad PC1512 live width and horizontal panning](../experiments/LIVEWIDTH/pc1512/README.md)
 - [Plantronics ColorPlus mode switching and software viewport](../experiments/COLORPLUS/README.md)
 - Tandy SL/2 Video II: [live horizontal panning builder](../experiments/LIVEWIDTH/sl2/PANBUILD.PY)
   and [guarded F5 width panel builder](../experiments/LIVEWIDTH/sl2/ordinary/BUILD.PY)
 
-- IBM PCjr: [guarded live width build](../experiments/LIVEWIDTH/README.md) using `--pcjr`.
+- IBM PCjr: [guarded live width build](../experiments/LIVEWIDTH/README.md) using `--pcjr` and
+  [owned-shell live panning builder](../experiments/LIVEWIDTH/pcjr/PANBUILD.PY).
+- [Olivetti PC1 B000h renderer and owned panning source](../experiments/PC1B000/README.md).
+  The custom model and demo-only general F5 panel are not included.
 - Standalone Yamaha B800h: [viewport and native-mode source](../experiments/LIVEWIDTH/yamaha)
   (separate from Olivetti PC1 B000h).
 
