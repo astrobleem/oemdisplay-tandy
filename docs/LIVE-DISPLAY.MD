@@ -41,7 +41,7 @@ also frozen on a real Tandy. Do not treat the two results as one test.
 See the [screenshots and demonstrations](SHOWCASE.MD#live-display-previews-across-eight-adapters)
 and the [Tandy live-width source guide](../experiments/LIVEWIDTH/README.md).
 
-The [live display source review branch](https://github.com/astrobleem/oemdisplay-tandy/tree/preview/live-display-switching)
-starts with the two CGA source previews. Reviewed source can land there before
-a matching installer exists; it is not a collection of downloadable live drivers
-for all eight adapters.
+The [IBM CGA source previews](../experiments/CGALIVE/README.md) and the
+[Amstrad PC1512 source preview](../experiments/LIVEWIDTH/pc1512/README.md)
+are checked into this repository under `experiments/`. They are source builds,
+not replacements for the current release packages.
