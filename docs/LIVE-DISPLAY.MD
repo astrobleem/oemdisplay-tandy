@@ -49,6 +49,10 @@ and the [Tandy live-width source guide](../experiments/LIVEWIDTH/README.md).
 - Tandy SL/2 Video II: [live horizontal panning builder](../experiments/LIVEWIDTH/sl2/PANBUILD.PY)
   and [guarded F5 width panel builder](../experiments/LIVEWIDTH/sl2/ordinary/BUILD.PY)
 
+- IBM PCjr: [guarded live width build](../experiments/LIVEWIDTH/README.md) using `--pcjr`.
+- Standalone Yamaha B800h: [viewport and native-mode source](../experiments/LIVEWIDTH/yamaha)
+  (separate from Olivetti PC1 B000h).
+
 These are source builds for disposable test setups, not replacements for
 the current download packages. SL/2 builders take `--tools`, `--dosbox`,
 `--out` (new directory), and `--lease` (existing writable lock file).

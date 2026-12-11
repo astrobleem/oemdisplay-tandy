@@ -43,7 +43,7 @@ def checked(path):
             any(int(n) for n in re.findall(r"(\d+)\s+Severe\s+Errors",text))):
         raise RuntimeError(f"Build failed: {path}")
 
-def build(tools,dosbox,out,tandy_cursor=False):
+def build(tools,dosbox,out,tandy_cursor=False,pcjr=False):
     for p in (tools, out):
         if any(c in str(p) for c in ('"', '\r', '\n')):
             raise ValueError(f"Unsafe DOS mount path: {p}")
@@ -73,6 +73,9 @@ def build(tools,dosbox,out,tandy_cursor=False):
     panel.mkdir()
     for name in ("WINVIEW.C","WINVIEW.DEF","WINVIEW.RSP","BUILD.BAT"):
         copy_dos(HERE/"panel"/name,panel/name)
+    if pcjr:
+        copy_dos(HERE/"pcjr/WINVIEW.C",panel/"WINVIEW.C")
+        module(HERE/"pcjr/PORT.PY").stage(renderer,panel)
     header=("[sdl]\nfullscreen=false\noutput=surface\n[dosbox]\nmachine=tandy\nmemsize=16\n"
             "[cpu]\ncore=normal\ncputype=386\ncycles=max\n[mixer]\nnosound=true\n[midi]\nmididevice=none\n"
             f'[autoexec]\nmount C "{tools}"\nmount R "{renderer}"\n'
@@ -103,5 +106,6 @@ if __name__=="__main__":
     p.add_argument("--dosbox",type=Path,required=True)
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--tandy-cursor",action="store_true",help="Preserve native cursor scaling instead of the TNDTST8 profile")
+    p.add_argument("--pcjr",action="store_true",help="Build only the guarded PCjr experiment")
     a=p.parse_args()
-    build(a.tools.resolve(),a.dosbox.resolve(),a.out.resolve(),a.tandy_cursor)
+    build(a.tools.resolve(),a.dosbox.resolve(),a.out.resolve(),a.tandy_cursor,a.pcjr)
