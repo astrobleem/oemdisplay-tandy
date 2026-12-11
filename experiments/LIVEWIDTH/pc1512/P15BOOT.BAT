@@ -1,0 +1,26 @@
+@ECHO OFF
+REM Run inside your Windows directory with the built P15TEXT.LGO beside this batch.
+REM Create an opt-in Amstrad launcher, never modify the installed WIN.COM.
+IF NOT EXIST SYSTEM\WIN.CNF GOTO MISSING
+IF NOT EXIST P15TEXT.LGO GOTO MISSING
+IF EXIST P15WIN.COM GOTO EXISTS
+IF EXIST P15WIN.TMP GOTO TMPSEEN
+COPY /B SYSTEM\WIN.CNF+P15TEXT.LGO P15WIN.TMP
+IF ERRORLEVEL 1 GOTO FAILED
+IF NOT EXIST P15WIN.TMP GOTO FAILED
+REN P15WIN.TMP P15WIN.COM
+IF NOT EXIST P15WIN.COM GOTO FAILED
+ECHO Start the PC1512 live profile here with P15WIN /R
+GOTO DONE
+:MISSING
+ECHO Needs Windows 3.0 SYSTEM\WIN.CNF and P15TEXT.LGO in this directory.
+GOTO DONE
+:EXISTS
+ECHO P15WIN.COM already exists; no files changed.
+GOTO DONE
+:TMPSEEN
+ECHO P15WIN.TMP exists; no files changed.
+GOTO DONE
+:FAILED
+ECHO Could not build P15WIN.COM. Do not use a partial file.
+:DONE
