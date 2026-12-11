@@ -41,7 +41,14 @@ also frozen on a real Tandy. Do not treat the two results as one test.
 See the [screenshots and demonstrations](SHOWCASE.MD#live-display-previews-across-eight-adapters)
 and the [Tandy live-width source guide](../experiments/LIVEWIDTH/README.md).
 
-The [IBM CGA source previews](../experiments/CGALIVE/README.md) and the
-[Amstrad PC1512 source preview](../experiments/LIVEWIDTH/pc1512/README.md)
-are checked into this repository under `experiments/`. They are source builds,
-not replacements for the current release packages.
+## Build the previews from source
+
+- [IBM CGA live width and RGBI panning](../experiments/CGALIVE/README.md)
+- [Amstrad PC1512 live width and horizontal panning](../experiments/LIVEWIDTH/pc1512/README.md)
+- Tandy SL/2 Video II: [live horizontal panning builder](../experiments/LIVEWIDTH/sl2/PANBUILD.PY)
+  and [guarded F5 width panel builder](../experiments/LIVEWIDTH/sl2/ordinary/BUILD.PY)
+
+These are source builds for disposable test setups, not replacements for
+the current download packages. SL/2 builders take `--tools`, `--dosbox`,
+`--out` (new directory), and `--lease` (existing writable lock file).
+Bring your own period toolchain and legal Windows 3.0 test media.
