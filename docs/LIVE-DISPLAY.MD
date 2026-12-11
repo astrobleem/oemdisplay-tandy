@@ -45,6 +45,7 @@ and the [Tandy live-width source guide](../experiments/LIVEWIDTH/README.md).
 
 - [IBM CGA live width and RGBI panning](../experiments/CGALIVE/README.md)
 - [Amstrad PC1512 live width and horizontal panning](../experiments/LIVEWIDTH/pc1512/README.md)
+- [Plantronics ColorPlus mode switching and software viewport](../experiments/COLORPLUS/README.md)
 - Tandy SL/2 Video II: [live horizontal panning builder](../experiments/LIVEWIDTH/sl2/PANBUILD.PY)
   and [guarded F5 width panel builder](../experiments/LIVEWIDTH/sl2/ordinary/BUILD.PY)
 
