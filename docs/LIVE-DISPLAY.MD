@@ -32,6 +32,20 @@ scaled recording.
 | [Olivetti PC1, B000h](../experiments/YAMAHA/README.MD) | 160×200 at 16 colors ↔ 320×200 at 4 | 320×240 → 160×200, 16 colors; both axes | F5 in the width panel; isolated panning control, custom PC1 emulator model. |
 | [Standalone Yamaha, B800h](../experiments/YAMAHA/README.MD) | 160×200 at 16 colors ↔ 320×200 at 4 | 320×400 → 160×200, 16 colors; both axes | Isolated test controls, separate B800h emulator profile. |
 
+Limits of the current emulator previews:
+
+- **SL/2 Video II:** In one Windows session, panning can return home and be
+  turned off before a 640×200 → 320×200 → 640×200 live width switch. The same
+  Notepad window stays open, and panning can be turned back on afterward.
+  This does not switch width while panning is active.
+- **ColorPlus:** The native live-width preview and the software panner are
+  separate builds. The width preview refuses to switch while a modal dialog
+  is open.
+- **Standalone Yamaha:** In the emulator, all four inks can scan out across
+  the wide mode. In the current test harness, stock Windows needs an explicit
+  desktop repaint to fill the newly exposed right half. This is not a released
+  driver fix.
+
 The demonstration is not a physical-hardware qualification. The older
 [Tandy HPXY panning test on a real EX](SHOWCASE.MD#panning-on-real-tandy-hardware)
 verified moving an already selected panning viewport, not switching into or out
