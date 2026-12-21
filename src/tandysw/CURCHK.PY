@@ -22,8 +22,8 @@ STOP = 0xff80
 SCREEN = 0x8000
 VIDEO_GUARD = b'\x68\xb3' * (SCREEN // 2)
 
-def load_driver(path):
-    raw = (path / 'TANDY88.DRV').read_bytes()
+def load_driver(path, width):
+    raw = (path / ('TNDY160.DRV' if width==160 else 'TANDY88.DRV')).read_bytes()
     (ne,) = unpack_from('<I', raw, 0x3c)
     assert raw[ne:ne+2] == b'NE'
     (nseg,) = unpack_from('<H', raw, ne+0x1c)
@@ -70,8 +70,10 @@ def load_driver(path):
     return body, symbols
 
 class Driver:
-    def __init__(self, path):
-        self.body, self.symbols = load_driver(path)
+    def __init__(self, path, width):
+        self.width = width
+        self.banks = 2 if width==160 else 4
+        self.body, self.symbols = load_driver(path,width)
         self.cpu = Uc(UC_ARCH_X86, UC_MODE_16)
         self.cpu.mem_map(0,1024*1024)
         self.cpu.mem_write(0,self.body[1])
@@ -123,22 +125,25 @@ class Driver:
             assert self.cpu.reg_read(reg)==v,(name,reg)
         return self.n, self.cpu.reg_read(UC_X86_REG_AX)
 
+    def video_offset(self,y,x):
+        return (y%self.banks)*8192+(y//self.banks)*(self.width//2)+x
+
     def shape(self,w,h,hx,hy,stride,aa,xx):
         self.cpu.mem_write((SHAPE<<4)+0x200,
                            pack('<6H',hx,hy,w,h,stride,0)+aa+xx)
         assert self.call('SetCursor',0x200,SHAPE)[1]==1
 
-def oracle(bg, w,h,hx,hy,stride, aa,xx, x,y):
+def oracle(driver, bg, w,h,hx,hy,stride, aa,xx, x,y):
     v=bytearray(bg)
     for dy in range(h):
         sy=y-hy+dy
         if not 0<=sy<200: continue
         for dx in range(w):
             sx=x-hx+dx
-            if not 0<=sx<320: continue
+            if not 0<=sx<driver.width: continue
             mask=0x80>>(dx%8)
             pos=dy*stride+dx//8
-            byte=(sy%4)*8192+(sy//4)*160+(sx//2)
+            byte=driver.video_offset(sy,sx//2)
             pixmask=0x0f if sx&1 else 0xf0
             if not aa[pos]&mask:
                 v[byte]&=255^pixmask
@@ -150,13 +155,13 @@ def validate(driver,case,bg,positions):
     w,h,hx,hy,stride,aa,xx=case
     driver.start(bg)
     driver.shape(*case)
-    assert driver.visible()==oracle(bg,*case,160,100),('initial',case[:5])
+    assert driver.visible()==oracle(driver,bg,*case,driver.width//2,100),('initial',case[:5])
     counts=[]
     for x,y in positions:
         c,rv=driver.call('MoveCursor',y,x)
         assert rv==1
         counts.append(c)
-        assert driver.visible()==oracle(bg,*case,x,y),('move',case[:5],x,y)
+        assert driver.visible()==oracle(driver,bg,*case,x,y),('move',case[:5],x,y)
     driver.call('cursor_hide')
     assert driver.visible()==bg,('erase',case[:5])
     driver.call('cursor_hide')
@@ -164,7 +169,7 @@ def validate(driver,case,bg,positions):
     driver.call('cursor_show')
     assert driver.visible()==bg,('nested show',case[:5])
     driver.call('cursor_show')
-    assert driver.visible()==oracle(bg,*case,101,99),('defer',case[:5])
+    assert driver.visible()==oracle(driver,bg,*case,101,99),('defer',case[:5])
     assert driver.call('SetCursor',0,0)[1]==1
     assert driver.visible()==bg,('remove',case[:5])
     # The invalid-shape path must keep its return ABI and leave the original
@@ -180,7 +185,7 @@ def flush_paths(driver,bg,case):
     # renderer, in addition to its simpler hide/show entry points.
     token = (STACK << 4) + 0x100
     preserve_si = {UC_X86_REG_SI: 0x100}
-    for y,x,expected in ((10,5,1),(100,80,0)):
+    for y,x,expected in ((10,5,1),(100,driver.width//4,0)):
         driver.start(bg)
         driver.shape(*case)
         driver.cpu.mem_write(token,b'\xff\xff')
@@ -188,15 +193,15 @@ def flush_paths(driver,bg,case):
                 UC_X86_REG_CX:x,UC_X86_REG_DX:x+1, **preserve_si}
         driver.call('cursor_begin_retain',regs=args)
         assert driver.cpu.mem_read(token,2)==pack('<H',expected)
-        assert driver.visible()==(oracle(bg,*case,160,100) if expected else bg)
+        assert driver.visible()==(oracle(driver,bg,*case,driver.width//2,100) if expected else bg)
         new_bg=bytearray(bg)
-        offset=(y%4)*8192+(y//4)*160+x
+        offset=driver.video_offset(y,x)
         new_bg[offset]^=0xff
         driver.cpu.mem_write(VIDEO+offset,bytes(new_bg[offset:offset+1]))
         driver.call('MoveCursor',99,101)
         driver.call('cursor_end_retain',regs=preserve_si)
         assert driver.cpu.mem_read(token,2)==b'\2\0'
-        assert driver.visible()==oracle(new_bg,*case,101,99)
+        assert driver.visible()==oracle(driver,new_bg,*case,101,99)
         driver.call('cursor_hide')
         assert driver.visible()==new_bg
 
@@ -204,11 +209,11 @@ def replace_active_shape(driver,bg,first):
     second = (3,4,2,1,4,bytes([0x00])*16,bytes([0xff])*16)
     driver.start(bg)
     driver.shape(*first)
-    driver.call('MoveCursor',198,318)
+    driver.call('MoveCursor',198,driver.width-2)
     driver.shape(*second)
-    assert driver.visible()==oracle(bg,*second,318,198)
+    assert driver.visible()==oracle(driver,bg,*second,driver.width-2,198)
     driver.call('MoveCursor',1,1)
-    assert driver.visible()==oracle(bg,*second,1,1)
+    assert driver.visible()==oracle(driver,bg,*second,1,1)
     assert driver.call('SetCursor',0,0)[1]==1
     assert driver.visible()==bg
 
@@ -231,9 +236,9 @@ def load_cursor(path):
     return w,h,hx,hy,stride,rows(1),rows(0)
 
 
-def exercise(reference,candidate):
-    old=Driver(reference)
-    new=Driver(candidate)
+def exercise(reference,candidate,width=320):
+    old=Driver(reference,width)
+    new=Driver(candidate,width)
     rng=random.Random(8088)
     randbytes=lambda n: bytes(rng.randrange(256) for _ in range(n))
     bg=randbytes(SCREEN)
@@ -254,8 +259,8 @@ def exercise(reference,candidate):
     counts=[]
     for case in cases:
         hx,hy=case[2:4]
-        pos=[(150,90),(151,91), (hx,hy),(hx-1,hy-1), (hx-12,hy-9),
-             (319,199),(318,198),(320,199),(350,220),(-1,-1), (101,99)]
+        pos=[(width//2-10,90),(width//2-9,91), (hx,hy),(hx-1,hy-1), (hx-12,hy-9),
+             (width-1,199),(width-2,198),(width,199),(width+30,220),(-1,-1), (101,99)]
         counts.append((validate(old,case,bg,pos),validate(new,case,bg,pos)))
     flush_paths(old,bg,cases[-4])
     flush_paths(new,bg,cases[-4])
@@ -273,5 +278,6 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('reference',type=Path)
     ap.add_argument('candidate',type=Path)
+    ap.add_argument("--width",type=int,choices=(160,320),default=320)
     a=ap.parse_args()
-    exercise(a.reference,a.candidate)
+    exercise(a.reference,a.candidate,a.width)

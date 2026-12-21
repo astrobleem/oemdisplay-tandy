@@ -17,7 +17,7 @@ helper = SourceFileLoader("perfchk", str(Path(__file__).with_name("PERFCHK.PY"))
 
 
 class Bounds:
-    def __init__(self, build, extended=True):
+    def __init__(self, build, extended=True, driver="TANDY88.DRV"):
         self.extended = extended
         export = "ExtTextOut" if extended else "StrBlt"
         build = Path(build)
@@ -30,7 +30,7 @@ class Bounds:
         self.start, self.stop = start, stop
         self.cpu = Uc(UC_ARCH_X86, UC_MODE_16)
         self.cpu.mem_map(0, 1024 * 1024)
-        self.cpu.mem_write(0, helper.ne_code((build / "TANDY88.DRV").read_bytes()))
+        self.cpu.mem_write(0, helper.ne_code((build / driver).read_bytes()))
 
     def __call__(self, count, clip, op=(0,0,0,0), opts=0, x=100, y=40,
                  fixed=0, widths=(5, 7, 10), ch=65, default=1, spacing=(0, 0, 0, 0),
@@ -99,15 +99,18 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("reference",type=Path)
     ap.add_argument("candidate",type=Path)
+    ap.add_argument("--width", type=int, choices=(160,320), default=320)
     args = ap.parse_args()
-    ref, new = Bounds(args.reference), Bounds(args.candidate)
-    old_str, new_str = Bounds(args.reference, False), Bounds(args.candidate, False)
+    screen_width = args.width
+    driver = "TNDY160.DRV" if screen_width == 160 else "TANDY88.DRV"
+    ref, new = Bounds(args.reference, driver=driver), Bounds(args.candidate, driver=driver)
+    old_str, new_str = Bounds(args.reference, False, driver), Bounds(args.candidate, False, driver)
     rng = random.Random(8088)
     def rect():
-        l,r = sorted([rng.randrange(321),rng.randrange(321)])
+        l,r = sorted([rng.randrange(screen_width+1),rng.randrange(screen_width+1)])
         t,b = sorted([rng.randrange(201),rng.randrange(201)])
         return l,t,r,b
-    full=(0,0,320,200)
+    full=(0,0,screen_width,200)
     for i in range(1000):
         clip, op = rect(), rect() if i else full
         l,t = max(clip[0],op[0]), max(clip[1],op[1])
@@ -119,18 +122,18 @@ def main():
         for opts in (0,4):
             assert new(0,clip,op,opts=opts) == (0,)
     assert old_str(0,full) == (1,) and new_str(0,full) == (0,)
-    for x in (0,1,7,8,15,151,310,319):
+    for x in (0,1,7,8,15,screen_width//2-9,screen_width-10,screen_width-1):
         for ch,k in ((64,1),(65,0),(66,1),(67,2),(68,1),(255,1)):
             for fixed in (0,8,20):
                 width = fixed or (5,7,10)[k]
                 for old, faster in ((ref,new),(old_str,new_str)):
-                    assert old(1,full,x=x,ch=ch,fixed=fixed) == (2,40,49,0,40)
-                    assert faster(1,full,x=x,ch=ch,fixed=fixed) == (2,40,49,x//8,(min(x+width,320)+7)//8)
+                    assert old(1,full,x=x,ch=ch,fixed=fixed) == (2,40,49,0,screen_width//8)
+                    assert faster(1,full,x=x,ch=ch,fixed=fixed) == (2,40,49,x//8,(min(x+width,screen_width)+7)//8)
     for kwargs in ({'dx':3},{'bk':2},{'opts':2,'op':full},{'opts':4,'op':full},
                    {'widths':(65535,4,4)}, {'default':250,'ch':64}, {'x':-4},
                    *({'spacing':tuple(7 if k==i else 0 for k in range(4))} for i in range(4))):
         assert new(1,full,**kwargs) == ref(1,full,**kwargs), kwargs
-    for clip in ((-1,0,320,200),(0,0,321,200),(10,10,1,1)):
+    for clip in ((-1,0,screen_width,200),(0,0,screen_width+1,200),(10,10,1,1)):
         assert new(0,clip,full,opts=2) == (1,)
     assert new(0,full,full,opts=8) == (1,)
     assert new(1,full,dirty=0) == (0,)

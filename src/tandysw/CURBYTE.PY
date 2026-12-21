@@ -3,7 +3,7 @@
 
 from pathlib import Path
 
-MODE = '320x200x16'
+WIDTH = {'320x200x16': 320, '160x200x16': 160}
 MASK_STORAGE = """
     tc_rowa         db 5 dup (0FFh)
     tc_rowx         db 5 dup (0)
@@ -192,12 +192,12 @@ def replace_span(text, first, last, replacement):
 
 def port(renderer, mode):
     """Apply after the historical fixed-mode cursor retention pass."""
-    if mode != MODE:
+    if mode not in WIDTH:
         return False
     path = Path(renderer) / 'EGA/TCURSOR.ASM'
     text = path.read_bytes().decode('latin1').replace('\r\n', '\n')
-    if 'tc_load proc' in text or '    cmp tc_right,320\n' not in text:
-        raise ValueError('expected an unmodified 320x200x16 cursor')
+    if 'tc_load proc' in text or text.count(f'    cmp tc_right,{WIDTH[mode]}\n') != 1:
+        raise ValueError('expected an unmodified fixed 16-color cursor')
     text = replace_span(text, '    tc_row_offset ', '    tc_work_y ', '')
     # Keep the large zero-only XOR/saved buffers at the end of the data.
     marker = '    tc_xor          db 128 dup (0)\n'

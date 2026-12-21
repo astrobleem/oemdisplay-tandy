@@ -48,7 +48,7 @@ def main():
             originals = {path: path.read_bytes() for path in (source, cursor)}
             try:
                 live.port(state['renderer'], args.mode, state['repo'])
-                if args.mode == '320x200x16':
+                if args.mode in ('320x200x16', '160x200x16'):
                     for name in ('TPACK', 'TEXTSPAN', 'CURBYTE'):
                         load(name).port(state['renderer'], args.mode)
             except Exception:
@@ -64,7 +64,7 @@ def main():
         builder.main()
         if not state.get('patched'):
             raise RuntimeError('BUILDCALC: staged transformation did not run')
-        print('BUILDCALC: live bounds and fixed 320x200 packed conversion, text and cursor stages applied where supported; BUILD88 audits completed; runtime not asserted')
+        print('BUILDCALC: live bounds and fixed 16-color packed conversion, text and cursor stages applied where supported; BUILD88 audits completed; runtime not asserted')
     finally:
         builder.baseline.prepare = prepare
         builder.bounded_run = run

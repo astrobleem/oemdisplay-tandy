@@ -114,7 +114,7 @@ def run(repo, standalone=None):
                                 '--mode', mode]
                     exec(code, {'__file__': str(standalone), '__name__': 'stage_only'})
                 load('CALCLIVE').port(expected / 'renderer', mode, repo)
-                if mode == '320x200x16':
+                if mode in ('320x200x16', '160x200x16'):
                     for name in ('TPACK', 'TEXTSPAN', 'CURBYTE'):
                         load(name).port(expected / 'renderer', mode)
                 state = {}

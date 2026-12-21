@@ -173,8 +173,10 @@ The ordinary optimized build, `BUILDCALC.PY --mode 320x200x16`, includes the
 packed-pixel converter, faster software cursor compositing, and smaller
 screen updates for common single-character draws and opaque fills.
 The glyph path keeps the old bounds for spacing, width vectors, and
-unsupported font or draw modes. The other four fixed profiles and the
-historical `BUILD88.PY` reproducibility path are unchanged.
+unsupported font or draw modes. `BUILDCALC.PY --mode 160x200x16` uses the
+same three fast paths with its own 20-byte shadow planes, 80-byte scanlines,
+two video banks, and 160-pixel clipping. The fixed four-color and monochrome
+profiles and historical `BUILD88.PY` reproducibility path are unchanged.
 
 ```text
 python -B src/tandysw/BUILDCALC.PY --repo DISPLAY-VIEW --dosbox DOSBOX-X --mode 320x200x16 --out FIXED-BUILD
@@ -191,5 +193,10 @@ python -B src/tandysw/CURCHK.PY FIXED-REFERENCE FIXED-BUILD
 python -B src/tandysw/TEXTCHK.PY FIXED-REFERENCE FIXED-BUILD
 ```
 
-The checks do not predict EX/HX frame timing.
-The shipped installer still uses its qualified driver until runtime testing.
+For 160×200×16, use the same build command with `--mode 160x200x16`.
+The output is `TNDY160.DRV`; build the reference from `abcb2a51` to
+reproduce the shipped binary. Pass `--width 160` to each linked-code check.
+The 160x200x16 Windows 3.0 real-mode DOSBox-X run matched the shipped
+driver for the sampled GDI output and edge cursor moves, and returned to DOS.
+These checks do not predict EX/HX frame timing. The shipped installer is
+unchanged pending physical validation.

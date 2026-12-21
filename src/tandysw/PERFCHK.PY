@@ -27,9 +27,9 @@ def address(text, label):
     return int(match[1], 16)
 
 
-def fixture(out, candidate):
+def fixture(out, candidate, driver="TANDY88.DRV"):
     listing = (out / "renderer/EGA/TSOFT.LST").read_text(encoding="latin1")
-    code = ne_code((out / "TANDY88.DRV").read_bytes())
+    code = ne_code((out / driver).read_bytes())
     start = address(listing, "flush_byte:")
     end = address(listing, "flush_next_row:")
     if candidate:
@@ -56,14 +56,14 @@ def fixture(out, candidate):
     return cpu, start, stop, instructions
 
 
-def run(f, p, offset):
+def run(f, p, offset, plane_bytes=40):
     cpu, start, stop, counter = f
     for reg, value in ((UC_X86_REG_DS, 0x1000), (UC_X86_REG_ES, 0xb800),
         (UC_X86_REG_SS, 0x7000), (UC_X86_REG_SP, 0xff00), (UC_X86_REG_SI, 32),
         (UC_X86_REG_DI, offset), (UC_X86_REG_CX, 0x1d), (UC_X86_REG_EFLAGS, 2)):
         cpu.reg_write(reg, value)
     for i, b in enumerate(p):
-        cpu.mem_write(0x10020 + 40 * i, bytes([b]))
+        cpu.mem_write(0x10020 + plane_bytes * i, bytes([b]))
     dst = 0xb8000 + offset
     cpu.mem_write(dst - 1, b"\x9b" * 6)
     counter[0] = 0
@@ -87,8 +87,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("reference", type=Path)
     ap.add_argument("candidate", type=Path)
+    ap.add_argument("--width", type=int, choices=(160,320), default=320)
     args = ap.parse_args()
-    baseline, preview = fixture(args.reference, False), fixture(args.candidate, True)
+    driver = "TNDY160.DRV" if args.width == 160 else "TANDY88.DRV"
+    baseline, preview = fixture(args.reference, False, driver), fixture(args.candidate, True, driver)
     rng = random.Random(8088)
     cases = [bytes([x, x, x, x]) for x in range(256)]
     cases += [bytes(x if i == p else 0 for i in range(4))
@@ -96,9 +98,9 @@ def main():
     cases += [bytes(rng.randrange(256) for _ in range(4)) for _ in range(4096)]
     counts = set()
     for i, case in enumerate(cases):
-        offset = (i % 4) * 8192 + 1 + (i % 20)
-        a, na = run(baseline, case, offset)
-        b, nb = run(preview, case, offset)
+        offset = (i % (2 if args.width == 160 else 4)) * 8192 + 1 + (i % 20)
+        a, na = run(baseline, case, offset, args.width//8)
+        b, nb = run(preview, case, offset, args.width//8)
         assert a == b == oracle(case), (case.hex(), a.hex(), b.hex())
         counts.add((na, nb))
     print(f"{len(cases)} packed groups match baseline and independent pixel oracle.")
