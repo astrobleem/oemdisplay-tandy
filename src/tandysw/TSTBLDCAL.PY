@@ -23,12 +23,14 @@ def files(root):
 def lifecycle(wrapper):
     original_load, argv = wrapper.load, sys.argv[:]
     try:
-        for fail in (False, True):
+        for fail in (False, 'bounds', 'cursor'):
             with tempfile.TemporaryDirectory(prefix='buildcalc-hooks-') as temp:
                 renderer = Path(temp) / 'renderer'
                 (renderer / 'EGA').mkdir(parents=True)
                 source = renderer / 'EGA/TSOFT.ASM'
                 source.write_bytes(b'original')
+                cursor = source.with_name('TCURSOR.ASM')
+                cursor.write_bytes(b'original cursor')
                 calls, edits = [], []
                 def prepare(repo, out):
                     return renderer, Path(temp) / 'resources'
@@ -45,10 +47,19 @@ def lifecycle(wrapper):
                 def live(*args):
                     edits.append('live')
                     source.write_bytes(b'partial')
-                    if fail:
+                    if fail == 'bounds':
                         raise ValueError('deliberate unified-stage refusal')
                     source.write_bytes(b'live')
                 modules = {'BUILD88':builder, 'CALCLIVE':SimpleNamespace(port=live)}
+                def stage(name):
+                    def perform(*args):
+                        edits.append(name)
+                        if name == 'CURBYTE':
+                            cursor.write_bytes(b'fast cursor')
+                            if fail == 'cursor':
+                                raise ValueError('deliberate unified-stage refusal')
+                    return SimpleNamespace(port=perform)
+                modules.update({name:stage(name) for name in ('TPACK', 'TEXTSPAN', 'CURBYTE')})
                 wrapper.load = modules.__getitem__
                 sys.argv = ['BUILDCALC.PY']
                 try:
@@ -57,9 +68,10 @@ def lifecycle(wrapper):
                     assert fail and str(error) == 'deliberate unified-stage refusal'
                 else:
                     assert not fail
-                assert edits == ['live']
+                assert edits == (['live'] if fail == 'bounds' else ['live','TPACK','TEXTSPAN','CURBYTE'])
                 assert calls == ([] if fail else expected)
                 assert source.read_bytes() == (b'original' if fail else b'live')
+                assert cursor.read_bytes() == (b'original cursor' if fail else b'fast cursor')
                 assert builder.baseline.prepare is prepare and builder.bounded_run is compiler
                 print('PASS lifecycle:', 'rollback before compiler' if fail else 'three compiler commands unchanged; apply once', '; hooks restored')
         sys.argv = ['BUILDCALC.PY', '--ui-profile', 'compact320']
@@ -102,6 +114,9 @@ def run(repo, standalone=None):
                                 '--mode', mode]
                     exec(code, {'__file__': str(standalone), '__name__': 'stage_only'})
                 load('CALCLIVE').port(expected / 'renderer', mode, repo)
+                if mode == '320x200x16':
+                    for name in ('TPACK', 'TEXTSPAN', 'CURBYTE'):
+                        load(name).port(expected / 'renderer', mode)
                 state = {}
 
                 def stop(command, env, path, timeout=180):

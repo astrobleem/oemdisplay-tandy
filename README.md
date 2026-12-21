@@ -215,15 +215,16 @@ Choose the download for your adapter:
 [All hardware downloads](docs/DOWNLOADS.MD) ·
 [Live mode and panning preview matrix](docs/LIVE-DISPLAY.MD).
 
-## Fixed-mode rendering preview
+## Tandy display performance
 
-The [optional 320×200, 16-color converter](src/tandysw/README.md#fixed-320200-converter-preview)
-replaces the inner pixel-packing loop with a 32-byte lookup table. The
-assembled code matched the shipped driver and a pixel reference in 5,376
-test groups. It used 53 emulated instructions per group instead of 104;
-that's not a timing measurement. The preview has not run under Windows
-or on a physical EX/HX. The installer, fixed drivers, and shipped HPXY
-hotfix are unchanged.
+The [fixed 320×200×16 driver build](src/tandysw/README.md#fixed-32020016-driver-performance)
+packs pixels faster, composites more of the mouse pointer at once, and
+reduces video writes for common character and background updates. The
+[HPXY build](tools/HPDIB/README.MD#build-the-performance-updated-hpxy-driver)
+retains the shipped Output/text hotfix and speeds up pixel packing,
+pointer drawing, and panning-strip writes without changing blanking.
+Both are source-build updates; the current downloadable installer remains
+unchanged pending Windows and EX/HX runtime validation.
 
 ## Compatibility and source
 

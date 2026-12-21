@@ -279,3 +279,8 @@ tools/FONTPACK/BIN/*.ZIP -export-ignore
 
 # Optional Helv reproduction reads the preserved CGA packet.
 downloads/FRESH/CGA.ZIP -export-ignore
+src/tandysw/CURBYTE.PY -text
+src/tandysw/CURCHK.PY -text
+src/tandysw/TEXTSPAN.PY -text
+src/tandysw/TEXTCHK.PY -text
+src/tandysw/TPACK.PY -text

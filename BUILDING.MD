@@ -55,8 +55,11 @@ The native build command runs on Windows with an explicit Open Watcom path
 and a fresh output directory.
 `EXTERNAL_VIEW` is the explicit DDK/toolchain view described below, not a
 consumer input. `BUILDCALC.PY` builds the five optimized fixed modes while
-leaving historical `BUILD88.PY` unchanged. The quartet is Cube, Starfield,
-Matrix and Ovals; the default remains fixed320 and HPXY bytes are preserved.
+leaving historical `BUILD88.PY` unchanged. Its normal 320×200×16 build includes
+the [fixed-mode performance changes](src/tandysw/README.md#fixed-32020016-driver-performance).
+For the current HPXY source build, see [BUILDRV.PY](tools/HPDIB/README.MD#build-the-performance-updated-hpxy-driver).
+The quartet is Cube, Starfield, Matrix and Ovals; the installer still defaults
+to its qualified fixed320, and the accepted HPXY packet bytes are preserved.
 
 The earlier `WINXT.ZIP`, core records and catalog records remain available
 unchanged. The following historical producers reproduce those records, not

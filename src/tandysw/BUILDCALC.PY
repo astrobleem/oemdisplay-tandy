@@ -44,11 +44,16 @@ def main():
             # Preserve exact live bounds and validate the additive guard before
             # any compiler runs; restore staged bytes if transformation fails.
             source = state['renderer'] / 'EGA/TSOFT.ASM'
-            original = source.read_bytes()
+            cursor = source.with_name('TCURSOR.ASM')
+            originals = {path: path.read_bytes() for path in (source, cursor)}
             try:
                 live.port(state['renderer'], args.mode, state['repo'])
+                if args.mode == '320x200x16':
+                    for name in ('TPACK', 'TEXTSPAN', 'CURBYTE'):
+                        load(name).port(state['renderer'], args.mode)
             except Exception:
-                source.write_bytes(original)
+                for path, original in originals.items():
+                    path.write_bytes(original)
                 raise
             state['patched'] = True
         return run(command, env, path, timeout)
@@ -59,7 +64,7 @@ def main():
         builder.main()
         if not state.get('patched'):
             raise RuntimeError('BUILDCALC: staged transformation did not run')
-        print('BUILDCALC: live Output/text bounds plus unsupported Output copy guard applied; BUILD88 audits completed; runtime not asserted')
+        print('BUILDCALC: live bounds and fixed 320x200 packed conversion, text and cursor stages applied where supported; BUILD88 audits completed; runtime not asserted')
     finally:
         builder.baseline.prepare = prepare
         builder.bounded_run = run

@@ -62,3 +62,34 @@ producer; it replays the preceding PAN producer and changes only three members.
 The historical source snapshot preserves its original source pins and four
 core artifact identities. TESTHIST exercises the closed snapshot boundary.
 Public downloads remain unchanged until separately approved publication.
+
+## Build the performance-updated HPXY driver
+
+Use the pinned external display view and the shared emulator slot:
+
+```text
+python -B tools/HPDIB/BUILDRV.PY --repo DISPLAY-VIEW --dosbox DOSBOX-X --lease SHARED-LEASE --out HPXY-BUILD
+```
+
+This produces `HPXY.DRV`, retaining the shipped Output/text hotfix. It packs
+shadow bytes with the shared 32-byte lookup table, reduces cursor video-memory
+accesses, and advances the video bank and row offset rather than multiplying
+for each panning strip row. Cursor copies that would cross a bank still use
+the original wrapped byte loop. Panning's blanking and retrace sequence is
+unchanged; this does not adopt the proposed write-ahead-of-the-beam approach.
+
+Add `--reference` and use a fresh output folder to reproduce and verify the
+shipped hotfixed driver. The build enforces the 127,531-byte NE segment
+allocation ceiling separately from the file size: the rebuilt driver is
+62,288 bytes on disk and requires 127,323 bytes by this segment measure,
+leaving 208 bytes of headroom. The assembled-code tests
+below require Unicorn and take the reference and new build folders:
+
+```text
+python -B tools/HPDIB/HPPACKCHECK.PY HPXY-REFERENCE HPXY-BUILD
+python -B tools/HPDIB/HPCURCHECK.PY HPXY-REFERENCE HPXY-BUILD
+python -B tools/HPDIB/HPPANCHECK.PY HPXY-REFERENCE HPXY-BUILD
+```
+
+These checks are not hardware timing or tearing tests. `BUILD.PY` remains the
+historical DIB-only producer and the shipped installer remains pinned.
