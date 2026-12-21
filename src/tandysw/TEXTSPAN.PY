@@ -152,6 +152,6 @@ def transform(raw):
 
 
 def port(renderer, mode):
-    if mode in ("320x200x16", "160x200x16"):
+    if mode in ("320x200x16", "160x200x16", "320x200x4"):
         path = Path(renderer) / "EGA/TSOFT.ASM"
         path.write_bytes(transform(path.read_bytes()))

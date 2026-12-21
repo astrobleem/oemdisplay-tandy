@@ -175,8 +175,10 @@ screen updates for common single-character draws and opaque fills.
 The glyph path keeps the old bounds for spacing, width vectors, and
 unsupported font or draw modes. `BUILDCALC.PY --mode 160x200x16` uses the
 same three fast paths with its own 20-byte shadow planes, 80-byte scanlines,
-two video banks, and 160-pixel clipping. The fixed four-color and monochrome
-profiles and historical `BUILD88.PY` reproducibility path are unchanged.
+two video banks, and 160-pixel clipping. The fixed 320x200x4 profile now has
+its own two-plane packer and two-bit cursor masks, plus the shared text path.
+The two 640-wide profiles and historical `BUILD88.PY` reproducibility path
+are unchanged.
 
 ```text
 python -B src/tandysw/BUILDCALC.PY --repo DISPLAY-VIEW --dosbox DOSBOX-X --mode 320x200x16 --out FIXED-BUILD
@@ -198,5 +200,10 @@ The output is `TNDY160.DRV`; build the reference from `abcb2a51` to
 reproduce the shipped binary. Pass `--width 160` to each linked-code check.
 The 160x200x16 Windows 3.0 real-mode DOSBox-X run matched the shipped
 driver for the sampled GDI output and edge cursor moves, and returned to DOS.
+For fixed 320x200x4, build with `--mode 320x200x4` and pass `--four-color`
+to each linked-code check. Use the `4c44ed5e` build for the reference.
+All 65,536 input plane-byte pairs matched the shipped `TNDY3204.DRV` and
+the pixel oracle. In DOSBox-X, both 320x200 four-color Windows 3.0 runs
+matched sampled drawing output and cursor-edge behavior, and returned to DOS.
 These checks do not predict EX/HX frame timing. The shipped installer is
 unchanged pending physical validation.

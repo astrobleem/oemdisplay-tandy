@@ -56,7 +56,7 @@ def fixture(out, candidate, driver="TANDY88.DRV"):
     return cpu, start, stop, instructions
 
 
-def run(f, p, offset, plane_bytes=40):
+def run(f, p, offset, plane_bytes=40, packed=4):
     cpu, start, stop, counter = f
     for reg, value in ((UC_X86_REG_DS, 0x1000), (UC_X86_REG_ES, 0xb800),
         (UC_X86_REG_SS, 0x7000), (UC_X86_REG_SP, 0xff00), (UC_X86_REG_SI, 32),
@@ -65,14 +65,14 @@ def run(f, p, offset, plane_bytes=40):
     for i, b in enumerate(p):
         cpu.mem_write(0x10020 + plane_bytes * i, bytes([b]))
     dst = 0xb8000 + offset
-    cpu.mem_write(dst - 1, b"\x9b" * 6)
+    cpu.mem_write(dst - 1, b"\x9b" * (packed+2))
     counter[0] = 0
     cpu.emu_start(start, stop, count=512)
     assert cpu.reg_read(UC_X86_REG_SI) == 32
-    assert cpu.reg_read(UC_X86_REG_DI) == offset + 4
+    assert cpu.reg_read(UC_X86_REG_DI) == offset + packed
     assert cpu.reg_read(UC_X86_REG_CX) == 0x1d
     assert cpu.reg_read(UC_X86_REG_SP) == 0xff00
-    b = bytes(cpu.mem_read(dst - 1, 6))
+    b = bytes(cpu.mem_read(dst - 1, packed+2))
     assert b[0] == b[-1] == 0x9b
     return b[1:-1], counter[0]
 
@@ -83,25 +83,37 @@ def oracle(p):
     return bytes((n[k] << 4) | n[k + 1] for k in range(0, 8, 2))
 
 
+def oracle_2bpp(planes):
+    pix = [((planes[0] >> bit) & 1) | (((planes[1] >> bit) & 1) << 1)
+           for bit in range(7, -1, -1)]
+    return bytes(sum(pix[k+i] << (6-2*i) for i in range(4)) for k in (0,4))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("reference", type=Path)
     ap.add_argument("candidate", type=Path)
     ap.add_argument("--width", type=int, choices=(160,320), default=320)
+    ap.add_argument("--four-color", action="store_true")
     args = ap.parse_args()
-    driver = "TNDY160.DRV" if args.width == 160 else "TANDY88.DRV"
+    if args.four_color and args.width != 320:
+        ap.error("only the 320-pixel four-color packed mode is supported")
+    driver = "TNDY3204.DRV" if args.four_color else ("TNDY160.DRV" if args.width == 160 else "TANDY88.DRV")
     baseline, preview = fixture(args.reference, False, driver), fixture(args.candidate, True, driver)
     rng = random.Random(8088)
     cases = [bytes([x, x, x, x]) for x in range(256)]
     cases += [bytes(x if i == p else 0 for i in range(4))
               for p in range(4) for x in range(256)]
     cases += [bytes(rng.randrange(256) for _ in range(4)) for _ in range(4096)]
+    if args.four_color:
+        cases = [(lo, hi) for lo in range(256) for hi in range(256)]
+    packed = 2 if args.four_color else 4
     counts = set()
     for i, case in enumerate(cases):
-        offset = (i % (2 if args.width == 160 else 4)) * 8192 + 1 + (i % 20)
-        a, na = run(baseline, case, offset, args.width//8)
-        b, nb = run(preview, case, offset, args.width//8)
-        assert a == b == oracle(case), (case.hex(), a.hex(), b.hex())
+        offset = (i % (2 if args.width == 160 or args.four_color else 4)) * 8192 + 1 + (i % 20)
+        a, na = run(baseline, case, offset, args.width//8, packed)
+        b, nb = run(preview, case, offset, args.width//8, packed)
+        assert a == b == (oracle_2bpp(case) if args.four_color else oracle(case)), (case, a.hex(), b.hex())
         counts.add((na, nb))
     print(f"{len(cases)} packed groups match baseline and independent pixel oracle.")
     print("Emulated instructions per group (legacy, preview):", sorted(counts))

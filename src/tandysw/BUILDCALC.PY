@@ -51,6 +51,9 @@ def main():
                 if args.mode in ('320x200x16', '160x200x16'):
                     for name in ('TPACK', 'TEXTSPAN', 'CURBYTE'):
                         load(name).port(state['renderer'], args.mode)
+                elif args.mode == '320x200x4':
+                    for name in ('TPACK4', 'TEXTSPAN', 'CURBYTE'):
+                        load(name).port(state['renderer'], args.mode)
             except Exception:
                 for path, original in originals.items():
                     path.write_bytes(original)

@@ -117,6 +117,9 @@ def run(repo, standalone=None):
                 if mode in ('320x200x16', '160x200x16'):
                     for name in ('TPACK', 'TEXTSPAN', 'CURBYTE'):
                         load(name).port(expected / 'renderer', mode)
+                elif mode == '320x200x4':
+                    for name in ('TPACK4', 'TEXTSPAN', 'CURBYTE'):
+                        load(name).port(expected / 'renderer', mode)
                 state = {}
 
                 def stop(command, env, path, timeout=180):

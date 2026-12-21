@@ -217,14 +217,14 @@ Choose the download for your adapter:
 
 ## Tandy display performance
 
-The [fixed 320×200×16 and 160×200×16 driver builds](src/tandysw/README.md#fixed-32020016-driver-performance)
+The [fixed 320×200×16, 160×200×16, and 320×200×4 driver builds](src/tandysw/README.md#fixed-32020016-driver-performance)
 pack pixels faster, composite more of the mouse pointer at once, and
 reduce video writes for common character and background updates. The
 [HPXY build](tools/HPDIB/README.MD#build-the-performance-updated-hpxy-driver)
 retains the shipped Output/text hotfix and speeds up pixel packing,
 pointer drawing, and panning-strip writes without changing blanking.
 The rebuilt drivers passed Windows 3.0 real-mode checks in DOSBox-X against
-their shipped counterparts. Both fixed modes exercised text, background
+their shipped counterparts. All three fixed modes exercised text, background
 redraw, and pointer movement. At 640×256, HPXY matched the shipped
 driver through an 8-pixel horizontal pan, a 4-line vertical pan, a further
 32-pixel horizontal pan, and a return to the home viewport. All runs returned

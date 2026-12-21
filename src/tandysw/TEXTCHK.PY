@@ -100,9 +100,12 @@ def main():
     ap.add_argument("reference",type=Path)
     ap.add_argument("candidate",type=Path)
     ap.add_argument("--width", type=int, choices=(160,320), default=320)
+    ap.add_argument("--four-color", action="store_true")
     args = ap.parse_args()
+    if args.four_color and args.width != 320:
+        ap.error("only the packed 320-pixel four-color mode is supported")
     screen_width = args.width
-    driver = "TNDY160.DRV" if screen_width == 160 else "TANDY88.DRV"
+    driver = "TNDY3204.DRV" if args.four_color else ("TNDY160.DRV" if screen_width == 160 else "TANDY88.DRV")
     ref, new = Bounds(args.reference, driver=driver), Bounds(args.candidate, driver=driver)
     old_str, new_str = Bounds(args.reference, False, driver), Bounds(args.candidate, False, driver)
     rng = random.Random(8088)

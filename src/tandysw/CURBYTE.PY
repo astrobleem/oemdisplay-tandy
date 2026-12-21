@@ -3,7 +3,7 @@
 
 from pathlib import Path
 
-WIDTH = {'320x200x16': 320, '160x200x16': 160}
+WIDTH = {'320x200x16': 320, '160x200x16': 160, '320x200x4': 320}
 MASK_STORAGE = """
     tc_rowa         db 5 dup (0FFh)
     tc_rowx         db 5 dup (0)
@@ -182,6 +182,26 @@ tcd_skip:
 """
 
 
+def cga_row():
+    """Two-bit pixels, four per byte, with up to three alignment shifts."""
+    storage = MASK_STORAGE.split("    tc_nib", 1)[0]
+    spread = [sum(3 << (2*i) for i in range(4) if n & (1 << i)) for n in range(16)]
+    storage += "    tc_nib db " + ",".join(f"0{n:02X}h" for n in spread) + "\n"
+    alignment = DRAW_ROW[DRAW_ROW.index("    test tc_origin_x,1"):DRAW_ROW.index("tcd_aligned:")]
+    shifted = alignment[alignment.index("    stc"):]
+    row = DRAW_ROW.replace(alignment,
+        "    mov cx,tc_origin_x\n    and cx,3\n    jz tcd_aligned\ntcd_shift:\n" +
+        shifted + "    loop tcd_shift\n")
+    for reg in ("a", "x"):
+        row = row.replace(f"    shl bx,1\n    mov dx,tc_nib[bx]\n    mov word ptr tc_ex{reg}[di],dx",
+                          f"    mov dl,tc_nib[bx]\n    mov tc_ex{reg}[di],dl")
+        row = row.replace(f"    shl ax,1\n    mov bx,ax\n    mov dx,tc_nib[bx]\n    mov word ptr tc_ex{reg}[di+2],dx",
+                          f"    mov bx,ax\n    mov dl,tc_nib[bx]\n    mov tc_ex{reg}[di+1],dl")
+    row = row.replace("    add di,4", "    add di,2")
+    row = row.replace("    sar ax,1", "    sar ax,1\n    sar ax,1")
+    return storage, row
+
+
 def replace_span(text, first, last, replacement):
     if text.count(first) != 1:
         raise ValueError('unexpected cursor source layout: ' + first.strip())
@@ -197,15 +217,19 @@ def port(renderer, mode):
     path = Path(renderer) / 'EGA/TCURSOR.ASM'
     text = path.read_bytes().decode('latin1').replace('\r\n', '\n')
     if 'tc_load proc' in text or text.count(f'    cmp tc_right,{WIDTH[mode]}\n') != 1:
-        raise ValueError('expected an unmodified fixed 16-color cursor')
+        raise ValueError('expected an unmodified fixed packed cursor')
+    packed_cga = mode == '320x200x4'
+    if packed_cga and '    mov bh,3\n' not in text:
+        raise ValueError('expected exact four-color cursor pixel mask')
+    storage, row = cga_row() if packed_cga else (MASK_STORAGE, DRAW_ROW)
     text = replace_span(text, '    tc_row_offset ', '    tc_work_y ', '')
     # Keep the large zero-only XOR/saved buffers at the end of the data.
     marker = '    tc_xor          db 128 dup (0)\n'
     if text.count(marker) != 1:
         raise ValueError('unexpected cursor data layout')
-    text = text.replace(marker, MASK_STORAGE[1:] + marker)
+    text = text.replace(marker, storage[1:] + marker)
     text = replace_span(text, '; Restore only', 'tc_erase proc', LOAD_MASKS[1:] + '; Restore only the byte rectangle saved under the previous cursor.\n')
-    text = replace_span(text, 'tcd_row:\n', 'tcd_next_row:\n', DRAW_ROW)
+    text = replace_span(text, 'tcd_row:\n', 'tcd_next_row:\n', row)
     text = replace_span(text, 'tcset_valid11:\n', '    mov tc_have,1\n',
                         'tcset_valid11:\n    mov tc_hot_y,ax\n'
                         '    add si,size cursorShape\n    call tc_load\n')
