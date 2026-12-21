@@ -215,6 +215,16 @@ Choose the download for your adapter:
 [All hardware downloads](docs/DOWNLOADS.MD) ·
 [Live mode and panning preview matrix](docs/LIVE-DISPLAY.MD).
 
+## Fixed-mode rendering preview
+
+The [optional 320×200, 16-color converter](src/tandysw/README.md#fixed-320200-converter-preview)
+replaces the inner pixel-packing loop with a 32-byte lookup table. The
+assembled code matched the shipped driver and a pixel reference in 5,376
+test groups. It used 53 emulated instructions per group instead of 104;
+that's not a timing measurement. The preview has not run under Windows
+or on a physical EX/HX. The installer, fixed drivers, and shipped HPXY
+hotfix are unchanged.
+
 ## Compatibility and source
 
 Windows XT is experimental and supports **Windows 3.0 real mode, not Windows

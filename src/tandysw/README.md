@@ -166,3 +166,36 @@ Cleanup note: the legacy src/tandy16 implementation and tanvidasm
 provenance cited by this historical record are preserved at
 [the exact DEV snapshot](https://github.com/astrobleem/oemdisplay-tandy/tree/96ce6971a1757f3c77094322ed82741791c79646/). Current source and
 accepted binary identities remain unchanged.
+
+
+## Fixed 320×200 converter preview
+
+`PERF320.PY` is a separate opt-in build over the shipped fixed-profile
+source. It shares one 32-byte table among the four fixed-mode flush paths.
+It does not change the Windows drawing order, cursor, text bounds, resources,
+panning, or any released package. Use an existing shared emulator lease,
+an explicit pinned external build view, and fresh output directories:
+
+```text
+python -B src/tandysw/BUILDCALC.PY --repo DISPLAY-VIEW --dosbox DOSBOX-X --out FIXED-REFERENCE
+python -B src/tandysw/PERF320.PY --repo DISPLAY-VIEW --dosbox DOSBOX-X --lease SHARED-LEASE --out FIXED-PREVIEW
+python -B src/tandysw/PERFCHK.PY FIXED-REFERENCE FIXED-PREVIEW
+```
+
+Run those builds serially in a coordinated emulator slot. The last command
+requires Unicorn and executes the linked conversion instructions without a
+Windows guest. The reference rebuild matched shipped `TANDY88.DRV` exactly.
+Across 5,376 groups the packed bytes matched both that driver and an
+independent pixel reference. The inner path executed 53 instructions rather
+than 104 per group. On this build, the driver file shrank from 58,880 to
+58,208 bytes; summed NE segment minima shrank from 73,912 to 73,252 bytes.
+Neither instruction counts nor segment minima measure responsiveness under
+Windows, video wait states, or remaining DOS memory.
+
+The proposed text-width shortcut was not taken: its accumulated font
+width can overflow before the bounds check. The cursor rewrite and
+unblanked HPXY strip presentation were not taken either. The submitted
+HPXY build used 131,913 bytes of NE segment allocation against a 127,531-byte
+ceiling and did not contain the shipped Output/text hotfix. That hotfixed
+driver allocates 127,305 bytes. Keep it unchanged until a source-matched
+candidate fits and is checked for tearing and pointer trails on an EX/HX.
