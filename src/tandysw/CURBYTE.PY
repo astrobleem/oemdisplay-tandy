@@ -3,7 +3,7 @@
 
 from pathlib import Path
 
-WIDTH = {'320x200x16': 320, '160x200x16': 160, '320x200x4': 320}
+WIDTH = {'320x200x16': 320, '160x200x16': 160, '320x200x4': 320, '640x200x4': 640, '640x200x2': 640}
 MASK_STORAGE = """
     tc_rowa         db 5 dup (0FFh)
     tc_rowx         db 5 dup (0)
@@ -202,6 +202,72 @@ def cga_row():
     return storage, row
 
 
+def wide_row(paired):
+    """One aligned mask byte per 8 pixels; mode 0Ah applies it to both planes."""
+    storage = MASK_STORAGE.split("    tc_exa", 1)[0] + "    tc_keep db 4 dup (0)\n"
+    before = DRAW_ROW.split("    test tc_origin_x,1", 1)[0]
+    before += """    mov cx,tc_origin_x
+    and cx,7
+    jz tcd_aligned
+tcd_shift:
+    stc
+    rcr tc_rowa,1
+    rcr tc_rowa+1,1
+    rcr tc_rowa+2,1
+    rcr tc_rowa+3,1
+    rcr tc_rowa+4,1
+    clc
+    rcr tc_rowx,1
+    rcr tc_rowx+1,1
+    rcr tc_rowx+2,1
+    rcr tc_rowx+3,1
+    rcr tc_rowx+4,1
+    loop tcd_shift
+tcd_aligned:
+    mov ax,tc_work_y
+    call tc_scan
+    add di,tc_save_xbyte
+    mov ax,tc_origin_x
+    sar ax,1
+    sar ax,1
+    sar ax,1
+    mov si,tc_save_xbyte
+"""
+    if paired:
+        before += "    shr si,1\n"
+    row = before + """    sub si,ax
+    mov cx,tc_save_bytes
+"""
+    if paired:
+        row += "    shr cx,1\n"
+    row += """tcd_composite:
+    mov ah,tc_rowa[si]
+    mov al,tc_rowx[si]
+    cmp ax,0FF00h
+    je tcd_skip
+"""
+    if paired:
+        row += """    mov dx,es:[di]
+    and dl,ah
+    and dh,ah
+    xor dl,al
+    xor dh,al
+    mov es:[di],dx
+tcd_skip:
+    inc si
+    add di,2
+"""
+    else:
+        row += """    and ah,es:[di]
+    xor al,ah
+    mov es:[di],al
+tcd_skip:
+    inc si
+    inc di
+"""
+    return storage, row + "    loop tcd_composite\n"
+
+
 def replace_span(text, first, last, replacement):
     if text.count(first) != 1:
         raise ValueError('unexpected cursor source layout: ' + first.strip())
@@ -221,7 +287,14 @@ def port(renderer, mode):
     packed_cga = mode == '320x200x4'
     if packed_cga and '    mov bh,3\n' not in text:
         raise ValueError('expected exact four-color cursor pixel mask')
-    storage, row = cga_row() if packed_cga else (MASK_STORAGE, DRAW_ROW)
+    if WIDTH[mode] == 640:
+        paired = mode == '640x200x4'
+        witness = '    mov es:[di],ax\n' if paired else '    mov bh,1\n'
+        if witness not in text:
+            raise ValueError('unexpected wide cursor physical layout')
+        storage, row = wide_row(paired)
+    else:
+        storage, row = cga_row() if packed_cga else (MASK_STORAGE, DRAW_ROW)
     text = replace_span(text, '    tc_row_offset ', '    tc_work_y ', '')
     # Keep the large zero-only XOR/saved buffers at the end of the data.
     marker = '    tc_xor          db 128 dup (0)\n'

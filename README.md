@@ -36,6 +36,10 @@ utilities to Windows 3.0 real mode on the original Tandy 1000 EX/HX.
   In the matched emulator test, the same Notepad typing run at 320×200 fell
   from about **3.0 s to 0.6 s**, with identical pixels.
 
+The [driver source](src/tandysw/README.md) also includes cursor improvements
+for both fixed 640×200 modes, checked against the shipped drivers in
+Windows 3.0 emulation. The downloadable installer is unchanged.
+
 These are [Windows 3.0 emulator captures](docs/SHOWCASE.MD#compact-tandy-desktop-and-live-width).
 The live previews are separate from the installer download below. A live
 switch to 160×200 with Notepad open has frozen on a real Tandy; use the

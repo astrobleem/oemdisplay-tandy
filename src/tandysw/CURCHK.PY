@@ -23,7 +23,13 @@ SCREEN = 0x8000
 VIDEO_GUARD = b'\x68\xb3' * (SCREEN // 2)
 
 def load_driver(path, width, four_color=False):
-    raw = (path / ('TNDY3204.DRV' if four_color else ('TNDY160.DRV' if width==160 else 'TANDY88.DRV'))).read_bytes()
+    if width == 640:
+        filename = 'TNDY6404.DRV' if four_color else 'TNDY6402.DRV'
+    elif four_color:
+        filename = 'TNDY3204.DRV'
+    else:
+        filename = 'TNDY160.DRV' if width == 160 else 'TANDY88.DRV'
+    raw = (path / filename).read_bytes()
     (ne,) = unpack_from('<I', raw, 0x3c)
     assert raw[ne:ne+2] == b'NE'
     (nseg,) = unpack_from('<H', raw, ne+0x1c)
@@ -72,8 +78,10 @@ def load_driver(path, width, four_color=False):
 class Driver:
     def __init__(self, path, width, four_color=False):
         self.width = width
-        self.banks = 2 if width==160 or four_color else 4
-        self.pixels_per_byte = 4 if four_color else 2
+        self.planar_pair = width == 640 and four_color
+        self.banks = 4 if self.planar_pair or (width == 320 and not four_color) else 2
+        self.pixels_per_byte = 8 if width == 640 else (4 if four_color else 2)
+        self.bytes_per_group = 2 if self.planar_pair else 1
         self.body, self.symbols = load_driver(path,width,four_color)
         self.cpu = Uc(UC_ARCH_X86, UC_MODE_16)
         self.cpu.mem_map(0,1024*1024)
@@ -127,7 +135,7 @@ class Driver:
         return self.n, self.cpu.reg_read(UC_X86_REG_AX)
 
     def video_offset(self,y,x):
-        return (y%self.banks)*8192+(y//self.banks)*(self.width//self.pixels_per_byte)+x
+        return (y%self.banks)*8192+(y//self.banks)*(self.width//self.pixels_per_byte*self.bytes_per_group)+x
 
     def shape(self,w,h,hx,hy,stride,aa,xx):
         self.cpu.mem_write((SHAPE<<4)+0x200,
@@ -145,13 +153,14 @@ def oracle(driver, bg, w,h,hx,hy,stride, aa,xx, x,y):
             mask=0x80>>(dx%8)
             pos=dy*stride+dx//8
             ppb=driver.pixels_per_byte
-            byte=driver.video_offset(sy,sx//ppb)
+            byte=driver.video_offset(sy,(sx//ppb)*driver.bytes_per_group)
             bits=8//ppb
             pixmask=((1<<bits)-1)<<(bits*(ppb-1-sx%ppb))
-            if not aa[pos]&mask:
-                v[byte]&=255^pixmask
-            if xx[pos]&mask:
-                v[byte]^=pixmask
+            for dst in range(byte,byte+driver.bytes_per_group):
+                if not aa[pos]&mask:
+                    v[dst]&=255^pixmask
+                if xx[pos]&mask:
+                    v[dst]^=pixmask
     return bytes(v)
 
 def validate(driver,case,bg,positions):
@@ -188,7 +197,7 @@ def flush_paths(driver,bg,case):
     # renderer, in addition to its simpler hide/show entry points.
     token = (STACK << 4) + 0x100
     preserve_si = {UC_X86_REG_SI: 0x100}
-    for y,x,expected in ((10,5,1),(100,driver.width//(2*driver.pixels_per_byte),0)):
+    for y,x,expected in ((10,5,1),(100,driver.width*driver.bytes_per_group//(2*driver.pixels_per_byte),0)):
         driver.start(bg)
         driver.shape(*case)
         driver.cpu.mem_write(token,b'\xff\xff')
@@ -281,9 +290,9 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('reference',type=Path)
     ap.add_argument('candidate',type=Path)
-    ap.add_argument("--width",type=int,choices=(160,320),default=320)
+    ap.add_argument("--width",type=int,choices=(160,320,640),default=320)
     ap.add_argument("--four-color",action="store_true")
     a=ap.parse_args()
-    if a.four_color and a.width != 320:
-        ap.error("only the packed 320-pixel four-color mode is supported")
+    if a.four_color and a.width == 160:
+        ap.error("no four-color profile at 160 pixels")
     exercise(a.reference,a.candidate,a.width,a.four_color)

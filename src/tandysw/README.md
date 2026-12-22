@@ -205,5 +205,19 @@ to each linked-code check. Use the `4c44ed5e` build for the reference.
 All 65,536 input plane-byte pairs matched the shipped `TNDY3204.DRV` and
 the pixel oracle. In DOSBox-X, both 320x200 four-color Windows 3.0 runs
 matched sampled drawing output and cursor-edge behavior, and returned to DOS.
+For fixed 640x200 four-color and monochrome, use `--mode 640x200x4` or
+`--mode 640x200x2`. Build either stock reference from `3bb9ff3c` with the
+same pinned view and emulator. Only cursor composition changes: the four-color
+mode applies each mask byte to both adjacent plane bytes, and monochrome
+applies it to one byte. The existing text path and pixel conversion remain
+unchanged.
+
+Run `CURCHK.PY --width 640 --four-color REFERENCE BUILD` for four-color or
+omit `--four-color` for monochrome. In each mode, 1,133 linked cursor moves
+matched the reference framebuffer, including edge clipping and saved-background
+restore. The linked stock arrow used about 80% fewer instructions. Repeated
+Windows 3.0 DOSBox-X runs opened Calculator, completed every repaint batch,
+moved the cursor to opposite edges, and returned to DOS in both modes.
+
 These checks do not predict EX/HX frame timing. The shipped installer is
 unchanged pending physical validation.
