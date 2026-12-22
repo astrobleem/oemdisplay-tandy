@@ -1,6 +1,6 @@
 # Current downloads
 
-The full EX/HX installer is in the [latest Windows XT release](https://github.com/astrobleem/oemdisplay-tandy/releases/tag/windows-xt-2026-12-21).
+The full EX/HX installer is in the [latest Windows XT release](https://github.com/astrobleem/oemdisplay-tandy/releases/tag/windows-xt-2026-12-21-r2).
 The other packets below remain available at their original release URLs.
 Choose your hardware or application. You supply DOS and Windows 3.0.
 The [live display previews](LIVE-DISPLAY.MD) are separate from the release
@@ -11,9 +11,9 @@ For revised menu/title **System fonts**, use the eight [graphics driver packages
 | Product or hardware | Download | Install |
 | --- | --- | --- |
 | PAN for an existing supported display installation | [PAN.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/PAN.ZIP) | [One panning application](PANNING.MD) |
-| Windows XT desktop or drivers only, original Tandy EX/HX | [WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21/WXTEXRC.ZIP) | [Full desktop](DESKTOP.MD) |
-| EX/HX drivers only, using the same expanded folder | [WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21/WXTEXRC.ZIP) | [Windows Setup](DRIVERS.MD) |
-| Tandy EX/HX: all five optimized fixed-resolution profiles | [WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21/WXTEXRC.ZIP) | [Fixed profiles](FIXED.MD) |
+| Windows XT desktop or drivers only, original Tandy EX/HX | [WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21-r2/WXTEXRC.ZIP) | [Full desktop](DESKTOP.MD) |
+| EX/HX drivers only, using the same expanded folder | [WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21-r2/WXTEXRC.ZIP) | [Windows Setup](DRIVERS.MD) |
+| Tandy EX/HX: all five optimized fixed-resolution profiles | [WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21-r2/WXTEXRC.ZIP) | [Fixed profiles](FIXED.MD) |
 | Tandy SL/2 Video II; not EX/HX | [TNDYV2.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/TNDYV2.ZIP) | [Video II](tga2/INSTALL.TXT) |
 | IBM CGA RGBI: fixed/panning 160x100x16; standard/compact 320x200x4 and 640x200 mono | [CGA.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/CGA.ZIP) | [CGA installation](CGA.MD) |
 | IBM PCjr display, including two-axis software desktop | [JRPAN.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/JRPAN.ZIP) | [PCjr and common PAN](PANNING.MD) |

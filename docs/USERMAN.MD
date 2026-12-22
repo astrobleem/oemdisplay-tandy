@@ -16,7 +16,7 @@ complete desktop bundle. You supply DOS and Windows.
 
 ## Download and install
 
-[Download WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21/WXTEXRC.ZIP) and extract it. It contains
+[Download WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21-r2/WXTEXRC.ZIP) and extract it. It contains
 `SETUP.EXE`, `README.TXT` and one expanded `WINXT` folder.
 
 - **Full desktop:** follow [desktop setup](DESKTOP.MD) to update existing

@@ -39,25 +39,22 @@ jobs:
           python3 -B examples/OVALS/TESTDENS.PY --report "$RUNNER_TEMP/ovals-density.json"
           python3 -B examples/OVALS/TESTFXRS.PY --report "$RUNNER_TEMP/ovals-resources.json"
           python3 -B examples/OVALS/TESTFXCK.PY --report "$RUNNER_TEMP/ovals-checker.json"
-      - name: Stage exact consumer archive
+      - name: Verify the corrected default System font and reject the old one
         run: |
-          mkdir combined-pack
-          cp tools/SAVPACK/BIN/WINXT.ZIP combined-pack/WXT61107.ZIP
-          cmp tools/SAVPACK/BIN/WINXT.ZIP combined-pack/WXT61107.ZIP
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: combined-winxt-${{ env.SOURCE_SHA }}
-          path: combined-pack/WXT61107.ZIP
-          if-no-files-found: error
-          retention-days: 30
-      - name: Stage current font-inclusive archive
-        run: |
-          mkdir font-pack
-          cp tools/FONTPACK/BIN/WINXT.ZIP font-pack/WXTF1107.ZIP
-          cmp tools/FONTPACK/BIN/WINXT.ZIP font-pack/WXTF1107.ZIP
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: font-winxt-${{ env.SOURCE_SHA }}
-          path: font-pack/WXTF1107.ZIP
-          if-no-files-found: error
-          retention-days: 30
+          python3 -B - <<'PYTHON'
+          import runpy
+
+          ex = runpy.run_path('tools/FONTPACK/EXNEXT.PY')
+          fix = runpy.run_path('tools/XTFONTS/XTEMW.PY')['narrow']
+          packet = ex['baseline']()
+          original = packet[ex['DEFAULT_FONT']]
+          try:
+              ex['system_audit'](packet, original)
+          except ValueError as e:
+              if 'Obsolete wide-M/W font' not in str(e):
+                  raise
+          else:
+              raise AssertionError('The obsolete System font passed')
+          packet[ex['DEFAULT_FONT']] = fix(original)
+          ex['system_audit'](packet, original)
+          PYTHON

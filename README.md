@@ -47,7 +47,11 @@ released profiles for a normal installation.
 
 ## Get started
 
-**[Download WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21/WXTEXRC.ZIP)**
+**[Download WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21-r2/WXTEXRC.ZIP)**
+
+The default fixed 320x200 sixteen-color mode uses the corrected 12-pixel
+proportional System font. Capital M and W both advance nine pixels. The
+waving-flag boot screen is unchanged.
 
 This pack is for an **original Tandy 1000 EX/HX with 640 KB RAM and Windows
 3.0 in real mode**. It does not include DOS or Windows. The drivers and apps

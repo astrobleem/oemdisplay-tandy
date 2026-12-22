@@ -25,8 +25,14 @@ The compatible asset and portable builder are under
 [`COMPAT.PY`](../../tools/XTFONTS/COMPAT.PY); `COMTEST.PY` checks exact generation,
 all 256 glyphs and all possible final sampled bytes in Win3's dialog-unit
 calculation. The earlier M/W-only `NARROW` asset is retained as historical
-source, not installed by the current pack. XTC Fixed/OEM and all XTE fonts
-remain unchanged.
+source, not installed by the current pack. XTC Fixed/OEM are unchanged.
+
+Fixed 320×200 sixteen-color uses a separate 12-row proportional System font,
+`XTESYS.FON`. Its default M and W both advance nine pixels without changing
+the font's height, baseline, or other glyphs. The update replaces only the
+known prior `XTESYS.FON`; an unknown or custom font is not overwritten. HPXY
+and the other fixed modes keep their existing System face. XTE Fixed/OEM are
+unchanged.
 
 ## Optional proportional application fonts
 
@@ -53,8 +59,9 @@ both included license notices. Source and exact generation checks are in
 The compatible System font passed native Windows 3.0 checks in all five
 fixed Tandy modes and HPXY: 4,608 System/Fixed/OEM byte-glyph cases, plus
 Calculator, Fonts/Add, Notepad Open/Find and control interactions. The
-unchanged fixed320 XTE dialogs remained pixel-identical. Existing off-screen
-dialog limits at narrow resolutions are unchanged.
+preceding fixed320 XTE dialogs remained pixel-identical before the M/W
+correction. Existing off-screen dialog limits at narrow resolutions are
+unchanged by the compatible XTC asset.
 
 The final optional files passed actual Control Panel installation, a cold
 restart, font enumeration and exact selection. All nine together passed

@@ -39,7 +39,8 @@ payload bindings; it does not compile DOS binaries or run Windows GUI tests.
 `tools/FONTPACK/EXNEXT.PY` stages from the accepted `WXTF1107.ZIP` above. Supply
 all five qualified fixed-mode drivers from `BUILDCALC.PY` and the default HPXY
 from `BUILDRV.PY`. The recipe checks all six binaries before staging, keeps the
-existing apps, fonts, savers and launchers, and writes one full `WXTEXRC.ZIP`.
+existing apps, the other fonts, savers and launchers, and writes one full
+`WXTEXRC.ZIP` with the corrected default fixed-320 System face.
 The original stock `CGA.GR2` is not included; Setup reads it from the user's
 Windows installation or original Windows 3.0 media.
 
@@ -50,6 +51,10 @@ Windows installation or original Windows 3.0 media.
 4. In `EX-PACKET/native`, build `SETUP.EXE` with
    `-zq -bt=dos -0 -os -ml -zc -fe=SETUP.EXE SETUP.C`.
 5. Back in the repository, run `python -B tools/FONTPACK/EXNEXT.PY pack --out EX-PACKET`.
+
+The pack step checks the M/W advances of every shipped System strike and
+rejects any embedded copy of the obsolete wide font. Recheck an existing
+archive with `python -B tools/FONTPACK/EXNEXT.PY audit --out EX-PACKET`.
 
 These commands do not build, replace or publish the original Windows or DOS
 binaries, and the accepted `WXTF1107.ZIP` is unchanged.

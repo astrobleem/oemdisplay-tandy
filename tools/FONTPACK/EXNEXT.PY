@@ -5,6 +5,7 @@ import hashlib
 import re
 import runpy
 import shutil
+import struct
 import zipfile
 import zlib
 
@@ -16,6 +17,11 @@ DRIVERS = {'TANDY88.DRV': (59424, 0xe1befab3), 'TNDY160.DRV': (59184, 0x3bb8a5b6
            'TNDY3204.DRV': (58784, 0xfad554b6), 'TNDY6404.DRV': (57936, 0xb9c62331),
            'TNDY6402.DRV': (57744, 0xb0d960fb), 'HPXY.DRV': (62432, 0x8307e74b)}
 SETUP_GRABBER = 'CGA.GR2'
+DEFAULT_FONT = 'WINXT/XTESYS.FON'
+# NE FON resource number, height, M advance, W advance for each shipped System strike.
+SYSTEM_STRIKES = {'WINXT/XTCFIX.FON': (27, 8, 8, 8), 'WINXT/XTCSYS.FON': (27, 8, 9, 9),
+                  'WINXT/XTEFIX.FON': (28, 10, 8, 8), DEFAULT_FONT: (28, 12, 9, 9),
+                  'WINXT/XTTSYS.FON': (27, 8, 8, 8)}
 PACKET = 'WXTEXRC.ZIP'
 
 
@@ -122,6 +128,38 @@ def archive_bytes(file):
         return {n:z.read(n) for n in z.namelist()}
 
 
+def system_audit(body, old_font):
+    inspect = runpy.run_path(str(HERE.parent/'XTFONTS/INSPECT.PY'))
+    observed = {}
+    for name, data in body.items():
+        require(old_font not in data, 'Obsolete wide-M/W font remains embedded in '+name)
+        require(not (name.lower().endswith(('.zip','.cab','.7z','.arc')) or
+                     data.startswith(b'PK\x03\x04')), 'Unexpected nested archive: '+name)
+        if not name.upper().endswith('.FON'):
+            continue
+        for entry in inspect['resources'](data)[1]:
+            kind, resource, unused, base, size = entry
+            if kind != 0x8008:
+                continue
+            length = inspect['dword'](data, base+2)
+            require(length <= size, 'Font resource exceeds NE section: '+name)
+            raw = data[base:base+length]
+            h = inspect['fontinfo'](raw)
+            if h['face'].casefold() != 'system':
+                continue
+            require(name not in observed and h['first'] <= ord('M') <= ord('W') <= h['last'],
+                    'Ambiguous/missing System strike glyphs: '+name)
+            advances = tuple(struct.unpack_from('<H',raw,118+4*(c-h['first']))[0]
+                             for c in (ord('M'),ord('W')))
+            observed[name] = (resource&0x7fff,h['height'],*advances)
+    require(observed == SYSTEM_STRIKES, 'Shipped System strike contract differs: '+str(observed))
+
+
+def audit(out):
+    system_audit(archive_bytes(out/PACKET), baseline()[DEFAULT_FONT])
+    print('All five shipped System strikes verified; no obsolete wide-M/W copy anywhere in the ZIP.')
+
+
 def stage(out, source):
     require(not out.exists(), 'Fresh private build directory required')
     body = baseline()
@@ -133,7 +171,16 @@ def stage(out, source):
         ne = int.from_bytes(b[0x3c:0x40],'little')
         require(b[ne:ne+2]==b'NE', 'Invalid driver format: '+name)
         body['WINXT/'+name] = b
+    previous_font = body[DEFAULT_FONT]
+    require((len(previous_font), crc(previous_font)) == (5680, 0xb7e664b6),
+            'Original fixed 320x200 System font differs')
+    corrected_font = runpy.run_path(str(HERE.parent/'XTFONTS/XTEMW.PY'))['narrow'](previous_font)
+    body[DEFAULT_FONT] = corrected_font
+    edit(native/'FONTID.H', lambda s: once(s,
+        '{"XTESYS.FON",5680UL,0xb7e664b6UL,0x00000000UL,0x00000000UL},',
+        '{"XTESYS.FON",5680UL,0x%08xUL,0xb7e664b6UL,0x00000000UL},' % crc(corrected_font)))
     old = body.pop('WINXT/CGA.GR2')
+    system_audit(body, previous_font)
     require(len(old) == 2104 and crc(old) == 0x3c3033a4, 'Unexpected legacy grabber')
     body['WINXT/HPXY.INF'] = once(body['WINXT/HPXY.INF'].decode('ascii'),
                                    'a:CGA.GR2,','a:TANDYGR.GR2,').encode('ascii')
@@ -143,6 +190,11 @@ def stage(out, source):
          'are required. Full Setup reads Microsoft CGA.GR2 from your owned Windows\r\n'
          'files; the packet does not distribute it. For UPDATE use a Windows\r\n'
          'installation with its original CGA grabber (Disk 3).').encode('ascii')
+    body['README.TXT'] = once(body['README.TXT'].decode('ascii'),
+        'Fresh 320x200 16-color Setup continues to use the unchanged XTE fonts.',
+        'Fixed 320x200 sixteen-color Setup uses the proportional XTE System font\r\n'
+        'with narrow M/W. Updates replace only the recognized previous XTESYS;\r\n'
+        'custom fonts and other display profiles are not changed.').encode('ascii')
     edit(native/'FIXXT.C', lambda s:fixxt(s,drivers))
     b = drivers['HPXY.DRV']
     edit(native/'HPXYID.H', lambda s:once(once(s,'HPXY_BYTES 62272UL',f'HPXY_BYTES {len(b)}UL'),
@@ -172,9 +224,10 @@ def pack(out):
     (expanded/'SETUP.EXE').write_bytes(f)
     body = {p.relative_to(expanded).as_posix():p.read_bytes() for p in expanded.rglob('*') if p.is_file()}
     expected = baseline()
+    system_audit(body, expected[DEFAULT_FONT])
     require(set(body) == set(expected)-{'WINXT/CGA.GR2'}, 'Unexpected full packet inventory')
     changed = {k for k in body if body[k]!=expected[k]}
-    allowed = {'README.TXT','WINXT/HPXY.INF','SETUP.EXE','WINXT/FIXXT.EXE'} | {'WINXT/'+n for n in DRIVERS}
+    allowed = {'README.TXT','WINXT/HPXY.INF','SETUP.EXE','WINXT/FIXXT.EXE',DEFAULT_FONT} | {'WINXT/'+n for n in DRIVERS}
     require(changed == allowed, 'Scope differs from requested installer and drivers')
     for data in (f,body['WINXT/FIXXT.EXE']):
         require(b'TINYXT_FONT_CORRUPT_' not in data, 'Native fault hook leaked')
@@ -192,7 +245,7 @@ def pack(out):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('phase',choices=('stage','bind','pack'))
+    p.add_argument('phase',choices=('stage','bind','pack','audit'))
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--drivers',type=Path)
     a = p.parse_args()

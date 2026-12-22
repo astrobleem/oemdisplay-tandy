@@ -1,6 +1,6 @@
 # Install the full Windows XT desktop
 
-[Download WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21/WXTEXRC.ZIP).
+[Download WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21-r2/WXTEXRC.ZIP).
 For display drivers without changing your desktop or input drivers, use the
 [driver-only guide](DRIVERS.MD) instead.
 
