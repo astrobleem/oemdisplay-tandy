@@ -1,7 +1,8 @@
 """Build metric-compatible System candidates; never overwrite accepted assets.
 
-Only glyph bitmap bytes change. FNT/NE headers, advances, offsets, fixed
-fonts and the approved PR219 M/W and I/J/C/E/S glyphs remain exact.
+Only selected glyph bitmap bytes change. The 12-row XTE capital M/W
+also use the corrected nine-pixel advances. Other advances, FNT/NE headers,
+offsets, fixed fonts and the approved 8-row XTC glyphs remain exact.
 """
 import argparse
 import importlib.machinery as M
@@ -12,6 +13,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 I = M.SourceFileLoader('sysfont_inspect', str(ROOT/'tools/XTFONTS/INSPECT.PY')).load_module()
 G = M.SourceFileLoader('sysfont_glyphs', str(ROOT/'tools/XTFONTS/GLYPHS.PY')).load_module().G
+E = M.SourceFileLoader('sysfont_xtemw', str(ROOT/'tools/XTFONTS/XTEMW.PY')).load_module()
 
 # Hand-drawn compact forms. Their advances are unchanged; do not squeeze a
 # five-column M into three columns or fill its counters with solid strokes.
@@ -52,6 +54,8 @@ def bitmap(raw,code):
     return [[(raw[off+x//8*height+y]>>(7-x%8))&1 for x in range(width)] for y in range(height)]
 
 def improve(name,data):
+    if name == "XTESYS.FON":
+        data = E.narrow(data)
     raw,base=strike(data);height=I.word(raw,88);out=bytearray(data)
     for code in range(33,127):
         char=chr(code);old=bitmap(raw,code);width=len(old[0])
@@ -63,6 +67,7 @@ def improve(name,data):
             rows=[[int(x<len(row) and row[x]=='#') for x in range(width)] for row in rows]
         else:
             if name=='XTCSYS.FON' and char in 'MWIJCES':continue
+            if name=='XTESYS.FON' and char in 'MW':continue
             grid=G.get(char)
             if grid is None:continue
             ink=len(grid[0])

@@ -1,4 +1,4 @@
-"""Verify candidate bitmap bounds, unchanged metrics and approved PR219 ink."""
+"""Verify System metrics, framebuffer bounds and the approved narrow M/W."""
 import importlib.machinery as M
 from pathlib import Path
 import struct
@@ -8,6 +8,15 @@ B=M.SourceFileLoader('sysfont_builder',str(Path(__file__).with_name('BUILD.PY'))
 def check():
     for name in ('CG1SYS.FON','CG2SYS.FON','XTCSYS.FON','XTESYS.FON'):
         before=B.source(name);after=B.improve(name,before)
+        if name == 'XTESYS.FON':
+            old_raw,_=B.strike(before)
+            before=B.E.narrow(before)
+            corrected,_=B.strike(before)
+            result,_=B.strike(after)
+            for ch, old_width in (('M',12),('W',14)):
+                assert len(B.bitmap(old_raw,ord(ch))[0])==old_width
+                assert len(B.bitmap(result,ord(ch))[0])==9
+                assert B.bitmap(result,ord(ch))==B.bitmap(corrected,ord(ch))
         a,base=B.strike(before);b,newbase=B.strike(after)
         assert base==newbase and len(before)==len(after)
         assert B.I.resources(before)==B.I.resources(after)
@@ -35,7 +44,7 @@ def check():
         widths=lambda raw:[len(B.bitmap(raw,c)[0]) for c in range(32,256)]
         assert widths(a)==widths(b)
         units={ (sum(len(B.bitmap(b,ord(c))[0]) for c in sample)+w)//52 for w in widths(b)}
-        print('PASS',name,'height',h['height'],'all 224 widths exact; dialog units',sorted(units),'changed bytes',len(changed))
+        print('PASS',name,'height',h['height'],'all 224 target widths exact; dialog units',sorted(units),'changed bytes',len(changed))
     with tempfile.TemporaryDirectory() as d:
         out=Path(d)/'fonts';B.build(out)
         assert sorted(p.name for p in out.iterdir())==['CG1SYS.FON','CG2SYS.FON','XTCSYS.FON','XTESYS.FON']

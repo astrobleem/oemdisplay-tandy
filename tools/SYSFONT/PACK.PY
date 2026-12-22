@@ -4,7 +4,7 @@ No native installer, checksums or inventory files are generated. Historical
 full-install packets and all other release assets remain unchanged.
 """
 from pathlib import Path
-import argparse,importlib.machinery as M,io,json,os,subprocess,tempfile,time,urllib.request,zipfile
+import argparse,http.client,importlib.machinery as M,io,json,os,subprocess,tempfile,time,urllib.request,zipfile
 ROOT=Path(__file__).resolve().parents[2]
 PREP=M.SourceFileLoader('system_oem',str(ROOT/'tools/FONTPACK/PREPARE.PY')).load_module()
 PACKETS=(
@@ -52,7 +52,17 @@ def verify(folder):
 def gh(*args):return subprocess.check_output(['gh',*args],text=True)
 def download(url):
  req=urllib.request.Request(url,headers={'User-Agent':'Windows-XT-System-fonts','Cache-Control':'no-cache'})
- return urllib.request.urlopen(req,timeout=60).read()
+ with urllib.request.urlopen(req,timeout=15) as response:return response.read()
+def readback(url,expected=None,length=None):
+ for attempt in range(4):
+  try:
+   data=download(url)
+   if length is not None and len(data)!=length:raise ValueError('Listed download size differs: '+url)
+   if expected is not None and data!=expected:raise ValueError('Anonymous content differs: '+url)
+   return data
+  except (OSError,ValueError,http.client.HTTPException):
+   if attempt==3:raise
+   time.sleep(5)
 def main_head():return json.loads(gh('api','repos/'+REPO+'/git/ref/heads/main'))['object']['sha']
 def publish(folder,commit):
  head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
@@ -60,25 +70,29 @@ def publish(folder,commit):
   raise ValueError('Publication requires exact authorized main-push workflow')
  verify(folder)
  before=json.loads(gh('api','repos/'+REPO+'/releases/tags/'+TAG))
- allowed=set(QUALIFIED)
- preserved={x['name']:(x['id'],x['size'],x['updated_at']) for x in before['assets'] if x['name'] not in allowed}
+ original={x['name']:(x['id'],x['size'],x['updated_at']) for x in before['assets']}
+ uploaded=set()
+ # Read every existing eligible asset before any mutation. An unavailable
+ # listed download must not be treated as missing or safe to overwrite.
+ ready=[]
  for name in QUALIFIED:
   if main_head()!=commit:raise ValueError('Main advanced; publication stopped')
-  gh('release','upload',TAG,str(folder/name),'--clobber','--repo',REPO)
- for name in QUALIFIED:
   url='https://github.com/'+REPO+'/releases/download/'+TAG+'/'+name
-  for attempt in range(6):
-   try:
-    if download(url)!=(folder/name).read_bytes():raise ValueError('Anonymous content differs: '+name)
-    break
-   except Exception:
-    if attempt==5:raise
-    time.sleep(5)
+  data=(folder/name).read_bytes()
+  if name in original and readback(url,length=original[name][1])==data:
+   print('PASS anonymous public download unchanged, no upload',name)
+  else:ready.append((name,url,data))
+ for name,url,data in ready:
+  if main_head()!=commit:raise ValueError('Main advanced; publication stopped')
+  gh('release','upload',TAG,str(folder/name),'--clobber','--repo',REPO)
+  uploaded.add(name)
+  readback(url,data)
   print('PASS anonymous public download',name)
  after=json.loads(gh('api','repos/'+REPO+'/releases/tags/'+TAG))
- actual={x['name']:(x['id'],x['size'],x['updated_at']) for x in after['assets'] if x['name'] not in allowed}
- if any(actual.get(name)!=row for name,row in preserved.items()):raise ValueError('Unrelated release assets changed')
- print('PASS preserved all unrelated release assets; exact publication commit',commit)
+ preserved={name:row for name,row in original.items() if name not in uploaded}
+ actual={x['name']:(x['id'],x['size'],x['updated_at']) for x in after['assets'] if x['name'] not in uploaded}
+ if actual!=preserved:raise ValueError('Unchanged release assets did not stay identical')
+ print('PASS preserved all unchanged release assets; exact publication commit',commit)
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',type=Path);p.add_argument('--verify',type=Path);p.add_argument('--publish',type=Path);p.add_argument('--commit');a=p.parse_args()
  if sum(x is not None for x in (a.out,a.verify,a.publish))!=1:p.error('Choose one operation')
