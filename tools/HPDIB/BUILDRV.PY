@@ -58,6 +58,7 @@ def build(args):
     compact = load("hpxy_packing", overlays / "COMPACT.PY")
     cursor = load("hpxy_cursor", overlays / "CURFAST.PY")
     pan = load("hpxy_pan", overlays / "HPPANROW.PY")
+    edge_pan = load("hpxy_edge_pan", overlays / "HPSTROBE.PY") if args.edge_pan else None
     prepare, run = b.baseline.prepare, b.bounded_run
     state = {}
 
@@ -80,6 +81,9 @@ def build(args):
                                         ("TCURSOR.ASM", cursor.transform)):
                     p = renderer / "EGA" / name
                     p.write_bytes(transform(p.read_bytes()))
+                if edge_pan is not None:
+                    p = renderer / "EGA" / "TSOFT.ASM"
+                    p.write_bytes(edge_pan.transform(p.read_bytes()))
             state["patched"] = True
         return run(*pos, **kw)
 
@@ -108,7 +112,8 @@ def build(args):
     # evidence of the subsequently overlaid HPXY behavior.
     result = out / "RESULT.json"
     info = json.loads(result.read_text())
-    info.update(candidate="HPXY 640x256 real-mode source build",
+    description = "experimental lit-edge candidate" if args.edge_pan else "real-mode source build"
+    info.update(candidate=f"HPXY 640x256 {description}",
                 runtime="NOT_TESTED", shipped_bytes_unchanged=True,
                 driver="HPXY.DRV", logical=[640, 256], viewport=[320, 200],
                 ne_minimum_bytes=minimum, ne_limit_bytes=LIMIT)
@@ -124,7 +129,10 @@ def main():
     p.add_argument("--lease", type=Path, required=True, help="Existing shared emulator lease")
     p.add_argument("--out", type=Path, required=True, help="Fresh output directory")
     p.add_argument("--reference", action="store_true", help="Rebuild exact shipped driver for comparison")
+    p.add_argument("--edge-pan", action="store_true", help="Optional lit-edge Hardware panning; tested on Tandy 1000 EX")
     args = p.parse_args()
+    if args.reference and args.edge_pan:
+        p.error("--reference and --edge-pan cannot be combined")
     sys.path.insert(0, str(args.repo.resolve() / "src/tandysw"))
     try:
         build(args)

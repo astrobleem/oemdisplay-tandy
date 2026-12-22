@@ -34,7 +34,7 @@ class Bounds:
 
     def __call__(self, count, clip, op=(0,0,0,0), opts=0, x=100, y=40,
                  fixed=0, widths=(5, 7, 10), ch=65, default=1, spacing=(0, 0, 0, 0),
-                 bk=1, dx=None, dirty=1):
+                 bk=1, dx=None, dirty=1, accel=0):
         cpu = self.cpu
         bp, sp = 0x8000, 0x7000
         regs = (UC_X86_REG_AX, UC_X86_REG_BX, UC_X86_REG_CX, UC_X86_REG_DX,
@@ -76,6 +76,7 @@ class Bounds:
         form = bytearray(0x20)
         pack_into("<HH",form,0,9,0)
         pack_into("<H",form,8,400)
+        pack_into("<H",form,15,accel)
         cpu.mem_write(0x20100, bytes(form))
         draw = bytearray(0x20)
         pack_into("<H",draw,2,bk)
@@ -141,6 +142,16 @@ def main():
     assert new(0,full,full,opts=8) == (1,)
     assert new(1,full,dirty=0) == (0,)
     assert new(-1,full,dirty=0) == (0,)
+    if screen_width == 320 and not args.four_color:
+        # The linked clip fallback must remain strictly clipped, even if the
+        # font mode cannot use the detailed glyph bounds.
+        assert new(5,(17,3,81,99),accel=1) == (2,3,99,2,11)
+        assert new_str(5,(17,3,81,99),accel=1) == (2,3,99,2,11)
+        assert new(5,(-1,3,81,99),accel=1) == (1,)
+        assert new(5,(17,3,81,99),opts=8,accel=1) == (1,)
+        assert new(0,(17,3,81,99),(-15,-20,41,241),opts=2) == (2,3,99,2,6)
+        assert new(0,(17,3,81,99),(-42,17,-1,20),opts=2) == (0,)
+        assert new(0,(17,3,81,99),(60,20,19,50),opts=2) == (1,)
     print("Linked StrBlt/ExtTextOut bounds: 4,000 zero-count clip/fill cases, 288 one-glyph cases, and fallback guards match.")
 
 

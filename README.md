@@ -226,7 +226,8 @@ pack pixels faster, composite more of the mouse pointer at once, and
 reduce video writes for common character and background updates. The
 [HPXY build](tools/HPDIB/README.MD#build-the-performance-updated-hpxy-driver)
 retains the shipped Output/text hotfix and speeds up pixel packing,
-pointer drawing, and panning-strip writes without changing blanking.
+pointer drawing, and panning-strip writes. The default HPXY build retains its
+original blanking behavior.
 The rebuilt drivers passed Windows 3.0 real-mode checks in DOSBox-X against
 their shipped counterparts. All three fixed modes exercised text, background
 redraw, and pointer movement. At 640×256, HPXY matched the shipped
@@ -234,8 +235,13 @@ driver through an 8-pixel horizontal pan, a 4-line vertical pan, a further
 32-pixel horizontal pan, and a return to the home viewport. All runs returned
 to DOS.
 
-Physical Tandy 1000 EX/HX validation is still pending, including checks for
-tearing and pointer trails. The downloadable installer is unchanged.
+On a physical Tandy 1000 EX running Windows 3.0 in real mode, Notepad typing
+was faster with the fixed 320×200×16 build. The optional `--edge-pan` HPXY
+build scrolled smoothly through the test sequence with Hardware presentation
+enabled: 12 hardware shifts completed with no software repaint after setup.
+Larger jumps and retrace-failure recovery still use guarded blanked repaints.
+These results cover the tested modes on the EX, not the HX or all panning cases.
+The downloadable installer is unchanged.
 
 ## Compatibility and source
 
