@@ -13,10 +13,10 @@ spacing remain intact. Existing low-resolution dialog clipping can remain.
 
 | Hardware | Driver source with revised System fonts |
 | --- | --- |
-| Tandy EX/HX; five fixed modes and shared panning paths | [SFTANDY.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/SFTANDY.ZIP) |
+| Tandy EX/HX; five fixed modes and shared panning paths | [Corrected full Tandy EX/HX release (includes the driver-only folder)](https://github.com/astrobleem/oemdisplay-tandy/releases/tag/windows-xt-2026-12-21-r2) |
 | IBM CGA RGBI; fixed, compact and panning choices | [SFCGA.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/SFCGA.ZIP) |
-| IBM PCjr fixed/panning | [SFPCJR.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/SFPCJR.ZIP) |
-| Plantronics ColorPlus fixed/panning | [SFPCP.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/SFPCP.ZIP) |
+| IBM PCjr fixed/panning | Older package still uses the wide XTE M/W; replacement is not yet qualified. |
+| Plantronics ColorPlus fixed/panning | Older package still uses the wide XTE M/W; replacement is not yet qualified. |
 | Amstrad PC1512 | [SF1512.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/SF1512.ZIP) |
 | Tandy SL/2 Video II (candidate runtime unverified) | [SFTGA2.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/SFTGA2.ZIP) |
 | Olivetti PC1 / Yamaha B000h | [SFPC1.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/SFPC1.ZIP) |
