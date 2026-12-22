@@ -15,7 +15,7 @@ spacing remain intact. Existing low-resolution dialog clipping can remain.
 | --- | --- |
 | Tandy EX/HX; five fixed modes and shared panning paths | [Corrected full Tandy EX/HX release (includes the driver-only folder)](https://github.com/astrobleem/oemdisplay-tandy/releases/tag/windows-xt-2026-12-21-r2) |
 | IBM CGA RGBI; fixed, compact and panning choices | [SFCGA.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/SFCGA.ZIP) |
-| IBM PCjr fixed/panning | Older package still uses the wide XTE M/W; replacement is not yet qualified. |
+| IBM PCjr fixed/panning | [SFPCJR.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/SFPCJR.ZIP), corrected 12-row System font; original drivers unchanged. |
 | Plantronics ColorPlus fixed/panning | Older package still uses the wide XTE M/W; replacement is not yet qualified. |
 | Amstrad PC1512 | [SF1512.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/SF1512.ZIP) |
 | Tandy SL/2 Video II (candidate runtime unverified) | [SFTGA2.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/SFTGA2.ZIP) |
