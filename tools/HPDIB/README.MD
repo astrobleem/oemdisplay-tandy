@@ -75,20 +75,25 @@ This produces `HPXY.DRV`, retaining the shipped Output/text hotfix. It packs
 shadow bytes with the shared 32-byte lookup table, reduces cursor video-memory
 accesses, and advances the video bank and row offset rather than multiplying
 for each panning strip row. Cursor copies that would cross a bank still use
-the original wrapped byte loop. Panning's blanking and retrace sequence is
-unchanged; this does not adopt the proposed write-ahead-of-the-beam approach.
+the original wrapped byte loop. Hardware moves within 64 pixels horizontally
+and 16 lines vertically leave the display lit and advance in short, retrace-
+checked steps. Each step prepares the next viewport before changing the display
+start address; it does not try to race the beam. Large moves and retrace recovery
+retain the guarded repaint. Software presentation stays unchanged.
 
-Add `--reference` and use a fresh output folder to reproduce and verify the
-shipped hotfixed driver. The build enforces the 127,531-byte NE segment
-allocation ceiling separately from the file size: the rebuilt driver is
-62,288 bytes on disk and requires 127,323 bytes by this segment measure,
-leaving 208 bytes of headroom. The assembled-code tests
+`--edge-pan` still works as an alias, but the normal build already includes
+the change. Add `--reference` and use a fresh output folder to reproduce the
+original shipped hotfix for comparison. The build enforces the 127,531-byte NE
+segment allocation ceiling separately from file size: the default driver is
+62,432 bytes on disk, using 127,459 segment bytes with 72 bytes of headroom.
+The assembled-code tests
 below require Unicorn and take the reference and new build folders:
 
 ```text
 python -B tools/HPDIB/HPPACKCHECK.PY HPXY-REFERENCE HPXY-BUILD
 python -B tools/HPDIB/HPCURCHECK.PY HPXY-REFERENCE HPXY-BUILD
 python -B tools/HPDIB/HPPANCHECK.PY HPXY-REFERENCE HPXY-BUILD
+python -B tools/HPDIB/HPEDGECHECK.PY HPXY-BUILD
 ```
 
 These checks are not hardware timing or tearing tests. `BUILD.PY` remains the

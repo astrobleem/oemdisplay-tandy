@@ -34,6 +34,26 @@ layout change; the target remains normal 640 KB without EMS/XMS or UMBs.
 The `savpack.yml` workflow verifies both archives, the font sources and their
 payload bindings; it does not compile DOS binaries or run Windows GUI tests.
 
+## Build the next complete EX/HX packet
+
+`tools/FONTPACK/EXNEXT.PY` stages from the accepted `WXTF1107.ZIP` above. Supply
+all five qualified fixed-mode drivers from `BUILDCALC.PY` and the default HPXY
+from `BUILDRV.PY`. The recipe checks all six binaries before staging, keeps the
+existing apps, fonts, savers and launchers, and writes one full `WXTEXRC.ZIP`.
+The original stock `CGA.GR2` is not included; Setup reads it from the user's
+Windows installation or original Windows 3.0 media.
+
+1. Run `python -B tools/FONTPACK/EXNEXT.PY stage --drivers QUALIFIED-DRIVERS --out EX-PACKET`.
+2. In `EX-PACKET/native`, build `FIXXT.EXE` with Open Watcom for 8086 DOS, using
+   `-zq -bt=dos -0 -os -ms -k8192 -fe=FIXXT.EXE FIXXT.C`.
+3. Back in the repository, run `python -B tools/FONTPACK/EXNEXT.PY bind --out EX-PACKET`.
+4. In `EX-PACKET/native`, build `SETUP.EXE` with
+   `-zq -bt=dos -0 -os -ml -zc -fe=SETUP.EXE SETUP.C`.
+5. Back in the repository, run `python -B tools/FONTPACK/EXNEXT.PY pack --out EX-PACKET`.
+
+These commands do not build, replace or publish the original Windows or DOS
+binaries, and the accepted `WXTF1107.ZIP` is unchanged.
+
 ## Verify the combined five-driver, four-saver pack
 
 The preceding dated download is `WXT61107.ZIP`. Its exact accepted archive is

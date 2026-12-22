@@ -177,8 +177,8 @@ unsupported font or draw modes. `BUILDCALC.PY --mode 160x200x16` uses the
 same three fast paths with its own 20-byte shadow planes, 80-byte scanlines,
 two video banks, and 160-pixel clipping. The fixed 320x200x4 profile now has
 its own two-plane packer and two-bit cursor masks, plus the shared text path.
-The two 640-wide profiles and historical `BUILD88.PY` reproducibility path
-are unchanged.
+The two 640-wide profiles use only the cursor optimization described below.
+The historical `BUILD88.PY` reproducibility path is unchanged.
 
 ```text
 python -B src/tandysw/BUILDCALC.PY --repo DISPLAY-VIEW --dosbox DOSBOX-X --mode 320x200x16 --out FIXED-BUILD
