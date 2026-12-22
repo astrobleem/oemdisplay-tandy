@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Existing vMAJOR.MINOR.PATCH[-prerelease] tag at this exact commit; blank builds artifacts only'
+        description: 'Existing vMAJOR.MINOR.PATCH[-prerelease] tag at this exact commit; blank verifies the historical package without exporting it'
         required: false
         default: ''
         type: string
@@ -104,12 +104,13 @@ jobs:
           cd release
           sha256sum --check SHA256SUMS
 
-      - name: Upload verified public download artifacts
+      - name: Upload artifacts only for explicit historical rc.6 qualification
+        if: ${{ env.QUALIFIED_RELEASE_REQUEST == 'true' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: winxt-720k-${{ github.sha }}
-          path: ${{ env.QUALIFIED_RELEASE_REQUEST == 'true' && 'release/*' || 'dist/*' }}
+          path: release/*
           if-no-files-found: error
           retention-days: 30
 
-# Historical release writer retired; verified build artifacts remain above.
+# Historical publication is retired; normal CI verifies the frozen fixture only.
