@@ -1,12 +1,12 @@
 # Windows XT: drivers through Windows Setup
 
-[Download the Windows XT pack](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/WXTF1107.ZIP) and extract it. The same download
+[Download the Windows XT pack](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21/WXTEXRC.ZIP) and extract it. The same download
 offers the [full desktop installation](DESKTOP.MD) and a complete driver source
 in its expanded `WINXT` folder. Drivers only do not require the custom `SETUP.EXE`.
 
 Use installed Windows 3.0 real mode on an original Tandy 1000 EX/HX with
 normal 640 KB and DOS 3.20+. Its installed Windows Setup files must be
-available. Fonts, grabber and static startup artwork are included. This
+available. Fonts, the Tandy grabber and static startup artwork are included. This
 route keeps your existing shell, keyboard, mouse and sound selections when
 you change only Display. It also installs the matching DOS clipboard and
 panning support. It does not install the full desktop or its animated startup.

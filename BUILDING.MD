@@ -11,9 +11,9 @@ The ZIP root is `SETUP.EXE`, `README.TXT` and one `WINXT` folder of real files.
 No Python or individual font/grabber/logo gathering is part of installation.
 Installed DOS/Windows or original Windows OS media remain required.
 
-## Verify the current font-inclusive pack
+## Verify the previous font-inclusive pack
 
-The current download is `WXTF1107.ZIP`. Its accepted archive is
+The previous full download is `WXTF1107.ZIP`. Its accepted archive is
 `tools/FONTPACK/BIN/WINXT.ZIP`; installer sources and the staging recipe are
 in `tools/FONTPACK`. The prior five-driver, four-saver archive below remains
 an immutable input, rather than being repinned for this update.
@@ -34,7 +34,7 @@ layout change; the target remains normal 640 KB without EMS/XMS or UMBs.
 The `savpack.yml` workflow verifies both archives, the font sources and their
 payload bindings; it does not compile DOS binaries or run Windows GUI tests.
 
-## Build the next complete EX/HX packet
+## Build the current complete EX/HX packet
 
 `tools/FONTPACK/EXNEXT.PY` stages from the accepted `WXTF1107.ZIP` above. Supply
 all five qualified fixed-mode drivers from `BUILDCALC.PY` and the default HPXY

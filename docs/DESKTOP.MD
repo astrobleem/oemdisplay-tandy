@@ -1,6 +1,6 @@
 # Install the full Windows XT desktop
 
-[Download WXTF1107.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/WXTF1107.ZIP).
+[Download WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21/WXTEXRC.ZIP).
 For display drivers without changing your desktop or input drivers, use the
 [driver-only guide](DRIVERS.MD) instead.
 
@@ -37,7 +37,9 @@ fresh route; they are not a claim that it passed end to end.
 
 Extract the ZIP with its folders intact, for example into `C:\INSTALL`.
 Keep `SETUP.EXE`, `README.TXT` and the expanded `WINXT` folder together.
-The drivers, apps, fonts, grabber and artwork are ready to use; no compiler,
+The drivers, apps, fonts, Tandy grabber and artwork are ready to use. Full Setup
+uses the original Windows `CGA.GR2` from your installation or original Setup
+media (Disk 3); the download does not include that Microsoft file. No compiler,
 Python, manual INI edits or separate driver-support downloads are needed.
 
 ![DOS directory listing showing SETUP.EXE, README.TXT and the WINXT directory](SETUP/FILES.PNG)

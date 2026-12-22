@@ -16,13 +16,13 @@ complete desktop bundle. You supply DOS and Windows.
 
 ## Download and install
 
-[Download WXTF1107.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/WXTF1107.ZIP) and extract it. It contains
+[Download WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21/WXTEXRC.ZIP) and extract it. It contains
 `SETUP.EXE`, `README.TXT` and one expanded `WINXT` folder.
 
 - **Full desktop:** follow [desktop setup](DESKTOP.MD) to update existing
   Windows or install from your original disks. Use `C:\STARTXT` afterward.
 - **Drivers only:** use [Windows Setup with the expanded WINXT folder](DRIVERS.MD).
-  The same folder includes all fonts, grabber and logos; the custom installer is optional.
+  The same folder includes the fonts, Tandy grabber and logos; the custom installer is optional for drivers only.
 
 [Other hardware and applications](DOWNLOADS.MD) have their own current packets.
 

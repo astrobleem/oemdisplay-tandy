@@ -38,7 +38,7 @@ utilities to Windows 3.0 real mode on the original Tandy 1000 EX/HX.
 
 The [driver source](src/tandysw/README.md) also includes cursor improvements
 for both fixed 640×200 modes, checked against the shipped drivers in
-Windows 3.0 emulation. The downloadable installer is unchanged.
+Windows 3.0 emulation and included in the current download.
 
 These are [Windows 3.0 emulator captures](docs/SHOWCASE.MD#compact-tandy-desktop-and-live-width).
 The live previews are separate from the installer download below. A live
@@ -47,7 +47,7 @@ released profiles for a normal installation.
 
 ## Get started
 
-**[Download WXTF1107.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/WXTF1107.ZIP)**
+**[Download WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21/WXTEXRC.ZIP)**
 
 This pack is for an **original Tandy 1000 EX/HX with 640 KB RAM and Windows
 3.0 in real mode**. It does not include DOS or Windows. The drivers and apps
@@ -244,8 +244,8 @@ Larger jumps and retrace-failure recovery still use guarded blanked repaints.
 The 640×200 four-color and monochrome builds also speed up the pointer, but
 keep their original drawing and text paths. Both passed separate DOSBox-X
 Windows 3.0 cursor and repaint tests. Physical results cover only the two tested
-paths on the EX, not the HX or all panning cases. The downloadable installer is
-unchanged.
+paths on the EX, not the HX or all panning cases. The current installer includes
+these improvements.
 
 ## Compatibility and source
 
