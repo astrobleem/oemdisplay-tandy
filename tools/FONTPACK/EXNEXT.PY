@@ -58,6 +58,11 @@ def bindings(native, body):
                 for n, b in sorted(body.items()) if n.startswith('WINXT/')) + '};\r\n').encode('ascii'))
     immutable = HERE/'NATIVE/SETFILES.H'
     source = immutable.read_text()
+    # FAT volume labels are not ordinary DOS files. Some old host extracts
+    # exposed them as zero-byte pseudo-files, which real disks cannot supply.
+    markers = tuple(f'WIN30DIS.K{i:02d}' for i in range(1, 5))
+    for name in markers:
+        source = once(source, '{"W30\\\\' + name + '","' + name + '",0UL,1},\n', '')
     for name in (*DRIVERS, 'HPXY.INF', 'FIXXT.EXE'):
         sz = len(body['WINXT/'+name])
         source, count = re.subn(r'(,"'+re.escape(name)+r'",)\d+UL(,0\})',
@@ -67,6 +72,15 @@ def bindings(native, body):
     require(count == 3, 'Expected all three legacy grabber routes')
     (native/'SETFILES.H').write_bytes(source.replace('\n','\r\n').encode('ascii'))
     inputs = (HERE/'NATIVE/SETINPUT.H').read_text()
+    for name in markers:
+        inputs = once(inputs, ' 0x00000000UL, /* W30\\\\' + name + ' */\n', '')
+    # Adjust only FRESH: UPDATE already excludes every W30 source file.
+    setup = native/'SETUP.C'
+    if '#define FRESH_COUNT 433' in setup.read_text():
+        edit(setup, lambda s: once(s, '#define FRESH_COUNT 433', '#define FRESH_COUNT 429'))
+    else:
+        require(setup.read_text().count('#define FRESH_COUNT 429') == 1,
+                'Fresh output count does not match the 4 removed pseudo-files')
     inputs, count = re.subn(r'0x00000000UL(, /\* [^\n]*\\\\CGA\.GR2 \*/)',
                             r'0x3c3033a4UL\1', inputs)
     require(count == 3, 'Expected exact owner-media grabber CRC rows')
