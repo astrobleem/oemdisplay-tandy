@@ -302,11 +302,53 @@ pc1_write:
     ret
 pc1_pair endp''')
 
-def stage(renderer):
-    """Install the B000 renderer transforms, never the general panel."""
+def controller(s):
+    if s.count('    probe(width);')!=1 or s.count('bios==(want==320?9:8)')!=2:
+        raise ValueError('Unexpected controller transition')
+    s=once(s,'Our private driver selects BIOS 08h (160px) or 09h (320px) at physical Enable.',
+           'PC1: BIOS mode 4 plus V6355 bit 6 at 160. The BDA alone cannot distinguish these.')
+    s=replace_block(s,'    unsigned off = width==160','\n}', '''    unsigned off = (y&1)*8192 + (y/2)*80 + (width==160?x/2:x/4);
+    unsigned char FAR *v=(unsigned char FAR *)0xb0000000L;
+    if(width==320)return (v[off]>>((3-(x&3))*2))&3;
+    return (x&1)?(v[off]&15):(v[off]>>4);''')
+    s=s.replace('0xb8000000L','0xb0000000L').replace('32768U','16384U').replace('32768L','16384L')
+    s=s.replace('bios==(want==320?9:8)','bios==4 && pc1mode(want)')
+    s=once(s,'biosmode==(expected==160?8:9)','biosmode==4 && pc1mode(expected)')
+    s=once(s,'static CYCLE disableOEM,enableOEM;', '''static CYCLE disableOEM,enableOEM;
+static int near pc1mode(int w)
+{
+    return (w==160 || w==320) && probe(19)==0x5031 && probe(18)==w &&
+           probe(22)==(w==160?4:2);
+}''')
+    s=once(s,'    probe(width);\n    disableOEM();\n    enableOEM();','''    if(probe(width)!=width){busy=0;return 0;}
+    disableOEM();
+    enableOEM();
+    if(!pc1mode(width)){
+        probe(old);
+        disableOEM();
+        enableOEM();
+        if(!pc1mode(old))PostQuitMessage(1);
+        busy=0;
+        return 0;
+    }''')
+    s=once(s,'    if(!probe || !query || !enableOEM || !disableOEM ||',
+        '    if(!probe || !query || !enableOEM || !disableOEM || !pc1mode(homeWidth) ||')
+    s=replace_block(s,'    if(prev ||','    appInst=ins;', '''    if(prev || (*cmd && lstrcmpi(cmd,"/PANEL") && lstrcmpi(cmd,"/KEEP")))return 0;
+    keepWidth=!lstrcmpi(cmd,"/KEEP");
+    standalone=keyMode=1;
+''')
+    return (s.replace('Tandy Width','PC1 Width').replace('matching Tandy driver','matching PC1 B000 driver')
+            .replace('Now: 320 x 200','320 x 200 / 4 colors').replace('Now: 160 x 200','160 x 200 / 16 colors'))
+
+def stage(renderer,panel=None):
     for name,fn in [('TSOFT.ASM',driver),('TCURSOR.ASM',pointer),
                     ('TSOFT.DEF',lambda s:once(s,'Tandy 320x200 16-color software raster','PC1 B000 live 160/16 and 320/4'))]:
         path=renderer/'EGA'/name
         s=fn(read(path))
         if '0b800h' in s.lower():raise ValueError('Wrong video aperture')
         write(path,s)
+    if panel is not None:
+        p=panel/'WINVIEW.C'
+        s=controller(read(p))
+        if '0xb800' in s.lower():raise ValueError('Wrong controller aperture')
+        write(p,s)

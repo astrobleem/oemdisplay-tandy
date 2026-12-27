@@ -5,7 +5,6 @@ and the coordinated Windows XT emulator lock. Builds only; use disposable
 SL/2 Windows 3.0 real-mode guest for the optional APPCHK entry witness.
 """
 import argparse
-import fcntl
 from importlib.machinery import SourceFileLoader
 import os
 from pathlib import Path
@@ -45,8 +44,14 @@ def render(tools,out):
     view=out/'view'
     view.mkdir()
     for name in ('BIN','LIB','INCLUDE','DDK'):
-        (view/name).symlink_to(tools/name,target_is_directory=True)
-    (view/'src').symlink_to(ROOT/'src',target_is_directory=True)
+        if os.name == 'nt':
+            shutil.copytree(tools/name,view/name)
+        else:
+            (view/name).symlink_to(tools/name,target_is_directory=True)
+    if os.name == 'nt':
+        shutil.copytree(ROOT/'src',view/'src')
+    else:
+        (view/'src').symlink_to(ROOT/'src',target_is_directory=True)
     low=prepare(view,out/'low','320x200x16')[0]
     r,res,port,dib=prepare(view,out/'wide','640x200x4')
     p15=module(ROOT/'src/pc1512/P15PATCH.PY')
@@ -120,8 +125,19 @@ def build(tools,dosbox,out,lease):
         with (path/(bat+'.out')).open('wb') as log:
             subprocess.run([dosbox,'-nopromptfolder','-conf',cfg,'-c',drive,'-c',bat],
                 cwd=path,env=env,stdout=log,stderr=subprocess.STDOUT,check=True,timeout=210)
-    with lease.open('a') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX)
+    with lease.open('a+b') as lock:
+        if os.name == 'nt':
+            import msvcrt
+            # Windows permits locking a region beyond EOF without writing it.
+            lock.seek(0)
+            # LK_LOCK waits for the native bounded retry period (10 seconds).
+            try:
+                msvcrt.locking(lock.fileno(),msvcrt.LK_LOCK,1)
+            except OSError as exc:
+                raise RuntimeError("Could not acquire the emulator build lease") from exc
+        else:
+            import fcntl
+            fcntl.flock(lock,fcntl.LOCK_EX)
         dos(r,'BLDCOR.BAT')
         dos(r,'BLDCUR.BAT')
         dos(r,'BUILD.BAT','D:')

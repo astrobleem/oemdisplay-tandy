@@ -1,6 +1,6 @@
 """Build the Win3 PC1 profile, viewport and display-cursor test app."""
 import argparse
-import fcntl
+import os
 from pathlib import Path
 import subprocess
 
@@ -32,8 +32,19 @@ exit
     (out/'build.conf').write_text('[sdl]\noutput=surface\n[dosbox]\nmachine=cga\nmemsize=1\n[cpu]\n'
         'core=normal\ncputype=8086_prefetch\ncycles=fixed 100000\n[mixer]\nnosound=true\n[autoexec]\n'
         f'mount c "{tools}" -ro\nmount r "{out}"\nR:\nMKWIN.BAT\n')
-    with lease.open('r+b') as lock,(out/'host.log').open('wb') as log:
-        fcntl.flock(lock,fcntl.LOCK_EX)
+    with lease.open('a+b') as lock,(out/'host.log').open('wb') as log:
+        if os.name == 'nt':
+            import msvcrt
+            # Windows permits locking a region beyond EOF without writing it.
+            lock.seek(0)
+            # LK_LOCK waits for the native bounded retry period (10 seconds).
+            try:
+                msvcrt.locking(lock.fileno(),msvcrt.LK_LOCK,1)
+            except OSError as exc:
+                raise RuntimeError("Could not acquire the emulator build lease") from exc
+        else:
+            import fcntl
+            fcntl.flock(lock,fcntl.LOCK_EX)
         subprocess.run([dosbox,'-conf',out/'build.conf'],cwd=out,stdout=log,stderr=log,check=True,timeout=120)
     log=(out/'BUILD.LOG').read_text(errors='replace')
     if not log.strip().endswith('PASS'):raise RuntimeError(log)

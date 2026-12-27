@@ -37,7 +37,13 @@ Limits of the current emulator previews:
 - **SL/2 Video II:** In one Windows session, panning can return home and be
   turned off before a 640×200 → 320×200 → 640×200 live width switch. The same
   Notepad window stays open, and panning can be turned back on afterward.
-  This does not switch width while panning is active.
+  This does not switch width while panning is active. The matching
+  viewport-only `PANBUILD.PY` build retains the 640x200 logical desktop
+  while cropping to either 320-pixel half; it does not contain the
+  separate logical-width `WINVIEW.EXE`. Install the existing guarded
+  Video II support fonts, expanded grabber and startup assets and use
+  `T2WIN`; retain the exact 48K DOS reservation. Do not combine a
+  panning-active state with a logical-width change.
 - **ColorPlus:** The native live-width preview and the software panner are
   separate builds. The width preview refuses to switch while a modal dialog
   is open.
@@ -68,7 +74,10 @@ and the [Tandy live-width source guide](../experiments/LIVEWIDTH/README.md).
 - IBM PCjr: [guarded live width build](../experiments/LIVEWIDTH/README.md) using `--pcjr` and
   [owned-shell live panning builder](../experiments/LIVEWIDTH/pcjr/PANBUILD.PY).
 - [Olivetti PC1 B000h renderer and owned panning source](../experiments/PC1B000/README.md).
-  The custom model and demo-only general F5 panel are not included.
+  The private B000 mapping model and optional ordinary preview panel are
+  included as developer source. The separate `pan-owned` geometry build
+  is restricted to the verified sole Windows task, not the ordinary
+  F5 panel or multi-task shell.
 - Standalone Yamaha B800h: [viewport and native-mode source](../experiments/LIVEWIDTH/yamaha)
   (separate from Olivetti PC1 B000h).
 
