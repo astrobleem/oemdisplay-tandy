@@ -129,7 +129,13 @@ static void pal16(void)
     setcol(C_BLACK, 0,0,0,0); setcol(C_DARK, 0,0,0,1);
     setcol(C_LIGHT, 1,1,1,0); setcol(C_WHITE, 1,1,1,1);
     setcol(C_ACC, 0,1,0,1); setcol(C_ACCDK, 0,1,0,0);
-    makeshades();
+    setcol(C_NAVY, 0,0,1,0); setcol(C_DUSK, 1,0,1,0);
+    setcol(C_MORT, 1,1,1,0); setcol(C_DAY, 0,1,1,1); setcol(C_SUN, 1,1,0,1);
+    setcol(C_PAL + 0, 1,0,0,0); setcol(C_PAL + 1, 0,1,1,0);
+    setcol(C_PAL + 2, 1,1,0,0); setcol(C_PAL + 3, 1,0,1,0);
+    setcol(C_PAL + 4, 1,1,1,0);
+    palok = viewok = 1;                 /* brick walls, one per level    */
+    setwall(1);
 }
 
 static void palmono(void)
@@ -137,6 +143,7 @@ static void palmono(void)
     setcol(C_BLACK, 0,0,0,0); setcol(C_DARK, 0,0,0,0);
     setcol(C_LIGHT, 1,1,1,1); setcol(C_WHITE, 1,1,1,1);
     setcol(C_ACC, 0,0,0,0); setcol(C_ACCDK, 0,0,0,0);
+    palok = viewok = 0;
     makeshades();
 }
 
@@ -149,7 +156,7 @@ static int clipped(void)
     int y, p, x, bg;
     unsigned char bit, *row;
     for (y = 0; y < vh; ++y) {
-        bg = y < vcy ? SH_CEIL : SH_FLOOR;
+        bg = bgshade(y);
         for (p = 0; p < 4; ++p) {
             row = fb + rowoff[y] + p * rowb;
             for (x = vw; x < rowb * 8; ++x) {
@@ -186,8 +193,10 @@ static int renderbounds(void)
             for (n = rb * 4 * h; n < rb * 4 * (h + HUDH); ++n)
                 CHECK(b[n] == 0xA5);
             CHECK(clipped() == 0);
+            CHECK(brick == !(s & 1) && doorok == brick);
             hudclear();
             textat(-3, h + 1, "123", SH_FRONT);
+            bigat(w / 2 - bigw("Done!") / 2, h - 9, "Done!", SH_TEXT);
             textat(w - 4, h + 1, "WW:WW", SH_FRONT);
             textat(0, h + 3, "TOO LOW", SH_FRONT);
             textat(0, h + 1, "PAUSED - P 0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ",

@@ -28,7 +28,15 @@
 #define SH_SIDE   9                     /* 9..14: side faces, depth 0..5 */
 #define SH_EXITF  15
 #define SH_EXITS  16
-#define NSHADE    17
+#define SH_MORT   17                    /* mortar, front faces           */
+#define SH_FRAME  18                    /* frame of a card               */
+#define SH_SKY    19                    /* navy sky (16 colours)         */
+#define SH_DUSK   20                    /* dithered dusk at the horizon  */
+#define SH_DAY    21                    /* daylight behind the way out   */
+#define SH_SUN    22                    /* and the sun                   */
+#define SH_TEXT   23                    /* status text: white            */
+#define SH_MORT2  24                    /* mortar, second depth: softer  */
+#define NSHADE    25
 
 /* Calibrated solid colours: pattern byte per row (0..7) and plane. */
 #define C_BLACK  0
@@ -37,13 +45,25 @@
 #define C_WHITE  3
 #define C_ACC    4
 #define C_ACCDK  5
-#define NCOL     6
+#define C_NAVY   6                      /* sky                           */
+#define C_DUSK   7                      /* horizon                       */
+#define C_WALL   8                      /* this level's brick colour     */
+#define C_PAL    9                      /* 9..13: the five brick colours */
+#define C_MORT   14                     /* light gray mortar             */
+#define C_DAY    15                     /* daylight                      */
+#define C_SUN    16
+#define NCOL     17
 static unsigned char colr[NCOL][8][4];
 static unsigned char shade[NSHADE][8][4];
 
 static int vw, vh, rowb, vcx, vcy;      /* view size, plane row bytes    */
 static int bh;                          /* buffer rows: view + status    */
 static int gscale = 1;                  /* glyph width scale (640: 2)    */
+static int brick;                       /* 16 colours: brick walls       */
+static int doorok;                      /* brick walls with a lit door   */
+static int viewok;                      /* shades follow this view       */
+static int palok;                       /* brick colours were sampled    */
+static int wallsel = -1;                /* level whose brick is in use   */
 #define HUDH 9                          /* status line under the view    */
 static unsigned char FAR *fb;           /* frame buffer                  */
 static unsigned long spans;             /* statistics for tests          */
@@ -84,19 +104,51 @@ static int samecol(int a, int b)
     return 1;
 }
 
-/* Choose shades for the colours this mode really has. Returns 1 for the
-   16-colour palette, 0 for dithered black and white (plus accent). */
+/* A colour the driver shows as one of its own, not as a dither pattern. */
+static int solidcol(int c)
+{
+    int r, p;
+    for (r = 0; r < 8; ++r)
+        for (p = 0; p < 4; ++p)
+            if (colr[c][r][p] != 0 && colr[c][r][p] != 0xFF) return 0;
+    return 1;
+}
+
+/* Choose shades for the colours this mode really has. Returns 1 where
+   there is some gray, 0 for black and white (plus accent). With 16 real
+   colours the walls are brick, with light mortar on fronts and black
+   mortar on sides (see front() and sidetex()). Both fade into the dark
+   with the distance. */
 static int makeshades(void)
 {
     int k, gray = !samecol(C_LIGHT, C_WHITE) && !samecol(C_DARK, C_BLACK);
     int acc = !samecol(C_ACC, C_BLACK) && !samecol(C_ACC, C_WHITE);
     static const int fl[5] = { 16, 12, 9, 6, 4 };
     static const int sl[6] = { 11, 9, 7, 5, 3, 2 };
+    static const int bf[5] = { 16, 16, 12, 8, 5 };   /* brick, depth 1..5 */
+    static const int bs[6] = { 16, 16, 12, 8, 5, 3 }; /* brick, depth 0..5 */
     int r, p;
 
+    brick = gray && palok && solidcol(C_WALL) && solidcol(C_NAVY);
+    doorok = brick && acc;
     mix(SH_CEIL, C_BLACK, C_BLACK, 0);
     mix(SH_EDGE, C_BLACK, C_BLACK, 0);
-    if (gray) {
+    mix(SH_TEXT, C_WHITE, C_WHITE, 16);
+    mix(SH_FRAME, C_LIGHT, C_LIGHT, 16);
+    if (brick) {
+        mix(SH_FLOOR, C_LIGHT, C_LIGHT, 16);
+        mix(SH_MARK, C_WHITE, C_WHITE, 16);          /* chalk            */
+        mix(SH_SKY, C_NAVY, C_NAVY, 16);
+        mix(SH_DUSK, C_NAVY, C_DUSK, 8);
+        for (k = 0; k < 5; ++k) mix(SH_FRONT + k, C_WALL, C_BLACK, bf[k]);
+        for (k = 0; k < 6; ++k) mix(SH_SIDE + k, C_WALL, C_BLACK, bs[k]);
+        k = samecol(C_WALL, C_MORT) ? C_WHITE : C_MORT;
+        mix(SH_MORT, k, k, 16);
+        mix(SH_MORT2, k, C_WALL, 8);
+        mix(SH_FRAME, C_MORT, C_MORT, 16);
+        mix(SH_DAY, C_DAY, C_DAY, 16);
+        mix(SH_SUN, C_SUN, C_SUN, 16);
+    } else if (gray) {
         mix(SH_FLOOR, C_DARK, C_BLACK, 16);
         mix(SH_MARK, C_LIGHT, C_LIGHT, 16);
         mix(SH_FRONT + 0, C_WHITE, C_WHITE, 16);
@@ -113,6 +165,7 @@ static int makeshades(void)
     } else {
         mix(SH_FLOOR, C_WHITE, C_BLACK, 2);
         mix(SH_MARK, C_WHITE, C_WHITE, 16);
+        mix(SH_FRAME, C_WHITE, C_WHITE, 16);
         for (k = 0; k < 5; ++k) mix(SH_FRONT + k, C_WHITE, C_BLACK, fl[k]);
         for (k = 0; k < 6; ++k) mix(SH_SIDE + k, C_WHITE, C_BLACK, sl[k]);
     }
@@ -134,6 +187,19 @@ static int makeshades(void)
             }
     }
     return gray;
+}
+
+/* Use the brick colour of this level (five colours, in turn). */
+static void setwall(int lv)
+{
+    int i = (lv - 1) % 5, r, p;
+    if (i < 0) i = 0;
+    for (r = 0; r < 8; ++r)
+        for (p = 0; p < 4; ++p)
+            colr[C_WALL][r][p] = palok ? colr[C_PAL + i][r][p]
+                                       : colr[C_LIGHT][r][p];
+    wallsel = lv;
+    makeshades();
 }
 
 /* Row fill, all four planes, parameters in globals (a far call with
@@ -383,21 +449,125 @@ static void bgrows(int y0, int y1, int sh)
 #endif
 }
 
+/* Shade of the background at row y: black ceiling, or in 16 colours a
+   black top, navy sky and a dithered dusk at the horizon. */
+static int bgshade(int y)
+{
+    if (y >= vcy) return SH_FLOOR;
+    if (!brick) return SH_CEIL;
+    return y < vcy - vcy / 5 ? SH_SKY : SH_DUSK;
+}
+
+/* The night sky helps to find the way: the moon stands in the north, and
+   every other direction has its own stars. A few pixels only. */
+static void skylights(void)
+{
+    static const unsigned char star[4][4][2] = {   /* 1/32 of the width, sky */
+        { { 9, 5 }, { 13, 12 }, { 27, 3 }, { 24, 11 } },
+        { { 5, 2 }, { 8, 5 }, { 11, 8 }, { 26, 6 } },
+        { { 10, 8 }, { 13, 3 }, { 17, 6 }, { 21, 2 } },
+        { { 7, 7 }, { 21, 3 }, { 25, 7 }, { 21, 11 } } };
+    int i, x, y, r;
+    for (i = 0; i < 4; ++i) {
+        x = star[pdir][i][0] * (vw / 32) + (star[pdir][i][0] * (vw % 32)) / 32;
+        y = (star[pdir][i][1] * vcy) / 32;
+        hrect(y, 1, x, x + 1, SH_TEXT, 0);
+    }
+    if (pdir) return;
+    r = vw / 28 + 1;                        /* half its width            */
+    y = vcy / 14 + 1;
+    i = vcy / 16 + 1;                       /* a third of its height     */
+    x = (vw * 9) / 16;
+    hrect(y, i, x - r / 2 - 1, x + r / 2 + 1, SH_SUN, 0);
+    hrect(y + i, i, x - r, x + r, SH_SUN, 0);
+    hrect(y + 2 * i, i, x - r / 2 - 1, x + r / 2 + 1, SH_SUN, 0);
+}
+
 static void background(void)
 {
-    bgrows(0, vcy, SH_CEIL);
+    if (!brick) bgrows(0, vcy, SH_CEIL);
+    else {
+        bgrows(0, vcy - vcy / 5, SH_SKY);
+        bgrows(vcy - vcy / 5, vcy, SH_DUSK);
+        skylights();
+    }
     bgrows(vcy, vh, SH_FLOOR);
 }
 
-/* Front face of the square at depth k, lateral l (negative = left). */
-static void front(int k, int l, int sh)
+/* Brick texture geometry. A wall is one unit high, from Y = -1/2 to 1/2
+   around the eye row; courses lie at Y = c/8. Depths are in quarter
+   squares (z4), lateral positions in eighths of a square (ex). */
+#define BRICKFRONT 2                    /* courses on fronts this near   */
+#define JOINTFRONT 1                    /* joints on fronts this near    */
+#define BRICKSIDE  1                    /* courses and joints on sides   */
+
+/* Rows from the eye row to course c (1..4) at depth z4. */
+static int crow(int c, int z4)
+{
+    return fdiv(c * vcy, 2 * z4);
+}
+
+/* Pixel offset from the centre column of lateral position ex/8 at depth
+   z4/4 (z4 at least 1). */
+static int lat8(int ex, int z4)
+{
+    return fdiv(ex * (vw / 4), z4);
+}
+
+/* Mortar courses across a front face, mirrored into the lower half. */
+static void fronttex(int k, int l, int xl, int xr)
+{
+    int z4 = 4 * k, c, b, j, n, xj, ex, y;
+    for (c = 1; c <= 3; ++c) {
+        y = vcy - crow(c, z4);
+        if (y >= 0) hrect(y, 1, xl, xr, k == 1 ? SH_MORT : SH_MORT2,
+                          SP_L | SP_R | SP_M);
+    }
+    if (k > JOINTFRONT) return;
+    /* joints: one in the even bands, two staggered in the odd bands */
+    for (b = 0; b < 4; ++b) {
+        n = crow(b + 1, z4) - crow(b, z4) - 1;
+        if (n < 1) continue;
+        for (j = 0; j < 2; ++j) {
+            if (!(b & 1) && j) break;
+            ex = (b & 1) ? 8 * l + (j ? 2 : -2) : 8 * l;
+            xj = vcx + lat8(ex, z4);
+            if (xj <= xl || xj >= xr - 1) continue;
+            hrect(vcy - crow(b + 1, z4) + 1, n, xj, xj + 1, SH_MORT, 0);
+            hrect(vcy + crow(b, z4), n, xj, xj + 1, SH_MORT, 0);
+        }
+    }
+}
+
+/* The way out, in brick: an open doorway with daylight behind it. */
+static void door(int k, int l)
+{
+    int z4 = 4 * k, up = crow(3, z4), down = vcy / (2 * k), f = k < 2 ? 2 : 1;
+    int x0 = vcx + lat8(8 * l - 2, z4), x1 = vcx + lat8(8 * l + 2, z4), r;
+    if (up < 1 || x1 - x0 < 2) {                /* far off: a green spot */
+        hrect(vcy - 1, 2, x0, x0 + 2, SH_EXITF, 0);
+        return;
+    }
+    hrect(vcy - up - f, up + down + f, x0 - f, x1 + f, SH_MORT, 0);
+    hrect(vcy - up, up, x0, x1, SH_DAY, 0);
+    hrect(vcy, down, x0, x1, SH_EXITF, 0);
+    r = up / 3;                                 /* the sun               */
+    if (r > 1) hrect(vcy - up + r / 2, r, x1 - r - r, x1 - r + 1, SH_SUN, 0);
+}
+
+/* Front face of the square at depth k, lateral l (negative = left). An
+   exit is a doorway in a brick wall, or else a plain accent face. */
+static void front(int k, int l, int exit)
 {
     int z2 = 2 * k, xl = sx(2 * l - 1, z2), xr = sx(2 * l + 1, z2);
-    int h = vcy / z2;
+    int h = vcy / z2, sh = SH_FRONT + k - 1;
     if (xr <= 0 || xl >= vw || h < 1) return;
+    if (exit && !doorok) sh = SH_EXITF;
     hspan(vcy - h, xl, xr, SH_EDGE, SP_M);
     hrect(vcy - h + 1, h - 1, xl, xr, sh, SP_L | SP_R);
     hrect(vcy, h - 1, xl, xr, sh, SP_L | SP_R);
+    if (brick && k <= BRICKFRONT) fronttex(k, l, xl, xr);
+    if (exit && doorok) door(k, l);
 }
 
 /* Side face of the square at depth k, lateral l != 0: the wall plane
@@ -450,6 +620,121 @@ static void side(int k, int l, int sh)
         if (l > 0) hspan(y, vcx + x0, vcx + xn, sh, SP_L | SP_M);
         else hspan(y, vcx - xn, vcx - x0, sh, SP_R | SP_M);
         cur = nxt;
+    }
+}
+
+/* One black pixel in row y and one in its mirror, in every plane. */
+static void dots(int x, int y)
+{
+    unsigned char m = kmask[x & 7];
+    unsigned char FAR *q;
+#ifdef MAZE_HOST
+    int i;
+    if (y < 0) return;
+    q = fb + rowoff[y] + (x >> 3);
+    for (i = 0; i < 4; ++i) q[i * rowb] &= m;
+    q = fb + rowoff[vh - 1 - y] + (x >> 3);
+    for (i = 0; i < 4; ++i) q[i * rowb] &= m;
+#else
+    int rb = rowb;
+    unsigned hop;
+    if (y < 0) return;
+    hop = rowoff[vh - 1 - y] - rowoff[y] - 3 * rb;
+    q = fb + rowoff[y] + (x >> 3);
+    _asm {
+        les bx, q
+        mov al, m
+        mov dx, rb
+        and es:[bx], al
+        add bx, dx
+        and es:[bx], al
+        add bx, dx
+        and es:[bx], al
+        add bx, dx
+        and es:[bx], al
+        add bx, hop
+        and es:[bx], al
+        add bx, dx
+        and es:[bx], al
+        add bx, dx
+        and es:[bx], al
+        add bx, dx
+        and es:[bx], al
+    }
+#endif
+}
+
+/* Mortar on a near side face, in black. A course is a straight line from
+   the near edge toward the vanishing point, so it steps with a remainder
+   like the edges do: two pixels a column and no fill calls. Joints stand
+   at a fixed depth, staggered from band to band. */
+static void sidetex(int k, int l)
+{
+    static const int joint[2][2][2] = {         /* z4 past 4k, by band   */
+        { { 3, 0 }, { 2, 0 } }, { { 2, 0 }, { 1, 3 } } };
+    int a = l > 0 ? 2 * l - 1 : -(2 * l + 1);   /* |2X| of the plane     */
+    int zn = k ? 2 * k : 1;
+    int xn = sx(a, zn) - vcx, xf = sx(a, 2 * k + 2) - vcx;
+    int c, x, dy, acc, den = 4 * a * vw, num, b, j, z4, n;
+    long start;
+
+    if (xn > vw - vcx) xn = vw - vcx;
+    if (l < 0 && xn > vcx) xn = vcx;
+    ++xf;                                       /* the far edge is black */
+    if (xf >= xn) return;
+    for (c = 1; c <= 3; ++c) {
+        num = c * vh;
+        start = (long)xf * num;
+        dy = (int)(start / den);
+        acc = (int)(start % den);
+        for (x = xf; x < xn; ++x) {
+            dots(l > 0 ? vcx + x : vcx - 1 - x, vcy - 1 - dy);
+            acc += num;
+            while (acc >= den) { acc -= den; ++dy; }
+        }
+    }
+    for (b = 0; b < 4; ++b)
+        for (j = 0; j < 2; ++j) {
+            z4 = joint[k > 0][b & 1][j];
+            if (!z4) continue;
+            z4 += 4 * k;
+            x = lat8(4 * a, z4);
+            if (x <= xf || x >= xn) continue;
+            n = crow(b + 1, z4) - crow(b, z4);
+            if (n < 1) continue;
+            x = l > 0 ? vcx + x : vcx - 1 - x;
+            hrect(vcy - crow(b + 1, z4), n, x, x + 1, SH_EDGE, 0);
+            hrect(vcy + crow(b, z4), n, x, x + 1, SH_EDGE, 0);
+        }
+}
+
+/* The same doorway in a side wall, one column at a time. */
+static void sidedoor(int k, int l)
+{
+    int a = l > 0 ? 2 * l - 1 : -(2 * l + 1);
+    int x = lat8(4 * a, 4 * k + 3), xn = lat8(4 * a, k ? 4 * k + 1 : 2);
+    int den = 4 * a * vw, nu = 3 * vh, nd = 4 * vh, up, down, au, ad, xs, first = 1;
+    long t;
+
+    if (xn > vw - vcx) xn = vw - vcx;
+    if (l < 0 && xn > vcx) xn = vcx;
+    if (x >= xn) return;
+    t = (long)x * nu; up = (int)(t / den); au = (int)(t % den);
+    t = (long)x * nd; down = (int)(t / den); ad = (int)(t % den);
+    for (; x < xn; ++x) {
+        xs = l > 0 ? vcx + x : vcx - 1 - x;
+        if (up > vcy) up = vcy;
+        if (down > vh - vcy) down = vh - vcy;
+        if (first && xn - x > 3) hrect(vcy - up, up + down, xs, xs + 1, SH_MORT, 0);
+        else {
+            hrect(vcy - up, up, xs, xs + 1, SH_DAY, 0);
+            hrect(vcy, down, xs, xs + 1, SH_EXITF, 0);
+        }
+        first = 0;
+        au += nu;
+        while (au >= den) { au -= den; ++up; }
+        ad += nd;
+        while (ad >= den) { ad -= den; ++down; }
     }
 }
 
@@ -526,6 +811,7 @@ static void render(void)
 {
     int k, l, i, b, e;
     spans = 0;
+    if (viewok && wallsel != level) setwall(level);
     readview();
     background();
     visibility();
@@ -541,10 +827,13 @@ static void render(void)
                 if (!vis[k][l + VDEPTH + 1]) continue;
                 b = at(k, l);
                 if (b == B_OPEN) continue;
-                if (l != 0 && at(k, l > 0 ? l - 1 : l + 1) == B_OPEN)
-                    side(k, l, b == B_EXIT ? SH_EXITS : SH_SIDE + k);
+                if (l != 0 && at(k, l > 0 ? l - 1 : l + 1) == B_OPEN) {
+                    side(k, l, b == B_EXIT && !doorok ? SH_EXITS : SH_SIDE + k);
+                    if (brick && k <= BRICKSIDE) sidetex(k, l);
+                    if (b == B_EXIT && doorok) sidedoor(k, l);
+                }
                 if (k > 0 && at(k - 1, l) == B_OPEN)
-                    front(k, l, b == B_EXIT ? SH_EXITF : SH_FRONT + k - 1);
+                    front(k, l, b == B_EXIT);
             }
     }
 }
@@ -605,6 +894,49 @@ static void textat(int x, int y, const char *s, int sh)
                     if (i & (16 >> j)) wide2[i] |= 0xC000u >> (2 * j);
     }
     for (; *s; ++s, x += 6 * gscale) glyph(x, y, *s, sh);
+}
+
+/* Width of text drawn by bigat: 12 pixels a glyph, less the last gap. */
+static int bigw(const char *s)
+{
+    int n = 0;
+    while (s[n]) ++n;
+    return n ? n * 12 - 2 : 0;
+}
+
+/* Text at twice the size, 10 by 14 pixels a glyph (a card heading). */
+static void bigat(int x, int y, const char *s, int sh)
+{
+    int i, r, v, k, b0, sf, p, yy;
+    unsigned m;
+    unsigned char hi, lo, pat, FAR *row;
+    if (!wide2[1])
+        for (i = 0; i < 32; ++i)
+            for (r = 0; r < 5; ++r)
+                if (i & (16 >> r)) wide2[i] |= 0xC000u >> (2 * r);
+    for (; *s; ++s, x += 12) {
+        if (x < 0) continue;
+        k = glyphat(*s);
+        b0 = x >> 3; sf = x & 7;
+        if (b0 >= rowb) break;
+        for (r = 0; r < 7; ++r) {
+            m = wide2[fontbits[k][r] >> 3] >> sf;
+            if (!m) continue;
+            hi = (unsigned char)(m >> 8);
+            lo = (unsigned char)m;
+            for (v = 0; v < 2; ++v) {
+                yy = y + 2 * r + v;
+                if (yy < 0 || yy >= bh) continue;
+                row = fb + rowoff[yy] + b0;
+                for (p = 0; p < 4; ++p, row += rowb) {
+                    pat = shade[sh][yy & 7][p];
+                    row[0] = (unsigned char)((row[0] & ~hi) | (pat & hi));
+                    if (lo && b0 + 1 < rowb)
+                        row[1] = (unsigned char)((row[1] & ~lo) | (pat & lo));
+                }
+            }
+        }
+    }
 }
 
 /* Black status line under the view. */

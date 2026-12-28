@@ -1,94 +1,75 @@
-# Tandy Maze
+# Maze
 
-A first-person maze game for Windows XT (Windows 3.0 real mode on a Tandy
-1000 with the WINXT drivers). One key press moves one square or turns 90
-degrees, as in Bard's Tale. Every level is a new random maze with the exit
-in the outer wall; mazes grow from 4x4 to 15x15 cells. The same executable
-is the TSHELL Maze screen saver.
+A walk through a brick maze at night, one square at a time. Somewhere in the outer wall there is a door, and behind it
+the sun is shining.
 
-![Tandy Maze in 320x200x16: play and level complete](EVIDENCE/320X16.PNG)
+![Maze in 320x200 with 16 colors: the way out](SHOTS/320X16.PNG)
 
-## Play
+## Run
 
-| Key | Action |
+Run `MAZE.EXE`. Every level is a new random maze; they grow from 4x4 to 15x15 rooms.
+
+| Key | Does |
 | --- | --- |
-| Up / Down | Step forward / back |
-| Left / Right | Turn 90 degrees |
-| D | Demo: the computer walks (any key takes over) |
+| Up, Down | A step forward or back |
+| Left, Right | A quarter turn |
 | M | Map on or off |
-| N | New maze, same level |
-| P | Pause (losing focus also pauses) |
-| S | Sound on or off (Tandy sound chip only) |
-| Enter | Next level, after the exit |
+| N | Another maze of the same size |
+| 1 | Back to level 1 |
+| D | The computer walks. Any key takes over |
+| P | Pause. It also pauses when you go to another window |
+| S | Sound on or off, on a Tandy |
+| Enter | Next level, once you are out |
+| Escape | Close |
 
-The status line under the view shows moves, facing and time. The map
-fills in as you look around: white for squares you stood on, gray (or a
-checker) for squares you have seen, the exit and you in the accent colour.
-Chalk marks on the floor show where you have been. Par is the shortest
-walk to the exit; match it for PERFECT.
+Par is the shortest way out; match it for a "Perfect!". The map fills in as you look around: white is where you have been,
+gray is what you have seen. Chalk marks on the floor help too. In 16 colors every level has its own bricks, and so has
+the sky: **the moon is in the north**.
 
-Sound uses the Tandy PSG with the same guards as Pinball and the startup
-chime: real mode only, Tandy ROM signature present, and only while Maze
-holds the Windows sound device. It is silent otherwise and mutes on pause,
-focus loss and exit.
+`MAZE.INI` keeps the highest level you reached, where the next game starts, and your best result on every level. The
+160-wide screen has no room for the map.
 
-All five Windows XT modes work. The 160-pixel mode has no room for the
-side panel, so the map is hidden and the key help sits under the view.
+`MAZE.EXE /S` is a screen saver that walks by itself; TSHELL uses it. Any key or a mouse move ends it.
 
-## Screen saver
+## What is clever
 
-`MAZE.EXE /S` is the TSHELL saver: the same view walking itself with the
-right hand on the wall, a new maze at each exit. The lifecycle is carried
-over unchanged from the previous saver (wake input draining, ownership,
-focus and capture checks, no global hook, no password lock). The old raw
-B800 drawing path is gone; the saver now draws like any other window.
-Diagnostics for disposable test sessions: `/A` lifecycle self-test, `/I`
-input observation, `/B` saver benchmark; `/T` benchmarks the game and
-`/G` / `/F` force the GDI fallback. They write MAZE.LOG beside the EXE.
+- **One picture per step.** The view is painted in a piece of ordinary memory that has the layout of the driver's own
+  bitmaps. Bytes are cheap there. Windows then has to draw a single picture.
+- **Straight lines instead of texture.** A course of bricks runs to the vanishing point, so it is just a line. The
+  mortar costs two pixels per column and needs no multiplication on the way.
+- **The map draws runs.** A corridor that comes into view is one fill, not one for every square.
+- **It never lags behind.** Keys that arrive during a drawing are all obeyed, and only the last position is drawn.
+- **It looks before it paints.** The program asks the driver how it stores each color. If the answer is one it does not
+  know, it draws with plain Windows calls instead (`MAZE /G` shows that).
 
 ## Speed
 
-On these drivers every GDI call costs about 8 ms on an 8088 and every
-screen pixel about 40 us in 16 colours (5 us in mono). Maze composes each
-view in a byte buffer in the driver's own bitmap format (inline assembly
-for the fills), puts it in a memory bitmap with SetBitmapBits and draws it
-with one BitBlt; the status line uses a built-in 5x7 font in the same
-buffer. View sizes follow a per-mode pixel budget. Keys that arrive while a
-frame is drawing are applied first; only the latest position is drawn.
-
-At 360 DOSBox-X cycles (about a 7.16 MHz 8088; not calibrated hardware
-timing), one step takes about 0.35 s in the 640 modes and 0.6 s in the
-16-colour modes ([details](EVIDENCE/XTBENCH.TXT)). The previous Maze saver
-managed 0.05-0.14 full sweeps per second on the same drivers.
-[XTSPEED.MP4](EVIDENCE/XTSPEED.MP4) shows real-time play at that speed.
-
-If a driver's bitmap format is not the Tandy 4-plane layout, Maze draws
-with plain FillRect instead: correct, about four times slower, and in
-2-colour modes without the dithered shading (walls white, floor black).
+Forty squares of the built-in walk (`MAZE /T`) take 157 screen calls now and took 265 before, with the same number of
+pixels. The bricks add about 38 small fills in memory to each view. All in all a step should take as long as in
+the earlier build, which was measured in an emulator at about 0.6 seconds in 16 colors and 0.35 in the 640-wide modes
+([EVIDENCE/XTBENCH.TXT](EVIDENCE/XTBENCH.TXT)).
 
 ## Build and test
 
-From this folder, with the repository's licensed period tools:
-
-```
-python3 BUILD.PY --dosbox <dosbox-x> --out <new-folder>
-python3 BUILD.PY --dosbox <dosbox-x> --out <new-folder> --main TEST.C
-python3 TEST.PY --sanitize
+```text
+python3 -B tools/EXLAB/BUILD.PY examples/MAZE --toolchain TOOLS --watcom OW19 --lock EMU.LOCK --out NEW-DIR
+python3 -B examples/MAZE/TEST.PY --sanitize
+python3 -B examples/MAZE/BUILD.PY --dosbox DOSBOX-X --repo TOOLS --out NEW-DIR2 --main TEST.C
 ```
 
-The first builds MAZE.EXE (Microsoft C 6, `/G0 /Gw /Gs /AS /W3 /Oit`,
-LINK4); the second builds the same regression as a Windows app that
-writes C:\MAZETEST.LOG; the third runs it on the host. The replay
-checksum must match between host and 8088. FONTGEN.PY regenerates FONT.H.
+The second line checks the mazes, the walking and every view on any computer. The third builds the same test as a Windows
+program; it writes `C:\MAZETEST.LOG`. Both must end with `replay=944589775`, because the drawing is assembly in one
+and C in the other. `FONTGEN.PY` makes `FONT.H`. [EXLAB](../../tools/EXLAB/README.MD) explains the tools.
 
 | File | Contents |
 | --- | --- |
-| MAZE.C | Window, input, layout, map, status line |
-| GAME.H | Maze generation, movement, par, autopilot |
-| VIEW.H | First-person renderer into the bitmap buffer |
-| SOUND.H | Tandy PSG effects |
-| SAVER.H | `/S` saver lifecycle and diagnostics |
-| TEST.C | Rules and renderer regression (host and native) |
+| GAME.H | Mazes, walking, par, the computer's walk |
+| VIEW.H | The view, painted in memory |
+| MAZE.C | Window, keys, map, results |
+| SAVER.H | The screen saver, as before |
+| SOUND.H | The Tandy's sound chip |
 
-[TESTS.MD](TESTS.MD) records what was tested and what was not. An older
-raycasting proof and the SAVER10 saver are in the repository history.
+TESTS.MD and EVIDENCE describe the earlier build, which had gray walls and is kept in [ACCEPTED](../ACCEPTED/README.MD).
+
+**Status:** built with Microsoft C 6 and exercised in all five screen modes under Wine, where the 16-bit test
+gives the same checksum as the host. Not yet run on real Windows 3.0 or a real Tandy.
