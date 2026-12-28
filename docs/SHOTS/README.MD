@@ -18,7 +18,7 @@ Source revision: `f98a0ba99dfa006fb34466d3618c2afae8e5a066`.
 | [PINBALL.PNG](PINBALL.PNG) | [examples/PINBALL/EVIDENCE/6404/FINAL.PNG](../../examples/PINBALL/EVIDENCE/6404/FINAL.PNG) | Native logical 640x200x4; 640x400 PNG with row duplication. |
 | [MATRIX.PNG](MATRIX.PNG) | [examples/MATRIX/EVIDENCE/MBASE.PNG](../../examples/MATRIX/EVIDENCE/MBASE.PNG) | Historical on-demand 320x200x16 capture, not automatic idle /S evidence. |
 | [SLOSH.PNG](SLOSH.PNG) | [examples/SLOSH/EVIDENCE/160/MOTION.PNG](../../examples/SLOSH/EVIDENCE/160/MOTION.PNG) | Logical 160x200x16, horizontally duplicated to 320x200 by capture path. |
-| [MAZE.PNG](MAZE.PNG) | [examples/MAZE/EVIDENCE/MAZE.PNG](../../examples/MAZE/EVIDENCE/MAZE.PNG) | Native windowed experimental framebuffer; not screensaver or hardware performance evidence. |
+| [MAZE.PNG](MAZE.PNG) | [examples/MAZE/EVIDENCE/MAZE.PNG](https://github.com/astrobleem/oemdisplay-tandy/blob/a6bd25e451d0679fbb2aa7741b647a223358ee3e/examples/MAZE/EVIDENCE/MAZE.PNG) (retired proof) | Native windowed experimental framebuffer; not screensaver or hardware performance evidence. |
 | [SOLITAIR.PNG](SOLITAIR.PNG) | [docs/modes/6404rg/SOLITAIR.PNG](../../docs/modes/6404rg/SOLITAIR.PNG) | Current red/green four-color profile; logical 640x200, rows doubled; startup/layout only, not a full game. |
 
 Source evidence: [Setup/OEM results](../modes/oem/RESULT.JSON), [Solitaire capture record](../modes/6404rg/CAPTURE.JSON), [splash record](../SPLASH.MD), [TSHELL capture notes](../../examples/TSHELL/EVIDENCE/CAPTURES/README.TXT), and each app's README/TESTS evidence.

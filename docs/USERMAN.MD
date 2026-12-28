@@ -112,12 +112,11 @@ and Ovals screen savers. Other apps have their own download and guide.
 | [Pinball](../examples/PINBALL/README.MD) | Hold and release Space to shoot; A and L work the left and right flippers; P pauses; S turns sound on or off. |
 | [Cookie Clicker](../examples/COOKIE/README.MD) | Click or press Space, buy upgrades, save and load. Fits 160×200. |
 | [Fly Swat](../examples/SWAT/README.MD) | Mouse-controlled fly hunting, pause/restart, windowed and fullscreen paths. |
-| [Maze](../examples/MAZE/GAME/README.MD) | A separate first-person maze game. |
+| [Maze](../examples/MAZE/README.MD) | A separate first-person maze game. |
 | [Tandinator](../examples/TANDINAT/README.MD) | Character guessing; [0.3.8](../experiments/TANDI11/README.MD) is a separate experimental packet. |
 | [Green hill wallpaper](../examples/HILLS/README.TXT) | Native landscapes for the 160/320-pixel sixteen-color modes. |
 | [XTEyes](../examples/XTEYES/README.TXT) / [Slosh](../examples/SLOSH/README.MD) | Pointer-following eyes and a tiny moving water surface. |
 | [GIFLOAD](../examples/GIFLOAD/README.TXT) | Converts supported static GIFs to new palette-mapped BMPs for Paintbrush. |
-| [App-local dialogs](../examples/COMMDLG/README.TXT) / [FileDrop](../examples/FILEDROP/README.TXT) | Demo-specific file dialogs and path-name transfer. |
 
 Stock Windows apps shown in captures, including Paintbrush, Notepad and File
 Manager, come from your own installation. The [TANDYLAB catalog](../examples/TANDYLAB/CATALOG.TXT)

@@ -1,32 +1,94 @@
-# Tandy Maze: retained windowed proof
+# Tandy Maze
 
-**Current: [Tandy Maze game and saver](GAME/README.MD)** - a playable first-person maze, also the TSHELL Maze saver (`MAZE.EXE /S`). Everything below is the older proof and SAVER10, kept unchanged as history.
+A first-person maze game for Windows XT (Windows 3.0 real mode on a Tandy
+1000 with the WINXT drivers). One key press moves one square or turns 90
+degrees, as in Bard's Tale. Every level is a new random maze with the exit
+in the outer wall; mazes grow from 4x4 to 15x15 cells. The same executable
+is the TSHELL Maze screen saver.
 
-The current optional TSHELL-compatible saver is documented in
-[SAVER10/README.MD](SAVER10/README.MD). It retains ordinary windowed operation
-and adds safe GDI fallback for trial drivers, but remains very slow. The
-source, executable, package and evidence below are the unchanged older proof.
+![Tandy Maze in 320x200x16: play and level complete](EVIDENCE/320X16.PNG)
 
-**The older screensaver performance gate failed.** This is a windowed raycasting proof only. It does not install an idle helper or replace a driver.
+## Play
 
-Five native display-profile checks reached about 6 frames/second in accelerated emulation with stable free memory after warm-up. These are bounded emulator observations. At the uncalibrated approximate-XT 240-cycle preset, the first paint took 87.441 seconds and a separate single-frame diagnostic took 6.316 seconds. That diagnostic is not an average steady-state frame rate. Physical Tandy timing and broad manual UI testing remain unverified.
+| Key | Action |
+| --- | --- |
+| Up / Down | Step forward / back |
+| Left / Right | Turn 90 degrees |
+| D | Demo: the computer walks (any key takes over) |
+| M | Map on or off |
+| N | New maze, same level |
+| P | Pause (losing focus also pauses) |
+| S | Sound on or off (Tandy sound chip only) |
+| Enter | Next level, after the exit |
 
-![Actual native maze framebuffer](EVIDENCE/MAZE.PNG)
+The status line under the view shows moves, facing and time. The map
+fills in as you look around: white for squares you stood on, gray (or a
+checker) for squares you have seen, the exit and you in the accent colour.
+Chalk marks on the floor show where you have been. Par is the shortest
+walk to the exit; match it for PERFECT.
 
-Read [README.TXT](README.TXT) for build, run, evidence and limitations. Use `SOURCE/BUILD.PY --repo <repository> --dosbox <dosbox-x> --out <new-build>` from this published layout. The unchanged source can also be placed directly under `examples/MAZE` in a disposable build copy.
+Sound uses the Tandy PSG with the same guards as Pinball and the startup
+chime: real mode only, Tandy ROM signature present, and only while Maze
+holds the Windows sound device. It is silent otherwise and mutes on pause,
+focus loss and exit.
 
-- [Recorded results](EVIDENCE/RESULT.JSON)
-- [Native five-mode measurements](EVIDENCE/NATIVE.JSON)
-- [Approximate-XT measurements](EVIDENCE/XT-PRESET.JSON)
-- [Sealed standalone package](PROOF.ZIP)
+All five Windows XT modes work. The 160-pixel mode has no room for the
+side panel, so the map is hidden and the key help sits under the view.
 
-## Publication and provenance
+## Screen saver
 
-The source, first-party binaries, evidence and SHA256.JSON are byte-identical to the sealed standalone package. PROOF.ZIP is that complete unchanged package. SHA256.JSON describes its original members; it does not cover this added README or the archive itself.
+`MAZE.EXE /S` is the TSHELL saver: the same view walking itself with the
+right hand on the wall, a new maze at each exit. The lifecycle is carried
+over unchanged from the previous saver (wake input draining, ownership,
+focus and capture checks, no global hook, no password lock). The old raw
+B800 drawing path is gone; the saver now draws like any other window.
+Diagnostics for disposable test sessions: `/A` lifecycle self-test, `/I`
+input observation, `/B` saver benchmark; `/T` benchmarks the game and
+`/G` / `/F` force the GDI fallback. They write MAZE.LOG beside the EXE.
 
-Historical documents under SOURCE and build-only status fields are retained as provenance, not current acceptance claims. README.TXT and EVIDENCE/RESULT.JSON describe this experimental milestone.
+## Speed
 
-No Windows applications, installation media, fonts, BIOS ROM, SDK/DDK/compiler binaries, credentials, or private Library metadata are added. Local source and artifact integrity checks are separate from GitHub CI. No merge, tag, or release is part of this publication.
+On these drivers every GDI call costs about 8 ms on an 8088 and every
+screen pixel about 40 us in 16 colours (5 us in mono). Maze composes each
+view in a byte buffer in the driver's own bitmap format (inline assembly
+for the fills), puts it in a memory bitmap with SetBitmapBits and draws it
+with one BitBlt; the status line uses a built-in 5x7 font in the same
+buffer. View sizes follow a per-mode pixel budget. Keys that arrive while a
+frame is drawing are applied first; only the latest position is drawn.
 
-Standalone archive SHA256: `52d61696e788a68d8a9dced5c79f5c646f840941cf4bef6f95ae79591ca6cee0`.
+At 360 DOSBox-X cycles (about a 7.16 MHz 8088; not calibrated hardware
+timing), one step takes about 0.35 s in the 640 modes and 0.6 s in the
+16-colour modes ([details](EVIDENCE/XTBENCH.TXT)). The previous Maze saver
+managed 0.05-0.14 full sweeps per second on the same drivers.
+[XTSPEED.MP4](EVIDENCE/XTSPEED.MP4) shows real-time play at that speed.
 
+If a driver's bitmap format is not the Tandy 4-plane layout, Maze draws
+with plain FillRect instead: correct, about four times slower, and in
+2-colour modes without the dithered shading (walls white, floor black).
+
+## Build and test
+
+From this folder, with the repository's licensed period tools:
+
+```
+python3 BUILD.PY --dosbox <dosbox-x> --out <new-folder>
+python3 BUILD.PY --dosbox <dosbox-x> --out <new-folder> --main TEST.C
+python3 TEST.PY --sanitize
+```
+
+The first builds MAZE.EXE (Microsoft C 6, `/G0 /Gw /Gs /AS /W3 /Oit`,
+LINK4); the second builds the same regression as a Windows app that
+writes C:\MAZETEST.LOG; the third runs it on the host. The replay
+checksum must match between host and 8088. FONTGEN.PY regenerates FONT.H.
+
+| File | Contents |
+| --- | --- |
+| MAZE.C | Window, input, layout, map, status line |
+| GAME.H | Maze generation, movement, par, autopilot |
+| VIEW.H | First-person renderer into the bitmap buffer |
+| SOUND.H | Tandy PSG effects |
+| SAVER.H | `/S` saver lifecycle and diagnostics |
+| TEST.C | Rules and renderer regression (host and native) |
+
+[TESTS.MD](TESTS.MD) records what was tested and what was not. An older
+raycasting proof and the SAVER10 saver are in the repository history.

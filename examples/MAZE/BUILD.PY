@@ -8,7 +8,7 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 p = argparse.ArgumentParser()
 p.add_argument('--dosbox', type=Path, required=True)
-p.add_argument('--repo', type=Path, default=here.parents[2])
+p.add_argument('--repo', type=Path, default=here.parents[1])
 p.add_argument('--out', type=Path, required=True)
 p.add_argument('--main', default='MAZE.C', help='MAZE.C, or TEST.C for the native test')
 a = p.parse_args(); repo = a.repo.resolve(); out = a.out.resolve()
