@@ -4,6 +4,7 @@ on:
     paths:
       - 'examples/CUBE/**'
       - 'examples/TSHELL/**'
+      - 'tools/FONTPACK/EXCUBE.PY'
       - '.github/workflows/cube.yml'
   workflow_dispatch:
 permissions:
@@ -36,9 +37,12 @@ jobs:
           git -C "$historical" -c protocol.version=2 fetch --no-tags --depth=1 origin "$CUBE_SOURCE_SHA"
           git -C "$historical" checkout --detach --force FETCH_HEAD
           test "$(git -C "$historical" rev-parse HEAD)" = "$CUBE_SOURCE_SHA"
-          # Preserve the complete standalone source/runtime/evidence tree.
-          # Current shared shell changes are checked above and by savpack.yml.
-          test "$(git rev-parse HEAD:examples/CUBE)" = "$(git -C "$historical" rev-parse HEAD:examples/CUBE)"
+          # Keep the accepted standalone binary and receipts frozen. The current
+          # renderer source moves independently and is tested above. The entire
+          # original source/runtime/evidence tree is replayed from its producer.
+          for part in ACCEPT.JSN BIN EVIDENCE; do
+            test "$(git rev-parse HEAD:examples/CUBE/$part)" = "$(git -C "$historical" rev-parse HEAD:examples/CUBE/$part)"
+          done
       - name: Preserved standalone runtime, source and receipt integrity
         run: python3 -B "$RUNNER_TEMP/cube-source/examples/CUBE/SOURCE/TESTPACK.PY" --out "$RUNNER_TEMP/cube-gates"
       - name: Require preserved native qualification and assemble historical packet

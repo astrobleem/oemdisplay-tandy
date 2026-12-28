@@ -2,11 +2,14 @@
 
 A Windows 3.0 real-mode / 8088 screen saver with flat illumination,
 ordered dithering and a twelve-edge wireframe. This is a local review
-candidate; publication is separate.
+candidate; publication is separate. The active source now includes the Cube
+rendering speedup; the historical standalone kit remains unchanged.
 
 The renderer uses a 130-byte quarter-wave table, four Q8 rotation products
-per frame and eight orthographic vertices. Windows GDI draws into a small
-compatible bitmap and copies only its projected bounds. It requires no FPU,
+per frame and eight orthographic vertices. Symmetry shares coordinate and
+lighting calculations. Windows GDI erases and copies only the union of the
+old and new projected bounds. Dither and Wire use a monochrome memory bitmap;
+Flat retains the compatible color bitmap. It requires no FPU,
 EMS/XMS, raw video layout, driver replacement or full-screen shadow bitmap.
 The largest sizing envelope is 224 by 128 pixels; the actual copy is smaller.
 Input returns to the message loop between complete frames.
@@ -48,6 +51,12 @@ CRC-32 values are in `EVIDENCE/BUILD/INSTALL.JSN`. They are already public
 project files; consumers use the complete Cube kit. Licensed MSC6/DDK inputs
 remain external and are never included in either packet.
 
-CI runs the host math/policy and tamper checks and requires the strict native
-receipt gate before assembling review artifacts. It does not run Windows,
+CI runs current host math/bounds/policy checks and independently replays the
+preserved historical standalone packet with its strict native receipt gate. It does not run Windows,
 replace a native receipt, or publish a release.
+
+The separately staged full Windows XT Cube update can be built using the
+qualified R4 output (including its native installer sources), a fresh Cube
+build and Open Watcom with tools/FONTPACK/EXCUBE.PY. It changes only CUBE.EXE
+and the matching Setup/repair executables, without changing R4 or the old
+standalone kit.
