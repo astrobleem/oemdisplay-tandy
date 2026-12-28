@@ -28,6 +28,7 @@ jobs:
         run: |
           python3 -B tools/HOSTCHK/PACKCHK.PY --self-test
           python3 -B tools/HOSTCHK/PACKCHK.PY downloads/RESUI/CGA.ZIP
+          python3 -B tools/RESUI/CHECKCGA.PY
       - name: Run the repo's CGA packet and compact-choice checks
         run: |
           python3 -B tools/CGAPACK/VERIFY.PY

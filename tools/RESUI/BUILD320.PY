@@ -15,6 +15,7 @@ def stage(out):
  with zipfile.ZipFile(ROOT/'downloads/FRESH/CGA.ZIP') as z:
   files={n[4:]:z.read(n) for n in z.namelist() if n.startswith('CGA/')}
  P=COMPOSER.module(dict(files))
+ files[P.LIVE_DRIVER]=P.live(files['CGA100.DRV'])
  files['OEMSETUP.INF']=(ROOT/'src/cga/OEMSETUP.INF').read_bytes()
  files['NOTICE.TXT']=(ROOT/'src/cga/NOTICE.TXT').read_bytes()
  for name in ['CG1SYS.FON','CG2SYS.FON','XTCSYS.FON']:

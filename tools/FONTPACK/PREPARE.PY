@@ -78,6 +78,10 @@ def drivers(out,packet=None):
  # Keep the ordinary CGA 320/320C choice in sync with the native selector.
  if 'CGA32C.DRV' in body and 'CGA100.DRV' in body:
   body['OEMSETUP.INF']=(ROOT/'src/cga/OEMSETUP.INF').read_bytes()
+  # The PPC512 no-blanking choice belongs to the full CGA packet, which has its driver.
+  if 'CGALIVE.DRV' not in body:
+   rows=body['OEMSETUP.INF'].splitlines(keepends=True);kept=[r for r in rows if b':CGALIVE.DRV,' not in r]
+   require(len(kept)==len(rows)-1,'CGA PPC512 descriptor changed');body['OEMSETUP.INF']=b''.join(kept)
   body['NOTICE.TXT']=(ROOT/'src/cga/NOTICE.TXT').read_bytes()
   body['OWATCOM.TXT']=(ROOT/'tools/XR1PACK/OWATCOM.TXT').read_bytes()
  kit=machinery.SourceFileLoader('package_system_fonts',str(ROOT/'tools/SYSFONT/BUILD.PY')).load_module()

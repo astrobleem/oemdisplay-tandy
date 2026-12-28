@@ -89,6 +89,7 @@ CHECKS = [
                          'downloads/experimental/TEXT80/TEXT80.ZIP', 'downloads/CUBE/CUBE.ZIP')]),
     # pinned evidence and packet verifiers
     Check('cgapack-verify', [py('tools/CGAPACK/VERIFY.PY')]),
+    Check('resui-checkcga', [py('tools/RESUI/CHECKCGA.PY')]),
     Check('cgacmp-testrepl', [py('tools/CGACMP/TESTREPL.PY')], commit=True),
     Check('cgacmp-test', [py('tools/CGACMP/TEST.PY', '--out', '{work}/cgacmp-gate')], commit=True),
     Check('cgacmp-verify', [py('tools/CGACMP/VERIFY.PY')], commit=True),

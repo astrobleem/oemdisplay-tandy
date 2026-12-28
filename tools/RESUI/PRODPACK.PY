@@ -43,7 +43,9 @@ def archive(path,folder):
    if p.is_file():
     rel=p.relative_to(folder).as_posix()
     if p.suffix.upper() in ('.JSN','.JSON','.SHA','.SUM'):raise ValueError('Unexpected record: '+rel)
-    z.writestr(rel,p.read_bytes())
+    # Fixed member dates: the same inputs always give the same archive.
+    item=zipfile.ZipInfo(rel,(1980,1,1,0,0,0));item.create_system=0;item.external_attr=32;item.compress_type=zipfile.ZIP_DEFLATED
+    z.writestr(item,p.read_bytes(),compresslevel=9)
 
 def pack(out):
  exe=(out/'fresh-src/FRESH.EXE').read_bytes();F.dos_exe(exe)

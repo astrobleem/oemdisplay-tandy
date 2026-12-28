@@ -88,7 +88,7 @@ ordinary Setup switching and shared panning paths. Video II's font selection and
 package staging were checked, but its candidate runtime has **not** been tested
 on a matching SL/2 fixture. PC1 checks establish logical Windows rendering, not
 physical scanout. Physical hardware remains untested, and fonts do not fix or
-diagnose PPC512 flicker. The separate PPCAB comparison is not included.
+diagnose PPC512 flicker. The no-blanking PPC512 driver is in the full [CGA package](CGA.MD#amstrad-ppc512), not here.
 
 TEXT80/TXT40 remain an open requirement. Their selected System face still
 has eight-pixel fixed advances, and the current cell presenters cannot render

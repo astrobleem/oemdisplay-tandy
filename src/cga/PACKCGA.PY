@@ -33,7 +33,18 @@ ASSETS={
 }
 T80_PINS={'T80COUR.FON':'fe1d522d802dcd442d3904d35222fa864a3a52f214fe1f0f1fa60e120ece3ea6'}
 COMPACT_DRIVERS={'320C':'CGA32C.DRV','640C':'CGA64C.DRV'}
-COPY=set(COMPACT_DRIVERS.values())|set(T80_PINS)|set(v[1] for v in MODES.values())|set(CGAFONT.FACES)|{'UI6SYS.FON','CG6HELV.FON','XTCSYS.FON','XTCFIX.FON','XTCOEM.FON','CGAGRAB.GR2','CGACTL.EXE','PANCTL.EXE','PANKEY.DLL','PANCFG.EXE','XTPAN.EXE','PAN.EXE','XYCTL.EXE'}
+# CGA100.DRV with one operand changed in cga_vram_begin (CGAVRAM.ASM): MOV AL,01h
+# becomes MOV AL,09h, so video stays enabled while the driver draws. These are
+# the exact bytes tested on an Amstrad PPC512 (issue 222). Original CGA100 keeps
+# blanking, because writes with video enabled can show snow on an IBM CGA.
+LIVE_DRIVER='CGALIVE.DRV'
+# Copy-record identities written by the released and preceding public SETUP.EXE.
+RELEASED_IDS=['ad2e4c504d3bbdb227412944af9b89c889b270ad48ff28c39329c9a3aa16ff65',
+              '4bbcc9dece70f58481845f91a4b3fc1eab56d1645e465d827091f8b2468ab025']
+LIVE_OFFSET=1955
+LIVE_PINS=('75d9e93c619ff4647bf6a06f6b94056fe6b3bcd6448c05ee332661373c1921e3',
+           '9fdb3ecf77a9fc1d1c4f61afe0590fcbd0d239b2d49a4607a0c1be933d6dba9d')
+COPY={LIVE_DRIVER}|set(COMPACT_DRIVERS.values())|set(T80_PINS)|set(v[1] for v in MODES.values())|set(CGAFONT.FACES)|{'UI6SYS.FON','CG6HELV.FON','XTCSYS.FON','XTCFIX.FON','XTCOEM.FON','CGAGRAB.GR2','CGACTL.EXE','PANCTL.EXE','PANKEY.DLL','PANCFG.EXE','XTPAN.EXE','PAN.EXE','XYCTL.EXE'}
 HELPERS={'CGACTL.EXE','PANCTL.EXE','PANCFG.EXE','XTPAN.EXE','PAN.EXE','XYCTL.EXE'}
 ALL_FILES=COPY|{'XTSTATIC.LGO','WXTSPL01.RLE','LOGOLIC.TXT','OEMSETUP.INF','FONTLIC.TXT','NOTICE.TXT'}
 COMPACT_FILES=ALL_FILES
@@ -46,6 +57,16 @@ def ROOT_CGA_BASE(repo):
 
 def identity(data):
     return dict(bytes=len(data),sha256=hashlib.sha256(data).hexdigest(),crc32='%08x'%zlib.crc32(data))
+
+
+def live(base,fixture=False):
+    """Derive the nonblanking PPC512 driver from the exact accepted CGA100.DRV."""
+    if fixture:return base+b'LIVE FIXTURE'
+    if hashlib.sha256(base).hexdigest()!=LIVE_PINS[0]:raise ValueError('Unreviewed CGA100.DRV base for the PPC512 driver')
+    if base[LIVE_OFFSET-4:LIVE_OFFSET+2]!=bytes.fromhex('bad803b001ee'):raise ValueError('CGA100 blanking instruction changed')
+    data=base[:LIVE_OFFSET]+b'\x09'+base[LIVE_OFFSET+1:]
+    if hashlib.sha256(data).hexdigest()!=LIVE_PINS[1]:raise ValueError('PPC512 driver differs from the hardware-tested bytes')
+    return data
 
 
 def dos_exe(data,driver=False):
@@ -143,6 +164,7 @@ def payload(repo,support,drivers,fontout,helper,owner,key,config,window,fixture=
     for mode,base in (('320C','CGA320.DRV'),('640C','CGA640.DRV')):
         result[COMPACT_DRIVERS[mode]]=(drivers[base]+b'COMPACT FIXTURE' if fixture else
                                       CMPRSC.compact(drivers[base],drivers['CGA100.DRV'])[0])
+    result[LIVE_DRIVER]=live(drivers['CGA100.DRV'],fixture)
     result['CGACTL.EXE']=helper
     result['PANCTL.EXE']=owner
     result['PANKEY.DLL']=key
@@ -212,7 +234,15 @@ def emit(repo,out,files,source_commit,fixture=False,compact_only=False):
         unified={n[4:]:z.read(n) for n in z.namelist() if n.startswith('CGA/')}
     with zipfile.ZipFile(repo/'tools/UPAN/BASE/CGA.ZIP') as z:
         older={n[4:]:z.read(n) for n in z.namelist() if n.startswith('CGA/')}
-    baselines=[current,unified,older,previous]
+    # The two latest public downloads. Without them this installer would refuse
+    # to replace the profile of anyone who installed either one.
+    with zipfile.ZipFile(repo/'tools/RESUI/BASE/CGA.ZIP') as z:
+        released={n[4:]:z.read(n) for n in z.namelist() if n.startswith('CGA/')}
+    with zipfile.ZipFile(repo/'downloads/FRESH/CGA.ZIP') as z:
+        earlier={n[4:]:z.read(n) for n in z.namelist() if n.startswith('CGA/')}
+    # The released ZIP leaves the owner's grabber out; its inventory pins it.
+    released['CGAGRAB.GR2']=earlier['CGAGRAB.GR2']
+    baselines=[current,unified,older,previous,released,earlier]
     olds=[]
     for baseline in baselines:
         oldpin={name:dict(identity(data),installed=name if name in COPY else '',
@@ -220,11 +250,16 @@ def emit(repo,out,files,source_commit,fixture=False,compact_only=False):
                 for name,data in sorted(baseline.items())}
         if not set(oldpin)<set(pin):raise ValueError('Review prior compact upgrade inventory')
         olds.append((oldpin,hashlib.sha256(json.dumps(oldpin,sort_keys=True).encode()).hexdigest()))
+    if [t for _,t in olds[4:]]!=RELEASED_IDS:raise ValueError('Released CGA packet identity changed')
     header='#define CGA_MAX_COUNT '+str(max([len(pin)]+[len(p) for p,t in olds]))+'\n'
     header+='#define CGA_VERSIONS '+str(1+len(olds))+'\n'
+    # An installed name equals its source name. One shared string for both
+    # leaves the small-model heap room for the longer inventory.
+    for i,name in enumerate(pin):header+='static char cgan%d[]="%s";\n'%(i,name)
     header+='static CGAFILE cga_new_files[]={\n'
-    for name,row in pin.items():
-        header+=' {"%s","%s",%dUL,0x%sUL},\n'%(name,row['installed'],row['bytes'],row['crc32'])
+    for i,(name,row) in enumerate(pin.items()):
+        if row['installed'] not in ('',name):raise ValueError('Installed name differs: '+name)
+        header+=' {cgan%d,%s,%dUL,0x%sUL},\n'%(i,'cgan%d'%i if row['installed'] else '""',row['bytes'],row['crc32'])
     header+='};\nstatic CGAFILE cga_old_files[CGA_MAX_COUNT];\n'
     header+='static CGAFILE *cga_files=cga_new_files;\n'
     header+='static unsigned cga_count='+str(len(pin))+';\nstatic int cga_legacy;\n'
@@ -250,6 +285,7 @@ def emit(repo,out,files,source_commit,fixture=False,compact_only=False):
              payload=pin,packet_id=token,installer_sources=sources,readme=identity(readme),
              helper_autoload_modes=['100','320','320C','640','640C','PAN'],
              helper_by_mode={'100':'CGACTL.EXE','320':'CGACTL.EXE','640':'CGACTL.EXE','320C':'CGACTL.EXE','640C':'CGACTL.EXE','PAN':'PANCTL.EXE'},
+             nonblanking_profile=dict(argument='PPC512',driver=LIVE_DRIVER,otherwise_same_as='100'),
              helper_normal_modes='Set disabled text black, then exit; no resident placement owner')
     write(out/'PREPARED.JSN',json.dumps(rec,indent=2)+'\n')
     return rec

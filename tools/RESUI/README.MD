@@ -170,8 +170,8 @@ PACKCGA's existing native serializer. It selects by physical viewport:
 HPXY retains its accepted driver bytes and existing compact chrome because
 FIXXT DISPLAY validates that identity; its OEM System/companion selection
 changes. Explicit CGA320L and 640C choices are retained. CGA100 and its
-160x100-view pan keep their established compact path. The private PPCUI and
-nonblanking PPC512 variants are not inputs to this producer.
+160x100-view pan keep their established compact path. The private PPCUI is not
+an input to this producer. The nonblanking PPC512 driver is described below.
 
 The resource transplant checks all original file-backed segments and fixups,
 unbacked data contracts, target aspect/color configuration and palette.
@@ -313,3 +313,35 @@ All final runtime/font/OEM/launcher bytes in the qualified SFCGA/SFTANDY ZIPs
 match the actually installed candidates; differences are instructional text.
 Normal 640 KB / 8086-prefetch emulator evidence is not physical hardware,
 scanout, flicker, bus timing or complete application qualification.
+
+## PPC512 no-blanking profile
+
+`SETUP C:\WINDOWS PPC512`, menu choice 7 and the OEM entry `cga100live` select
+`CGALIVE.DRV`. It is the accepted `CGA100.DRV` with one operand changed in
+`cga_vram_begin`, so video stays enabled while the driver draws. `PACKCGA.PY`
+derives it and pins both files. The result is byte-identical to driver B of the
+PPCAB kit, which stopped the flicker on a real Amstrad PPC512
+([report](https://github.com/astrobleem/oemdisplay-tandy/issues/222#issuecomment-7030712481)).
+`CGA100.DRV` and its blanking stay the choice for an IBM CGA.
+
+`BASE/CGA.ZIP` is the public packet this one replaces, 855bf7c5. The new
+`SETUP.EXE` also recognizes it and the packet before it, 6ff1c273, as
+installations it can replace and undo. The 855bf7c5 installer refused 6ff1c273.
+
+To rebuild the public pair:
+
+1. `BUILD320.PY NEW-NATIVE` stages the payload and `native-src`.
+2. Compile `native-src/SETUP.C` with the exact commands in `src/cga/BUILDSET.PY`
+   and copy `SETUP.EXE` into `NEW-NATIVE/packet`.
+3. `PRODPACK.PY stage --native NEW-NATIVE --out NEW-KIT`.
+4. Compile `NEW-KIT/fresh-src/FRESH.C` the same way: C6 `/G0 /AS /Os`, then
+   LINK4 `/NOE /NOD /ST:4096`. It must match the released `FRESH.EXE`.
+5. `PRODPACK.PY pack --out NEW-KIT`.
+6. `CHECKCGA.PY NEW-KIT/CGA.ZIP` compares the packet with this source and with
+   the inventory compiled into its installer.
+
+The released `SETUP.EXE` and `FRESH.EXE` were first rebuilt byte for byte this
+way from unchanged source. `CGADOS.PY` then runs the new installer in DOS on
+stand-in Windows files: the seven older profiles must give the same result as the
+released installer, and `PPC512` must differ from `100` only in its driver. That
+does not run Windows, and no IBM CGA has been tested with the new driver.

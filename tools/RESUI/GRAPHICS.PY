@@ -15,7 +15,7 @@ VIEWPORTS={
  'PC1512.DRV':640,'TNDYV2.DRV':640,'PC1YAMA.DRV':160,'YAM160.DRV':160,
  'CGA640.DRV':640,'CGA32C.DRV':320}
 # Already-compact or explicitly labelled legacy opt-ins.
-RETAINED={'CGA100.DRV','CGAPAN.DRV','CGA64C.DRV','CGA320.DRV'}
+RETAINED={'CGA100.DRV','CGALIVE.DRV','CGAPAN.DRV','CGA64C.DRV','CGA320.DRV'}
 
 def donor(width):
  packet='tools/FONTPACK/BIN/WINXT.ZIP' if width==640 else 'downloads/FRESH/CGA.ZIP'

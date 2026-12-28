@@ -5,9 +5,6 @@ are separate: one switches between 320×200 and 640×200 with two displayed inks
 another enters a 320×200 logical desktop through a 160×100 RGBI text-raster
 viewport. Neither is a native 160×200 mode.
 
-> Feature-branch candidate: the 320 default below requires the rebuilt
-> installer/OEM descriptor. Published release archives are unchanged at this checkpoint.
-
 **[Download CGA.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/CGA.ZIP)**
 
 This supplies the CGA display driver, matching fonts and helpers for
@@ -141,6 +138,7 @@ such as Paintbrush a larger desktop through a movable view.
 | `SETUP C:\WINDOWS 320C` | Alias of `320`: same proportional System, compact controls and 4×6 fixed text |
 | `SETUP C:\WINDOWS 640` | Standard UI; fixed 640×200: black and white |
 | `SETUP C:\WINDOWS 640C` | Same monochrome resolution; compact UI and controls, 4×6 fixed text |
+| `SETUP C:\WINDOWS PPC512` | Same desktop as `100`, without blanking, for the Amstrad PPC512 |
 
 `320` and the legacy `320C` argument now select exactly the same compact
 CGA32C driver, proportional 3×5 System font and six-row controls. The
@@ -148,6 +146,19 @@ CGA32C driver, proportional 3×5 System font and six-row controls. The
 explicit opt-in for the former large-control native profile. OEM Setup
 also labels its old large entry as a legacy opt-in. The `640`/`640C` choices
 are unchanged at this checkpoint. All profiles remain fixed-resolution.
+
+### Amstrad PPC512
+
+`100` switches the video off for a moment each time it draws, to prevent snow on
+an IBM CGA. An Amstrad PPC512 owner saw flicker with it. `PPC512` keeps the
+video on. **Real hardware:** he tested this exact driver and
+[the flicker was gone](https://github.com/astrobleem/oemdisplay-tandy/issues/222#issuecomment-7030712481).
+
+- Use `100` on an IBM CGA. `PPC512` can show snow there.
+- Text is the same size in both, and he still found it hard to read at 160×100.
+  640×200 monochrome remains the mode he calls usable on his external monitor.
+- The two drivers differ in one byte. Everything else in the profile is the same.
+- In Windows Setup the entry is **Amstrad PPC512 160x100 - no blanking**.
 
 [![Standard and compact UI at 320x200 and 640x200](CGA/COMPACT.PNG)](CGA/COMPACT.PNG)
 
@@ -227,7 +238,7 @@ show fallback boxes for extended characters.
 ## Change mode or undo
 
 Exit Windows, return to `C:\CGAKIT`, and rerun the chosen Setup command with
-`100`, `PAN`, `320`, `320C`, `320L`, `640` or `640C`. To remove this packet's changes:
+`100`, `PAN`, `320`, `320C`, `320L`, `640`, `640C` or `PPC512`. To remove this packet's changes:
 
 ```bat
 C:
