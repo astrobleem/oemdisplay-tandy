@@ -7,7 +7,8 @@
 Modes: 160x200x16 320x200x16 320x200x4 640x200x4 640x200x2, or all.
 Steps: wait:SEC  shot:NAME  mark:NAME  key:NAME[,NAME]  hold:KEY:SEC  type:TEXT
        click:X,Y  rclick:X,Y  move:X,Y  drag:X1,Y1,X2,Y2     (screen pixels of that mode)
-mark: prints the screen calls and pixels since the last mark, and an estimate of
+mark: prints the drawing calls and pixels since the last mark, on the screen and in
+memory bitmaps, and an estimate of
 the time an 8088 would need, from the per-call and per-pixel costs in README.MD.
 --real answers version, mode and memory questions like real-mode Windows 3.00 on an
 8088. Do not use it for a program that then touches hardware.
@@ -41,6 +42,7 @@ PALETTE = {'160x200x16': range(16), '320x200x16': range(16), '320x200x4': (0, 11
 DRIVER = {'160x200x16': 'Tandy EX/HX 160x200 16 colors', '320x200x16': 'Tandy EX/HX 320x200 16 colors', '320x200x4': 'Tandy EX/HX 320x200 4 colors',
           '640x200x4': 'Tandy EX/HX 640x200 4 colors', '640x200x2': 'Tandy EX/HX 640x200 2 colors'}
 CALL_MS = 8.0
+MEMORY_US = 25.0
 PIXEL_US = {'16': 40.0, '4': 12.0, '2': 5.0}
 BAYER = np.array([[0, 32, 8, 40, 2, 34, 10, 42], [48, 16, 56, 24, 50, 18, 58, 26], [12, 44, 4, 36, 14, 46, 6, 38], [60, 28, 52, 20, 62, 30, 54, 22],
                   [3, 35, 11, 43, 1, 33, 9, 41], [51, 19, 59, 27, 49, 17, 57, 25], [15, 47, 7, 39, 13, 45, 5, 37], [63, 31, 55, 23, 61, 29, 53, 21]])
@@ -109,7 +111,7 @@ class Session:
                   f"exec wine explorer /desktop=T,{self.w}x{self.h} 'C:\\APP\\{self.name}' {a.args}"
         self.log = open(self.out/'WINE.LOG', 'wb')
         self.p = subprocess.Popen(['unshare', '-m', '/bin/sh', '-c', command], env=self.env, stdout=self.log, stderr=self.log, start_new_session=True)
-        self.last, self.then = [0]*6, time.monotonic()
+        self.last, self.then = [0]*7, time.monotonic()
         time.sleep(3)
 
     def cost(self):
@@ -117,15 +119,15 @@ class Session:
             v = (self.app/'EXLAB.LOG').read_text().split()
         except OSError:
             v = []
-        return [int(x) for x in v[:6]] if len(v) >= 6 else [0]*6
+        return [int(x) for x in v[:7]] if len(v) >= 7 else [0]*7
 
     def mark(self, name):
         time.sleep(.3)
         n, now = self.cost(), time.monotonic()
-        s, (calls, pixels, hidden, text) = now-self.then, [b-a for a, b in zip(self.last[1:5], n[1:5])]
-        ms = calls*CALL_MS+pixels*PIXEL_US[self.colors]/1000
-        print(f'cost {name:10} {s:5.1f}s  screen calls {calls:5} ({calls/s:.1f}/s)  pixels {pixels:8}  off-screen pixels {hidden:8}  '
-              f'text {text:5}  8088 drawing estimate {ms:7.0f} ms = {ms/s/10:.0f}% of real time')
+        s, (calls, pixels, hidden, text, _, steps) = now-self.then, [b-a for a, b in zip(self.last[1:], n[1:])]
+        ms = (calls+steps)*CALL_MS+pixels*PIXEL_US[self.colors]/1000+hidden*MEMORY_US/1000
+        print(f'cost {name:10} {s:5.1f}s  screen calls {calls:5} ({calls/s:.1f}/s) pixels {pixels:7}  '
+              f'memory calls {steps:5} ({steps/s:.1f}/s) pixels {hidden:7}  text {text:4}  8088 drawing estimate {ms:7.0f} ms = {ms/s/10:.0f}% of real time')
         self.last, self.then = n, now
 
     def shot(self, name):

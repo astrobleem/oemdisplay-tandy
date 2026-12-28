@@ -4,7 +4,7 @@
 #include <windows.h>
 #include <string.h>
 static int colors=16,planes=4,sw=320,sh=200,lpx=133,lpy=96,ax=61,ay=48,axy=77;
-static DWORD calls,pix,mpix,texts,objs,last,start; static int pal[16][3]; static int npal;
+static DWORD calls,pix,mpix,mcalls,texts,objs,last,start; static int pal[16][3]; static int npal;
 static HDC mem[16]; static HFILE lf=HFILE_ERROR; static char logname[80];
 static int vga[16][3]={{0,0,0},{0,0,128},{0,128,0},{0,128,128},{128,0,0},{128,0,128},{128,128,0},{192,192,192},
  {128,128,128},{0,0,255},{0,255,0},{0,255,255},{255,0,0},{255,0,255},{255,255,0},{255,255,255}};
@@ -22,7 +22,7 @@ static COLORREF snap(COLORREF c){int i,k,b=0;long d,best=0x7fffffffL,e;int v[3];
  return RGB(pal[b][0],pal[b][1],pal[b][2]);}
 static void flush(void){char s[96];int n,i;
  if(lf==HFILE_ERROR){lf=_lcreat(logname,0);if(lf==HFILE_ERROR)return;}
- n=wsprintf(s,"%lu %lu %lu %lu %lu %lu",GetTickCount()-start,calls,pix,mpix,texts,objs);for(i=n;i<78;i++)s[i]=' ';s[78]='\r';s[79]='\n';
+ n=wsprintf(s,"%lu %lu %lu %lu %lu %lu %lu",GetTickCount()-start,calls,pix,mpix,texts,objs,mcalls);for(i=n;i<78;i++)s[i]=' ';s[78]='\r';s[79]='\n';
  _llseek(lf,0L,0);_lwrite(lf,s,80);}
 static BITMAPINFO FAR *snapbi(const BITMAPINFO FAR *i,UINT use,HGLOBAL *g);static void drop(HGLOBAL g);
 static int ismem(HDC d){int i;for(i=0;i<16;i++)if(mem[i]==d&&d)return 1;return 0;}
@@ -31,10 +31,10 @@ static long ab(int v){return v<0?-(long)v:(long)v;}
 void FAR PASCAL _export _loadds XCOUNT(HDC d,int x,int y,int w,int h,int text){RECT c,r,o;long p=0;
  if(w<0){x+=w;w=-w;}if(h<0){y+=h;h=-h;}
  r.left=x;r.top=y;r.right=x+w;r.bottom=y+h;
- if(ismem(d)){mpix+=(DWORD)w*(DWORD)h;}
+ if(ismem(d)){mpix+=(DWORD)w*(DWORD)h;mcalls++;}
  else{if(GetClipBox(d,&c)!=NULLREGION&&IntersectRect(&o,&c,&r))p=(long)(o.right-o.left)*(o.bottom-o.top);calls++;pix+=p;if(text)texts+=text;}flush();}
 /* Outlines: the pixel count is known, the position is only used for clipping. */
-static void line(HDC d,int x,int y,int w,int h,long n){RECT c,r,o;r.left=x;r.top=y;r.right=x+w+1;r.bottom=y+h+1;if(ismem(d)){mpix+=n;}else{calls++;if(GetClipBox(d,&c)!=NULLREGION&&IntersectRect(&o,&c,&r))pix+=n;}flush();}
+static void line(HDC d,int x,int y,int w,int h,long n){RECT c,r,o;r.left=x;r.top=y;r.right=x+w+1;r.bottom=y+h+1;if(ismem(d)){mpix+=n;mcalls++;}else{calls++;if(GetClipBox(d,&c)!=NULLREGION&&IntersectRect(&o,&c,&r))pix+=n;}flush();}
 #define F FAR PASCAL _export _loadds
 int F XGetDeviceCaps(HDC d,int i){switch(i){case HORZRES:return sw;case VERTRES:return sh;case HORZSIZE:return 240;case VERTSIZE:return 180;
  case BITSPIXEL:return 1;case PLANES:return planes;case NUMCOLORS:return colors;case NUMPENS:return colors==16?80:colors==4?20:2;case NUMBRUSHES:return -1;
@@ -83,7 +83,7 @@ LONG F XGetBitmapBits(HBITMAP b,LONG n,void FAR *p){int i=find(b),x,y,c,k,wb;uns
  for(y=0;y<bh[i];y++)for(x=0;x<bw[i];x++){c=nearest(GetPixel(m,x,y),x,y);for(k=0;k<4;k++)if(c>>k&1)q[(y*4+k)*wb+(x>>3)]|=(unsigned char)(0x80>>(x&7));}
  SelectObject(m,o);DeleteDC(m);return t;}
 LONG F XSetBitmapBits(HBITMAP b,DWORD n,const void FAR *p){int i=find(b),x,y,k,c,wb,db;const unsigned char FAR *q=(const unsigned char FAR *)p;HGLOBAL g;unsigned char FAR *o;HDC d;struct{BITMAPINFOHEADER h;RGBQUAD c[16];}bi;
- mpix+=n*2;if(i<0)return SetBitmapBits(b,n,p);wb=((bw[i]+15)/16)*2;db=((bw[i]*4+31)/32)*4;g=GlobalAlloc(GHND,(DWORD)db*bh[i]);if(!g)return 0;o=(unsigned char FAR *)GlobalLock(g);
+ mpix+=n*2;mcalls++;if(i<0)return SetBitmapBits(b,n,p);wb=((bw[i]+15)/16)*2;db=((bw[i]*4+31)/32)*4;g=GlobalAlloc(GHND,(DWORD)db*bh[i]);if(!g)return 0;o=(unsigned char FAR *)GlobalLock(g);
  for(y=0;y<bh[i]&&(DWORD)(y+1)*4*wb<=n;y++)for(x=0;x<wb;x++){unsigned char a[4];for(k=0;k<4;k++)a[k]=q[(y*4+k)*wb+x];for(k=0;k<4;k++){int z=x*4+k;if(z>=db)break;c=0;{int j;for(j=0;j<4;j++){if(a[j]>>(7-2*k)&1)c|=16<<j;if(a[j]>>(6-2*k)&1)c|=1<<j;}}o[(long)y*db+z]=(unsigned char)c;}}
  _fmemset(&bi,0,sizeof bi);bi.h.biSize=40;bi.h.biWidth=bw[i];bi.h.biHeight=-(LONG)bh[i];bi.h.biPlanes=1;bi.h.biBitCount=4;for(k=0;k<16;k++){bi.c[k].rgbRed=(BYTE)vga[k][0];bi.c[k].rgbGreen=(BYTE)vga[k][1];bi.c[k].rgbBlue=(BYTE)vga[k][2];}
  d=GetDC(NULL);SetDIBits(d,b,0,bh[i],o,(BITMAPINFO FAR *)&bi,DIB_RGB_COLORS);ReleaseDC(NULL,d);GlobalUnlock(g);GlobalFree(g);return (LONG)n;}
