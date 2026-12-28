@@ -201,7 +201,7 @@ static void popup(HWND w) {
  /* The measured tracker permits every cascade to overlap its parents. */
  {
   system=CreatePopupMenu();
-  if(system){AppendMenu(system,MF_STRING,ABOUTSYS,"&About This Tandy");AppendMenu(system,MF_STRING,SAVERSETUP,"Screen &saver...");AppendMenu(menu,MF_POPUP,(UINT)system,"&System");}
+  if(system){AppendMenu(system,MF_STRING,ABOUTSYS,"&About This XT");AppendMenu(system,MF_STRING,SAVERSETUP,"Screen &saver...");AppendMenu(menu,MF_POPUP,(UINT)system,"&System");}
  }
  {
   system=CreatePopupMenu();
@@ -217,7 +217,7 @@ static void popup(HWND w) {
 static void systempopup(HWND w) {
  HMENU menu;RECT r;int y;
  TSSaverHold(1);menu=CreatePopupMenu();if(!menu){TandyHoldMenuDone(1);TSSaverHold(0);return;}
- AppendMenu(menu,MF_STRING,ABOUTSYS,"&About This Tandy");
+ AppendMenu(menu,MF_STRING,ABOUTSYS,"&About This XT");
  AppendMenu(menu,MF_STRING,SAVERSETUP,"Screen &saver...");
  GetWindowRect(w,&r);y=r.top-popupheight(w,menu);if(y<0)y=0;
  SetActiveWindow(w);SetFocus(w);
