@@ -1,18 +1,45 @@
-/* STARFLD: flying-through-space saver, Windows 3.0 real mode / 8086. */
+/*
+ * STARFLD: a Windows 3.0 starfield screen saver for the Tandy 1000 EX (8088).
+ *
+ * Stars fly out of a vanishing point that drifts slowly, so the screen feels
+ * like flying rather than like a tunnel. Each timer message erases and redraws
+ * two stars, about five GDI calls, or steps the planet. The nearest
+ * stars are picked more often (a smooth weighted round robin), so the same
+ * number of calls moves the foreground more smoothly. Projection uses
+ * reciprocal tables, so no division runs per star. The planet is one 4-bit
+ * bitmap for the mode in use. Brushes and the bitmap are made on the first
+ * frame and freed when the saver stops.
+ */
+
 #define WINVER 0x0300
 #include <windows.h>
-/* Integer projection; one star per cooperative 55 ms message. */
+
+static int screenW;
+#include "STARMATH.H"
+
+/* Stars: at most MAXSTARS; 16, 32 or 64 are used (/N or TSHELL.INI). */
 #define MAXSTARS 64
-static int columns,stripe,clearRow,starCount=32,speed=2;
+#define STARS_PER_TICK 2
+static int columns,clearRow,starCount=32,speed=2;
+static int testing;
 static unsigned long ticks,frames;
-static unsigned rng=27183;
-typedef struct {int x,y,z,oldx,oldy,size;} STAR;
 static STAR stars[MAXSTARS];
-static unsigned random16(void){rng=(unsigned)(rng*25173U+13849U);return rng;}
-static void seedStar(STAR *p,int first){p->x=(int)(random16()%255U)-127;p->y=(int)(random16()%255U)-127;if(!p->x&&!p->y)p->x=1;p->z=first?64+(int)(random16()%192U):255;p->oldx=-1;p->oldy=-1;p->size=1;}
-static void resetRain(int cols){int n;columns=cols;stripe=clearRow=0;ticks=frames=0;for(n=0;n<starCount;n++)seedStar(stars+n,1);}
-static void stepRain(void){ticks++;}
-static unsigned rowOffset(int y,int banks){return (unsigned)((y&(banks-1))*8192U+(y/banks)*(banks==4?160:80));}
+static void resetRain(int cols)
+{
+    int n;
+    columns = cols;
+    clearRow = 0;
+    ticks = frames = 0;
+    if (!testing)
+        rng = (unsigned short)GetTickCount();       /* a different sky every time */
+    for (n = 0; n < starCount; n++)
+        seedStar(stars + n, 1);
+}
+static void stepRain(void)
+{
+    ticks++;
+}
+
 static int validating,validationLost,hashCase,hashInjected;
 static HINSTANCE instance;
 static HWND saver,qa,overlay;
@@ -28,9 +55,9 @@ static void restoreOwnedCursor(void){HCURSOR c=SetCursor(NULL);SetCursor(c==blan
 static unsigned char cursorAnd[128],cursorXor[128];
 static HDC screenDC,backDC;
 static HBITMAP bitmap,oldBitmap;
-static int screenW,screenH,colors,fast,kind,banks,bytesPerCell;
+static int screenH,colors,fast,kind,banks,bytesPerCell;
 static unsigned char bios;
-static int running,hidden,closing,forceGDI,testing,capture,qaMode,testStep,testFrames,activated,recovering;
+static int running,hidden,closing,forceGDI,capture,qaMode,testStep,testFrames,activated,recovering;
 static DWORD started,firstTick,drawMs,maxDraw,freeWarm,startup,restoreMs;
 static unsigned long totalCells;
 static POINT origin;
@@ -38,7 +65,6 @@ static char logpath[144],driver[128],why[40];
 static HGLOBAL snapshot;
 static unsigned char FAR *snap;
 
-static unsigned offsets[200];
 
 
 static int dirtyCount,qaDrainStage;
@@ -52,27 +78,269 @@ static int ownsScreen(void){HWND w;RECT r;if(GetActiveWindow()!=saver)return 0;
  if(saverMode&&(GetCapture()!=saver||GetFocus()!=saver))return 0;
  for(w=GetWindow(saver,GW_HWNDPREV);w;w=GetWindow(w,GW_HWNDPREV))if(IsWindowVisible(w)&&!IsIconic(w)){GetWindowRect(w,&r);if(r.right>0&&r.bottom>0&&r.left<screenW&&r.top<screenH)return 0;}
  return 1;}
-/* Only Windows GDI patches; never infer framebuffer layout from a filename. */
-static void dot(STAR *p,int white){if(p->oldx>=0)PatBlt(screenDC,p->oldx,p->oldy,p->size,p->size,white?WHITENESS:BLACKNESS);}
-static int disrupted(void){return 0;}
-static void render(int full){int batch,x,y,n;STAR *p;DWORD t=GetTickCount();
- if(!running||!ownsScreen())return;
- if(blankCursor)SetCursor(blankCursor);
- /* Clear at most 16 scanlines per message, never a full-frame busy loop. */
- if(clearRow<200){n=200-clearRow;if(n>16)n=16;PatBlt(screenDC,0,clearRow,screenW,n,BLACKNESS);clearRow+=n;goto done;}
- for(batch=0;batch<1;batch++){
-  p=stars+stripe;dot(p,0);p->z-=speed*4;
-  if(p->z<24)seedStar(p,0);
-  x=screenW/2+(int)((long)p->x*(screenW/2)/p->z);
-  y=100+(int)((long)p->y*100L/p->z);
-  if(x<0||x>=screenW-1||y<0||y>=199){seedStar(p,0);x=screenW/2+(int)((long)p->x*(screenW/2)/p->z);y=100+(int)((long)p->y*100L/p->z);}
-  p->oldx=x;p->oldy=y;p->size=p->z<80?2:1;dot(p,1);totalCells++;
-  if(++stripe>=starCount){stripe=0;frames++;}
- }
- done:t=GetTickCount()-t;drawMs+=t;if(t>maxDraw)maxDraw=t;
+/*
+ * Brushes and the planet bitmap are made on the first frame (artInit) and freed
+ * in restore(). Brush index 1 is aqua or teal, 2 yellow or olive, 3 soft red or
+ * maroon. Every color here is a sixteen-color palette entry.
+ */
+static HBRUSH brushBright[4],brushDim[4],grayBrush,lightBrush,curBrush;
+static HDC planetDC;
+static HBITMAP planetBitmap,planetOld;
+static int artReady,planetOn,planetX,planetY,planetDir,planetW,planetH;
+static int updates,screenBits;
+static DWORD planetAt;
+
+static void scheduleNextPlanet(void)
+{
+    /* The next planet passes 40 to 90 seconds from now. */
+    planetAt = GetTickCount() + 40000UL + (DWORD)(random16() % 50000U);
 }
+/* Each color family has its own planet, so that two- and four-color screens get only
+   their own colors. */
+static char *planetName(void)
+{
+    if (screenW <= 160) {
+        planetW = 10;
+        planetH = 16;
+        return "PLAN160";
+    }
+    if (screenW >= 640) {
+        planetW = 24;
+        planetH = 10;
+        return screenBits <= 1 ? "PLAN640M" : "PLAN640";
+    }
+    planetW = 20;
+    planetH = 16;
+    return screenBits <= 2 ? "PLAN320F" : "PLAN320";
+}
+static void artInit(void)
+{
+    char *planet;
+    int n;
+    HDC dc;
+
+    artReady = 1;
+    /* The Tandy drivers use four-plane bitmaps in every mode, so ask for the number of
+       colors, not for the planes: 1 is two colors, 2 is four, 4 is sixteen. */
+    dc = GetDC(NULL);
+    n = GetDeviceCaps(dc, NUMCOLORS);
+    screenBits = n == 2 ? 1 : n == 4 ? 2 : 4;
+    ReleaseDC(NULL, dc);
+    buildTables();
+    setShapes();
+    planet = planetName();
+    brushBright[1] = CreateSolidBrush(RGB(0, 255, 255));
+    brushBright[2] = CreateSolidBrush(RGB(255, 255, 0));
+    brushBright[3] = CreateSolidBrush(RGB(255, 0, 0));
+    brushDim[1] = CreateSolidBrush(RGB(0, 128, 128));
+    brushDim[2] = CreateSolidBrush(RGB(128, 128, 0));
+    brushDim[3] = CreateSolidBrush(RGB(128, 0, 0));
+    grayBrush = (HBRUSH)GetStockObject(GRAY_BRUSH);
+    lightBrush = (HBRUSH)GetStockObject(LTGRAY_BRUSH);
+    curBrush = NULL;
+    planetDC = CreateCompatibleDC(screenDC);
+    if (planetDC) {
+        planetBitmap = LoadBitmap(instance, planet);
+        if (planetBitmap) {
+            planetOld = SelectObject(planetDC, planetBitmap);
+        } else {
+            DeleteDC(planetDC);
+            planetDC = NULL;
+        }
+    }
+    scheduleNextPlanet();
+}
+static void artFree(void)
+{
+    int i;
+    if (!artReady)
+        return;
+    artReady = 0;
+    planetOn = 0;
+    if (screenDC)
+        SelectObject(screenDC, GetStockObject(WHITE_BRUSH));
+    curBrush = NULL;
+    for (i = 1; i <= 3; i++) {
+        if (brushBright[i])
+            DeleteObject(brushBright[i]);
+        if (brushDim[i])
+            DeleteObject(brushDim[i]);
+        brushBright[i] = NULL;
+        brushDim[i] = NULL;
+    }
+    if (planetDC) {
+        SelectObject(planetDC, planetOld);
+        DeleteObject(planetBitmap);
+        DeleteDC(planetDC);
+        planetDC = NULL;
+    }
+}
+static void useBrush(HBRUSH brush)
+{
+    if (brush != curBrush) {
+        SelectObject(screenDC, brush);
+        curBrush = brush;
+    }
+}
+/* A NULL brush means white, drawn with WHITENESS so no brush is selected. */
+static void fillBox(BOX *b, HBRUSH brush)
+{
+    if (!brush) {
+        PatBlt(screenDC, b->x, b->y, b->w, b->h, WHITENESS);
+        return;
+    }
+    useBrush(brush);
+    PatBlt(screenDC, b->x, b->y, b->w, b->h, PATCOPY);
+}
+static HBRUSH starBrush(int level, int tint)
+{
+    /* Two- and four-color screens have no gray or tints: every star is white.
+       The nearest stars stay white too, so their streak never needs a brush change. */
+    if (screenBits <= 2 || level == LEVEL_NEAR || !tint) {
+        if (level == LEVEL_DIM)
+            return grayBrush;
+        if (level == LEVEL_LIGHT)
+            return lightBrush;
+        return NULL;
+    }
+    return level == LEVEL_DIM ? brushDim[tint] : brushBright[tint];
+}
+/* The erase box is the union of everything the star last drew. */
+static void setErase(STAR *p, BOX *a, BOX *b)
+{
+    int x0 = a->x < b->x ? a->x : b->x;
+    int y0 = a->y < b->y ? a->y : b->y;
+    int x1 = a->x + a->w > b->x + b->w ? a->x + a->w : b->x + b->w;
+    int y1 = a->y + a->h > b->y + b->h ? a->y + a->h : b->y + b->h;
+    p->ex = x0;
+    p->ey = y0;
+    p->ew = x1 - x0;
+    p->eh = y1 - y0;
+}
+static void eraseStar(STAR *p)
+{
+    if (p->ew > 0)
+        PatBlt(screenDC, p->ex, p->ey, p->ew, p->eh, BLACKNESS);
+    p->ew = 0;
+}
+/* One star per call: at most erase, one brush change and one or two draws. */
+static void updateStar(STAR *p)
+{
+    BOX body, streak;
+    int level, hasStreak = 0;
+    eraseStar(p);
+    p->z -= zoneStep[levelOf(p->z)] * speed / 2;
+    if (p->z < RECYCLE_Z)
+        seedStar(p, 0);
+    if (!projectStar(p, &body)) {
+        seedStar(p, 0);
+        if (!projectStar(p, &body))
+            return;
+    }
+    level = levelOf(p->z);
+    if (level == LEVEL_NEAR)
+        hasStreak = streakFor(&body, &streak);
+    setErase(p, &body, hasStreak ? &streak : &body);
+    fillBox(&body, starBrush(level, p->tint));
+    if (hasStreak)
+        fillBox(&streak, NULL);
+    totalCells++;
+}
+/* Weighted round robin: each star earns its weight per message and the
+   richest one is updated, so near stars get most of the updates. */
+static STAR *pickStar(void)
+{
+    int n, total = 0, best = 0;
+    for (n = 0; n < starCount; n++) {
+        int w = zoneWeight[levelOf(stars[n].z)];
+        stars[n].credit += w;
+        total += w;
+        if (stars[n].credit > stars[best].credit)
+            best = n;
+    }
+    stars[best].credit -= total;
+    return stars + best;
+}
+static int planetDue(void)
+{
+    return planetDC && !planetOn && GetTickCount() >= planetAt;
+}
+static void startPlanet(void)
+{
+    planetDir = (random16() & 1U) ? 1 : -1;
+    planetX = planetDir > 0 ? -planetW : screenW;
+    planetY = 16 + (int)(random16() % (unsigned)(200 - planetH - 32));
+    planetOn = 1;
+}
+/* One step is one BitBlt of the planet and one erase of the column it left. */
+static void stepPlanet(void)
+{
+    int nx = planetX + planetDir;
+    int left;
+    if (nx + planetW <= 0 || nx >= screenW) {
+        PatBlt(screenDC, planetX, planetY, planetW, planetH, BLACKNESS);
+        planetOn = 0;
+        scheduleNextPlanet();
+        return;
+    }
+    BitBlt(screenDC, nx, planetY, planetW, planetH, planetDC, 0, 0, SRCCOPY);
+    left = planetDir > 0 ? planetX : planetX + planetW - 1;
+    PatBlt(screenDC, left, planetY, 1, planetH, BLACKNESS);
+    planetX = nx;
+}
+
+static int disrupted(void){return 0;}
+/* Each timer message does one small unit of work: two stars, or one planet step on
+   every fourth message while the planet crosses. */
+static void drawSlice(void)
+{
+    int n;
+
+    setVantage(ticks);
+    if (planetOn && (ticks & 3UL) == 0UL) {
+        stepPlanet();
+        return;
+    }
+    if (planetDue())
+        startPlanet();
+    for (n = 0; n < STARS_PER_TICK; n++) {
+        updateStar(pickStar());
+        if (++updates >= starCount) {
+            updates = 0;
+            frames++;
+        }
+    }
+}
+static void clearSlice(void)
+{
+    /* Clear at most 16 scanlines per message, never a full-frame busy loop. */
+    int n = 200 - clearRow;
+    if (n > 16)
+        n = 16;
+    PatBlt(screenDC, 0, clearRow, screenW, n, BLACKNESS);
+    clearRow += n;
+}
+static void render(int full)
+{
+    DWORD t = GetTickCount();
+    if (!running || !ownsScreen())
+        return;
+    if (blankCursor)
+        SetCursor(blankCursor);
+    if (!artReady)
+        artInit();
+    if (clearRow < 200)
+        clearSlice();
+    else
+        drawSlice();
+    t = GetTickCount() - t;
+    drawMs += t;
+    if (t > maxDraw)
+        maxDraw = t;
+}
+
 /* Destroying the GDI popup triggers normal background/window repaint. */
-static void restore(void){restoreMs=0;}
+static void restore(void){restoreMs=0;artFree();}
 static void stop(HWND w,char *reason){char b[320];int focusBack=saverMode&&returnFocus&&GetActiveWindow()==w;DWORD elapsed=firstTick?GetTickCount()-firstTick:0UL;if(closing)return;closing=1;running=0;draining=0;lstrcpy(why,reason);KillTimer(w,1);if(saverMode&&GetCapture()==w)ReleaseCapture();restore();
  if(hidden){restoreOwnedCursor();ShowCursor(TRUE);hidden=0;}if(testing){wsprintf(b,"END reason=%s fast=%d width=%d colors=%d bios=%d ticks=%lu columns=%lu frames=%lu elapsed_ms=%lu draw_ms=%lu max_draw_ms=%lu startup_ms=%lu restore_ms=%lu free_warm=%lu free_end=%lu\r\n",(LPSTR)why,fast,screenW,colors,(int)bios,ticks,totalCells,frames,elapsed,drawMs,maxDraw,startup,restoreMs,freeWarm,GetFreeSpace(0));logtext(b);}
  DestroyWindow(w);
@@ -259,7 +527,7 @@ int PASCAL WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show){WNDCLASS wc
  if(!detect())return 9;fast=0; /* GDI-only: no raw framebuffer assumption on any driver. */
  if(screenH!=200||screenW<160||screenW>640){MessageBox(NULL,"Needs a 160, 320 or 640 by 200 display.","Starfield",MB_OK);return 1;}
  if(qaMode&&!fast&&!saverMode){logtext("QA requires verified native fast path\r\n");return 2;}
- if(!prev){wc.style=0;wc.lpfnWndProc=SaverProc;wc.cbClsExtra=wc.cbWndExtra=0;wc.hInstance=inst;wc.hIcon=NULL;wc.hCursor=NULL;wc.hbrBackground=NULL;wc.lpszMenuName=NULL;wc.lpszClassName="TandyStarfieldSaver";
+ if(!prev){wc.style=0;wc.lpfnWndProc=SaverProc;wc.cbClsExtra=wc.cbWndExtra=0;wc.hInstance=inst;wc.hIcon=LoadIcon(inst,"STARFLD");wc.hCursor=NULL;wc.hbrBackground=NULL;wc.lpszMenuName=NULL;wc.lpszClassName="TandyStarfieldSaver";
  wc.lpszClassName="TandyStarfieldSaver";if(!RegisterClass(&wc))return 4;
  wc.lpszClassName="TandyStarfield";if(!RegisterClass(&wc))return 4;
  wc.lpfnWndProc=QaProc;wc.lpszClassName="StarQA";if(!RegisterClass(&wc))return 4;}
