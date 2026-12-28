@@ -1,24 +1,39 @@
-# Matrix for Windows 3.0 / Tandy 8088
+# Matrix
 
-The current executable supports both the original on-demand animation and
-/S, the companion mode for Tandy Start 06's optional idle saver. Run without
-arguments for on-demand use. TSHELL owns automatic idle timing and the global
-input hook; Matrix has no resident hook or password lock.
+Green digital rain, as a demo or as the Windows XT screen saver.
 
-See README.TXT for display behavior, controller contract, wake-input draining,
-build commands and detailed limits. TESTS.MD summarizes the exact current
-candidate's measured evidence. The current MATRIX.EXE is 14,157 bytes, SHA-256
-0987936c3b80eb9fc5718f3022996514f6885adbdf83cd05128d01bc19de17c8.
+![Matrix at 320x200 with 16 colors](SHOTS/320X16.PNG)
 
-MILESTONE.ZIP and the earlier MANIFEST.JSN/EVIDENCE files are preserved history,
-not the current /S release or proof of its behavior. See HISTORY.TXT.
-New /S and automatic-idle behavior still require physical Tandy testing.
+## How to run
 
-From the repository root:
+- `MATRIX.EXE` runs the animation on its own. Any key, mouse button or real mouse movement closes it.
+- `MATRIX.EXE /S` is the screen saver. The shell (TSHELL) decides when it starts; the rules for starting and waking are in [README.TXT](README.TXT) and have not changed.
 
-    python3 examples/MATRIX/SOURCE/RUNHOST.PY
-    python3 examples/MATRIX/SOURCE/BUILD.PY --repo <owned-toolchain> --dosbox <dosbox-x> --out <new-directory>
+## Controls
 
-No OS media, SDK, compiler, ROM or binary test payload is included. TESTSRC
-contains source for the optional guard app; the only new binary here is the
-owned production MATRIX.EXE. See ../TSHELL/UPDATE06.TXT for integrated upgrade.
+| Input | Demo | `/S` saver |
+| --- | --- | --- |
+| Any key | Closes | Wakes; held keys are drained before the screen returns |
+| Escape | Closes | Wakes |
+| Mouse button | Closes | Wakes; a held button is drained |
+| Real mouse movement (more than 2 pixels) | Closes | Wakes |
+| Window deactivated or task switch | Closes | Closes without taking focus back |
+
+## What is clever
+
+- **A drawing budget.** The earlier version repainted the whole screen for every step, about two and a half
+  seconds on an 8088. This one draws at most five characters per 55 ms tick, about 44 ms of work.
+- **Long trails for free.** A stream changes four characters per step however long it is: the white head, the
+  one behind it, the middle that dims and the end that goes dark.
+- **One copy per character.** All signs are drawn once, in four shades, into one bitmap. A changed character is
+  one 8x8 copy from it.
+- **No freeze at the start.** The screen goes black in thin strips from the top while the first streams begin.
+- **Watch long enough** and WINDOWS XT, TANDY or 8088 appears in one column for a few seconds.
+
+## How to build
+
+    python3 -B tools/EXLAB/BUILD.PY examples/MATRIX/SOURCE --toolchain TOOLS --watcom OW19 --lock EMU.LOCK --out FRESH-DIR
+
+See `tools/EXLAB/README.MD` for the toolchain paths. The host checks run with `python3 examples/MATRIX/SOURCE/RUNHOST.PY`.
+
+**Status:** built with Microsoft C 6 and exercised in all five screen modes under Wine. Not yet run on real Windows 3.0 or a real Tandy.

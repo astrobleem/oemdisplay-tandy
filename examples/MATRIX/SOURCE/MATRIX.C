@@ -1,4 +1,8 @@
-/* MATRIX: original digital-rain graphics, Windows 3.0 / 8086.
+/* MATRIX: digital-rain screen saver for Windows 3.0 on an 8088.
+   Drawing is budgeted. Each timer tick may spend about 44 ms of 8088 time, so a
+   stream advances only when its cells fit that budget. Changed cells are copied
+   from one cached glyph atlas, one 8x8 BitBlt each, and the screen is wiped to
+   black in strips. Known drivers keep their direct video path.
    No mode switch, driver patch, hook, password, or background installation. */
 #define WINVER 0x0300
 #ifndef MATRIX_HOST
@@ -7,41 +11,206 @@
 #define MAXCOL 80
 #define ROWS 25
 #define MAXCELL (MAXCOL*ROWS)
+#define SIGNS 32            /* rain glyphs: invented signs and digits */
+#define GLYPHS 44           /* plus the capitals and digits of the magic words */
+#define TICK_MS 55          /* timer period */
+#define CALL_US 8000L       /* about one GDI call on the 8088 */
+#define TICK_US 44000L      /* drawing budget per tick: 4 cells in 16 colors */
+#define WIPE_US 34000L      /* largest black strip cleared in one tick */
+#define WORD_TICKS 70       /* a magic word stays about 4 seconds */
 static unsigned char glyph[MAXCELL],level[MAXCELL];
+static unsigned char stale[(MAXCELL+7)/8];     /* bit set: cell must be painted again */
+static unsigned char live[MAXCOL];
 static int head[MAXCOL],length[MAXCOL],period[MAXCOL],countdown[MAXCOL];
 static unsigned short rng=391;
-static int columns;
-static unsigned long ticks,changed;
-static const unsigned char font[32][8]={
- {56,68,76,84,100,68,56,0},{16,48,16,16,16,16,56,0},
- {56,68,4,8,16,32,124,0},{120,4,4,56,4,4,120,0},
- {8,24,40,72,124,8,8,0},{124,64,64,120,4,4,120,0},
- {56,64,64,120,68,68,56,0},{124,4,8,16,32,32,32,0},
- {56,68,68,56,68,68,56,0},{56,68,68,60,4,4,56,0},
- {56,68,68,124,68,68,68,0},{120,68,68,120,68,68,120,0},
- {60,64,64,64,64,64,60,0},{120,68,68,68,68,68,120,0},
- {124,64,64,120,64,64,124,0},{124,64,64,120,64,64,64,0},
- {16,16,124,16,16,0,16,0},{0,40,124,40,124,40,0,0},
- {0,8,16,32,16,8,0,0},{0,32,16,8,16,32,0,0},
- {60,32,32,32,32,32,60,0},{120,8,8,8,8,8,120,0},
- {0,68,40,16,40,68,0,0},{16,56,84,16,84,56,16,0},
- {124,16,16,84,84,16,16,0},{16,124,20,20,20,36,68,0},
- {68,68,124,4,4,4,56,0},{16,124,16,56,84,16,16,0},
- {124,4,4,124,64,64,124,0},{32,124,36,36,36,36,68,0},
- {84,84,124,16,16,16,16,0},{124,16,56,84,16,16,16,0}};
+static int columns,fast,colors,screenW,screenH,kind,pxUs,streams;
+static int staleCount,cellsPerTick,wipeTop,wipeRows,rotate,cursor;
+static int wordCol,wordRow,wordLeft,wordWait,wordWhich;
+static long cellUs,tickUs;
+static unsigned long ticks;
+static const unsigned char font[GLYPHS][8]={
+ {48,72,132,138,146,162,66,48},
+ {16,48,16,16,16,16,56,0},
+ {120,132,4,8,16,32,126,0},
+ {120,132,4,56,4,132,120,0},
+ {8,24,40,72,254,8,8,0},
+ {252,128,248,4,4,132,120,0},
+ {56,64,128,248,132,132,120,0},
+ {254,4,8,16,32,32,32,0},
+ {120,132,132,120,132,132,120,0},
+ {120,132,132,124,4,8,112,0},
+ {12,24,48,126,12,24,48,96},
+ {0,102,153,0,102,153,0,0},
+ {170,0,170,0,170,0,170,0},
+ {16,56,124,16,16,56,124,254},
+ {60,66,153,165,165,153,66,60},
+ {102,153,0,102,153,0,0,0},
+ {128,160,254,160,254,160,160,0},
+ {56,68,130,130,130,130,68,56},
+ {108,68,68,68,68,68,68,108},
+ {130,130,68,56,16,16,16,16},
+ {16,16,16,16,124,56,16,0},
+ {128,192,224,240,248,252,254,0},
+ {126,66,66,66,66,66,66,126},
+ {255,129,189,165,165,189,129,255},
+ {146,0,73,0,146,0,73,0},
+ {0,130,68,40,16,0,0,0},
+ {16,40,40,68,68,130,130,254},
+ {96,144,150,105,9,118,136,0},
+ {128,68,40,16,40,68,128,0},
+ {84,84,84,0,84,84,0,0},
+ {192,128,128,128,128,128,128,192},
+ {130,130,130,146,170,170,84,40},
+ {130,130,130,146,170,170,84,40},
+ {56,16,16,16,16,16,56,0},
+ {130,194,162,146,138,134,130,0},
+ {252,130,129,129,129,130,252,0},
+ {56,68,130,130,130,68,56,0},
+ {56,68,64,56,4,68,56,0},
+ {130,68,40,16,40,68,130,0},
+ {254,16,16,16,16,16,16,0},
+ {56,68,68,124,68,68,68,0},
+ {130,68,40,16,16,16,16,0},
+ {56,68,68,56,68,68,56,0},
+ {56,68,68,68,68,68,56,0}};
+static const char wordText[3][11]={"WINDOWS XT","TANDY","8088"};
+static const int wordSize[3]={10,5,4};
+static const char wordLetters[]="WINDOSXTAY80";
 static unsigned random16(void){rng=(unsigned short)((unsigned long)rng*25173UL+13849UL);return (unsigned)rng;}
-static void dirty(int col,int row);
-static void cell(int c,int r,int shade,int fresh){int n;if(r<0||r>=ROWS)return;n=r*columns+c;
+static void paintCell(int c,int r);
+static void wipeStrip(int y,int h);
+static int isStale(int n){return ((int)stale[n>>3]>>(n&7))&1;}
+static void setStale(int n){if(!isStale(n)){stale[n>>3]|=(unsigned char)(1<<(n&7));staleCount++;}}
+static void clearStale(int n){if(isStale(n)){stale[n>>3]&=(unsigned char)~(1<<(n&7));staleCount--;}}
+/* Set a cell of the model. Painting happens later, inside the budget. */
+static void place(int c,int r,int g,int shade){
+ int n;
+ if(r<0||r>=ROWS)return;
+ n=r*columns+c;
+ if((int)glyph[n]!=g||(int)level[n]!=shade){
+  glyph[n]=(unsigned char)g;
+  level[n]=(unsigned char)shade;
+  setStale(n);}}
+/* Rain step for one cell; fresh draws a new sign for a cell that has just lit up. */
+static void cell(int c,int r,int shade,int fresh){int n;
+ if(r<0||r>=ROWS)return;
+ n=r*columns+c;
  if(fresh)glyph[n]=(unsigned char)(random16()>>11);
- if((int)level[n]!=shade||fresh){level[n]=(unsigned char)shade;dirty(c,r);changed++;}}
-static void resetRain(int cols){int c,r,n,d;columns=cols;rng=391;ticks=changed=0;
+ if(fresh||(int)level[n]!=shade){level[n]=(unsigned char)shade;setStale(n);}}
+/* Cells above the wipe front are black or painted; cells below it are not yet trusted. */
+static int drawable(int r){return fast||(r+1)*8<=wipeTop;}
+/* Rows the wipe has just covered are black, so their dark cells need no paint. */
+static void wipeAdvance(int oldTop,int newTop){int r,c,n;
+ for(r=0;r<ROWS;r++)if((r+1)*8>oldTop&&(r+1)*8<=newTop)
+  for(c=0;c<columns;c++){n=r*columns+c;if(!level[n])clearStale(n);}
+ wipeTop=newTop;}
+/* One timer tick of drawing: the wipe first, then stale cells in a rotating scan,
+   stopping before the tick would exceed TICK_US. Cells are numbered row by row, so
+   the cells above the wipe front are exactly those below drawN; the scan never
+   divides except to find the row of a cell it is about to paint. Nothing waits forever. */
+static void drawTick(void){int n,r,c,total,drawN,scanned,rows;
+ tickUs=0;total=columns*ROWS;
+ if(!fast&&wipeTop<screenH){
+  rows=wipeRows;if(wipeTop+rows>screenH)rows=screenH-wipeTop;
+  wipeStrip(wipeTop,rows);
+  tickUs+=CALL_US+(long)rows*screenW*pxUs;
+  wipeAdvance(wipeTop,wipeTop+rows);}
+ drawN=(wipeTop/8)*columns;
+ n=cursor;scanned=0;
+ while(staleCount>0&&scanned<total){
+  if(n>=drawN){scanned+=total-n;n=0;continue;}
+  if((n&7)==0&&!stale[n>>3]){n+=8;scanned+=8;}
+  else{
+   if(isStale(n)){
+    if(tickUs+cellUs>TICK_US)break;
+    r=n/columns;c=n-r*columns;
+    clearStale(n);paintCell(c,r);tickUs+=cellUs;}
+   n++;scanned++;}
+  if(n>=total)n=0;}
+ cursor=n;}
+static void startStream(int c){
+ live[c]=1;head[c]=-(int)(random16()%ROWS);length[c]=11+(int)(random16()%14);
+ period[c]=5+(int)(random16()%4);countdown[c]=1+(int)(random16()%period[c]);}
+/* A stream ended: start another in a dark column, so the live count stays fixed. */
+static void spawn(void){int c=(int)(random16()%columns),i;
+ for(i=0;i<columns;i++){
+  if(!live[c]){startStream(c);return;}
+  if(++c==columns)c=0;}}
+static void advance(int c){int h,len;
+ h=++head[c];len=length[c];
+ cell(c,h-len,0,0);cell(c,h-len/2,1,0);cell(c,h-1,2,0);cell(c,h,3,1);
+ if(h-len>=ROWS){live[c]=0;spawn();}}
+static int glyphFor(int ch){
+ int i;
+ for(i=0;wordLetters[i];i++)if((int)wordLetters[i]==ch)return SIGNS+i;
+ return SIGNS;}
+static void startWord(void){int i;
+ wordWhich=(int)(random16()%3);
+ wordCol=(int)(random16()%columns);
+ wordRow=(int)(random16()%(ROWS-wordSize[wordWhich]+1));
+ for(i=0;i<wordSize[wordWhich];i++)
+  if(wordText[wordWhich][i]!=' ')place(wordCol,wordRow+i,glyphFor(wordText[wordWhich][i]),3);
+ wordLeft=WORD_TICKS;wordWait=2600+(int)(random16()%1200);}
+static void endWord(void){int i,r,n;
+ for(i=0;i<wordSize[wordWhich];i++){
+  if(wordText[wordWhich][i]==' ')continue;
+  r=wordRow+i;n=r*columns+wordCol;
+  if((int)level[n]==3)place(wordCol,r,glyph[n],0);}}
+/* Now and then a lit cell of a stream takes a new sign. */
+static void flicker(void){int c=(int)(random16()%columns),r,n;
+ if(!live[c])return;
+ r=head[c]-(int)(random16()%length[c]);
+ if(r<0||r>=ROWS)return;
+ n=r*columns+c;
+ if(level[n])place(c,r,(int)(random16()>>11),(int)level[n]);}
+/* Advance each due stream, in turn, while the backlog fits the budget. */
+static void stepRain(void){int i,c;
+ ticks++;
+ for(i=0;i<columns;i++){
+  c=rotate+i;if(c>=columns)c-=columns;
+  if(!live[c])continue;
+  if(countdown[c]>1){countdown[c]--;continue;}
+  if(staleCount>=cellsPerTick)continue;
+  countdown[c]=period[c];
+  advance(c);}
+ if(++rotate>=columns)rotate=0;
+ if(wordLeft>0){if(--wordLeft==0)endWord();}
+ else if(--wordWait<=0)startWord();
+ if(random16()%16==0)flicker();}
+/* Start a new picture: every cell stale, no stream lit, budget for the mode. */
+static void resetRain(int cols){int c,n;
+ columns=cols;rng=391;ticks=0;rotate=0;cursor=0;staleCount=0;
+ wordLeft=0;wordWait=2600+(int)(random16()%1200);
  for(n=0;n<MAXCELL;n++){glyph[n]=0;level[n]=0;}
- for(c=0;c<columns;c++){head[c]=(int)(random16()%ROWS);length[c]=6+(random16()%10);period[c]=1+(random16()%3);countdown[c]=period[c];
-  for(r=0;r<ROWS;r++){n=r*columns+c;d=head[c]-r;glyph[n]=(unsigned char)(random16()>>11);if(d>=0&&d<length[c])level[n]=(unsigned char)(d==0?3:d<length[c]/2?2:1);}}}
-static void stepRain(void){int c,h,len;ticks++;
- for(c=0;c<columns;c++)if(--countdown[c]<=0){countdown[c]=period[c];h=++head[c];len=length[c];
-  if(h>ROWS+len+3){head[c]=0;h=0;length[c]=6+(random16()%10);len=length[c];period[c]=1+(random16()%3);}
-  cell(c,h-len,0,0);cell(c,h-len/2,1,0);cell(c,h-1,2,0);cell(c,h,3,1);}}
+ for(n=0;n<(MAXCELL+7)/8;n++)stale[n]=0;
+ for(n=0;n<columns*ROWS;n++)setStale(n);
+ for(c=0;c<MAXCOL;c++)live[c]=0;
+ if(!fast)kind=colors==16?0:colors==2?3:screenW==320?1:2;
+ pxUs=colors==16?40:colors==2?5:12;
+ cellUs=fast?0L:CALL_US+64L*pxUs;
+ cellsPerTick=fast?MAXCELL:(int)(TICK_US/cellUs);
+ wipeRows=(int)((WIPE_US-CALL_US)/((long)screenW*pxUs));
+ if(wipeRows<1)wipeRows=1;
+ wipeTop=fast?screenH:0;
+ /* Long trails cost nothing extra: a step changes four cells however long the stream is. */
+ streams=colors==16?13:15;
+ for(c=0;c<streams;c++){
+  n=(int)(random16()%columns);
+  while(live[n])n=(n+1)%columns;
+  startStream(n);}}
+#ifdef MATRIX_HOST
+static unsigned char shown[MAXCELL],shownGlyph[MAXCELL];
+static int blitCount,wipeCount;
+static void paintCell(int c,int r){
+ int n=r*columns+c;
+ assert(c>=0&&c<columns&&r>=0&&r<ROWS);
+ blitCount++;
+ shown[n]=level[n];
+ shownGlyph[n]=glyph[n];}
+static void wipeStrip(int y,int h){int r,c,n;wipeCount++;
+ for(r=0;r<ROWS;r++)if((r+1)*8>y&&(r+1)*8<=y+h)for(c=0;c<columns;c++){n=r*columns+c;shown[n]=0;}}
+#endif
+
 /* Validated fixed layouts. Kind 0=16-color packed, 1=CGA packed 2bpp,
    2=Tandy 640 pair-of-plane-bytes, 3=CGA monochrome. */
 static unsigned rowOffset(int y,int banks){return (unsigned)((y&(banks-1))*8192U+(y/banks)*(banks==4?160:80));}
@@ -67,7 +236,7 @@ static char wakeReason[40];
 static HCURSOR previousCursor;
 static HDC screenDC,backDC;
 static HBITMAP bitmap,oldBitmap;
-static int screenW,screenH,colors,fast,kind,banks,bytesPerCell;
+ static int banks,bytesPerCell;
 static unsigned char bios;
 static int running,hidden,closing,forceGDI,testing,capture,qaMode,testStep,testFrames,activated,recovering;
 static DWORD started,firstTick,drawMs,maxDraw,freeWarm,startup,restoreMs;
@@ -79,11 +248,10 @@ static unsigned char FAR *snap;
 static unsigned char FAR *vram=(unsigned char FAR *)0xb8000000L;
 static unsigned offsets[200];
 static unsigned char packed[4][256][4];
-static unsigned char dirtyFlag[MAXCELL],dirtyCol[MAXCOL*4],dirtyRow[MAXCOL*4];
-static int dirtyCount,qaDrainStage;
+static int qaDrainStage;
+
 static void logtext(char *s){HFILE f=_lopen(logpath,OF_WRITE);if(f==HFILE_ERROR)f=_lcreat(logpath,0);if(f!=HFILE_ERROR){_llseek(f,0L,2);_lwrite(f,s,lstrlen(s));_lclose(f);}}
 static void dump(char *name){HFILE f;char path[144];int i;if(!fast){logtext("CAPTURE skipped: unverified framebuffer\r\n");return;}lstrcpy(path,logpath);for(i=lstrlen(path)-1;i>=0&&path[i]!='\\';i--);path[i+1]=0;lstrcat(path,name);f=_lcreat(path,0);if(f!=HFILE_ERROR){_lwrite(f,(LPSTR)vram,banks==4?32768U:16384U);_lclose(f);}}
-static void dirty(int c,int r){int n=r*columns+c;if(!dirtyFlag[n]){dirtyFlag[n]=1;if(dirtyCount<MAXCOL*4){dirtyCol[dirtyCount]=(unsigned char)c;dirtyRow[dirtyCount++]=(unsigned char)r;}}}
 static int detect(void){HDC dc;HMODULE mod;char *base;int i;
  screenW=GetSystemMetrics(SM_CXSCREEN);screenH=GetSystemMetrics(SM_CYSCREEN);dc=GetDC(NULL);colors=GetDeviceCaps(dc,NUMCOLORS);ReleaseDC(NULL,dc);
  if(GetWinFlags()&WF_PMODE)return 0;
@@ -96,10 +264,59 @@ static int detect(void){HDC dc;HMODULE mod;char *base;int i;
  if(screenW==640&&colors==4&&bios==10&&!lstrcmpi(base,"TNDY6404.DRV")){kind=2;banks=4;return 1;}
  if(screenW==640&&colors==2&&bios==6&&!lstrcmpi(base,"TNDY6402.DRV")){kind=3;return 1;}
  return 0;}
-static void renderCell(int c,int r){int y,n=r*columns+c,s=level[n];unsigned bits,off;unsigned char *p;int j;char ch;
+static void paintCell(int c,int r){int y,n=r*columns+c,s=level[n];unsigned bits,off;unsigned char *p;int j;
+ totalCells++;
  if(fast){for(y=0;y<8;y++){bits=font[glyph[n]][y];if(kind!=0&&s==1)bits&=(y&1)?0xAA:0x55;if(kind==3&&s==2)bits&=(y&1)?0xFF:0xDD;
  p=packed[s][bits];off=offsets[r*8+y]+c*bytesPerCell;for(j=0;j<bytesPerCell;j++)vram[off+j]=p[j];}}
- else{SetTextColor(backDC,s==3?RGB(255,255,255):s==2?RGB(0,255,0):s==1?RGB(0,128,0):RGB(0,0,0));ch=(char)(s?"0123456789ABCDEF+#<>[]X*TYSLZKUV!?"[glyph[n]]:' ');TextOut(backDC,c*8,r*8,&ch,1);}}
+ else BitBlt(screenDC,c*8,r*8,8,8,backDC,glyph[n]*8,s*8,SRCCOPY);}
+static void wipeStrip(int y,int h){PatBlt(screenDC,0,y,screenW,h,BLACKNESS);}
+/* Shade bands of the atlas, as the direct path draws them: shade 1 and 2 may be dithered. */
+static int shadeBits(int s,int y,int bits){
+ if(s==0)return 0;
+ if(kind!=0&&s==1)bits&=(y&1)?0xAA:0x55;
+ if(kind==3&&s==2)bits&=(y&1)?0xFF:0xDD;
+ return bits;}
+/* Ink colors by screen kind (16 colors, 320x4, 640x4, 640x2) and shade 0 to 3. */
+static const COLORREF inks[4][4]={
+ {RGB(0,0,0),RGB(0,128,0),RGB(0,255,0),RGB(255,255,255)},
+ {RGB(0,0,0),RGB(0,255,255),RGB(0,255,255),RGB(255,255,255)},
+ {RGB(0,0,0),RGB(0,255,0),RGB(0,255,0),RGB(255,255,255)},
+ {RGB(0,0,0),RGB(255,255,255),RGB(255,255,255),RGB(255,255,255)}};
+/* Build the glyph atlas once: 44 glyphs by 4 shades, one 8x8 cell each, in a memory
+   bitmap. Each band is a one-bit picture whose ink becomes the shade color.
+   On a two-color screen the bitmap is one-bit too, and which bit value is white is
+   not the same on every driver, so one known ink pixel is read back and the bands
+   are built again with the other polarity if it came out black. */
+static int buildAtlas(void){HGLOBAL mem;unsigned char FAR *p;HDC src;HBITMAP mono,oldMono;
+ int s,y,g,bits,inkBit,attempt,ok=1;
+ backDC=CreateCompatibleDC(screenDC);
+ bitmap=CreateCompatibleBitmap(screenDC,GLYPHS*8,32);
+ if(!backDC||!bitmap)return 0;
+ oldBitmap=SelectObject(backDC,bitmap);
+ SetBkColor(backDC,RGB(0,0,0));
+ for(attempt=0,inkBit=colors==2;attempt<2;attempt++,inkBit=!inkBit){
+  mem=GlobalAlloc(GMEM_MOVEABLE,(DWORD)GLYPHS*32);
+  if(!mem)return 0;
+  p=(unsigned char FAR *)GlobalLock(mem);
+  if(!p){GlobalFree(mem);return 0;}
+  for(s=0;s<4;s++)for(y=0;y<8;y++)for(g=0;g<GLYPHS;g++){
+   bits=shadeBits(s,y,font[g][y]);
+   p[(s*8+y)*GLYPHS+g]=(unsigned char)(inkBit?bits:~bits);}
+  mono=CreateBitmap(GLYPHS*8,32,1,1,(LPSTR)p);
+  GlobalUnlock(mem);GlobalFree(mem);
+  if(!mono)return 0;
+  src=CreateCompatibleDC(screenDC);
+  if(!src){DeleteObject(mono);return 0;}
+  oldMono=SelectObject(src,mono);
+  for(s=0;s<4;s++){
+   SetTextColor(backDC,inks[kind][s]);
+   BitBlt(backDC,0,s*8,GLYPHS*8,8,src,0,s*8,SRCCOPY);}
+  SelectObject(src,oldMono);DeleteDC(src);DeleteObject(mono);
+  ok=colors!=2||GetPixel(backDC,2,24)==RGB(255,255,255);
+  if(ok)break;
+ }
+ return 1;}
+
 static int ownsScreen(void){HWND w;RECT r;if(GetActiveWindow()!=saver)return 0;
  if(saverMode&&GetCapture()!=saver)return 0;
  if(fast&&(*((unsigned char FAR *)0x00400049L)!=bios||*((unsigned char FAR *)0x00400062L)!=0))return 0;
@@ -112,13 +329,19 @@ static int disrupted(void){int r,c,n,y,j,seen=0;unsigned bits,off;unsigned char 
    p=packed[level[n]][bits];off=offsets[r*8+y]+c*bytesPerCell;for(j=0;j<bytesPerCell;j++)if(vram[off+j]!=p[j])return 1;}
   if(++seen==16)return 0;
  }return 0;}
-static void render(int full){int c,r,i;DWORD t=GetTickCount();
+static void render(int full){DWORD t=GetTickCount();int n;
  if(!running||!ownsScreen())return;
- if(full){for(r=0;r<ROWS;r++)for(c=0;c<columns;c++){renderCell(c,r);dirtyFlag[r*columns+c]=0;totalCells++;}}
- else for(i=0;i<dirtyCount;i++){c=dirtyCol[i];r=dirtyRow[i];renderCell(c,r);dirtyFlag[r*columns+c]=0;totalCells++;}
- dirtyCount=0;
- if(!fast)BitBlt(screenDC,0,0,columns*8,200,backDC,0,0,SRCCOPY);
+ if(full&&fast)for(n=0;n<columns*ROWS;n++)setStale(n);
+ drawTick();
  t=GetTickCount()-t;drawMs+=t;if(t>maxDraw)maxDraw=t;}
+
+static void repaint(RECT *r){int row,c;
+ if(!running)return;
+ if(fast){render(1);return;}
+ if(r->top>=wipeTop)return;
+ for(row=r->top/8;row<ROWS;row++)for(c=0;c<columns;c++)setStale(row*columns+c);
+ wipeTop=r->top;}
+
 static void restore(void){DWORD t;if(!screenDC)return;t=GetTickCount();
  /* Self-copy forces the known driver's canonical shadow back to VRAM.
     Never restore a stale saved bitmap over another application's output. */
@@ -185,7 +408,8 @@ static int initDraw(HWND w){int y,s,b;screenDC=GetDC(w);if(!screenDC)return 0;by
    else if(kind==2){packed[s][b][0]=0;packed[s][b][1]=(unsigned char)b;}
    else packed[s][b][0]=(unsigned char)b;
   }
- }else{backDC=CreateCompatibleDC(screenDC);if(!backDC)return 0;bitmap=CreateCompatibleBitmap(screenDC,columns*8,200);if(!bitmap)return 0;oldBitmap=SelectObject(backDC,bitmap);SelectObject(backDC,GetStockObject(SYSTEM_FIXED_FONT));SetBkColor(backDC,RGB(0,0,0));PatBlt(backDC,0,0,columns*8,200,BLACKNESS);}
+ }
+ else if(!buildAtlas())return 0;
  return 1;}
 LONG FAR PASCAL WndProc(HWND w,UINT m,WPARAM wp,LPARAM lp){PAINTSTRUCT ps;int dx,dy,repair;
  if(saverInput(w,m,wp,lp))return 0;
@@ -196,7 +420,7 @@ LONG FAR PASCAL WndProc(HWND w,UINT m,WPARAM wp,LPARAM lp){PAINTSTRUCT ps;int dx
  case WM_CANCELMODE:if(running||draining){returnFocus=0;stop(w,"cancel-mode");}return 0;
  case WM_ERASEBKGND:return 1;
  case WM_SETCURSOR:SetCursor(NULL);return 1;
- case WM_PAINT:BeginPaint(w,&ps);EndPaint(w,&ps);if(running)render(1);return 0;
+ case WM_PAINT:BeginPaint(w,&ps);EndPaint(w,&ps);if(running)repaint(&ps.rcPaint);return 0;
  case WM_TIMER:
   if(wp!=1)return 0;
   if(draining){drainTick(w);return 0;}
@@ -227,13 +451,13 @@ static int startSaver(void){char b[220];int n;
   GetCursorPos(&origin);armStarted=GetTickCount();
  }
  previousCursor=SetCursor(NULL);SetCursor(previousCursor);running=hidden=closing=0;activated=0;firstTick=drawMs=maxDraw=restoreMs=totalCells=0;testFrames=0;started=GetTickCount();
- dirtyCount=0;resetRain(screenW/8);for(n=0;n<MAXCELL;n++)dirtyFlag[n]=0;
+ resetRain(screenW/8);
  saver=CreateWindow(saverMode?"TandyMatrixSaver":"TandyMatrix","Matrix",WS_POPUP,0,0,screenW,screenH,NULL,NULL,instance,NULL);if(!saver)return 0;
  if(saverMode&&(GetCapture()||GetSysModalWindow()||GetActiveWindow()!=previousActive)){stop(saver,"startup-owner-changed");return 0;}
  ShowWindow(saver,SW_SHOW);SetActiveWindow(saver);if(saverMode){if(GetCapture()||GetSysModalWindow()||GetActiveWindow()!=saver){stop(saver,"startup-owner-changed");return 0;}SetFocus(saver);SetCapture(saver);if(GetCapture()!=saver||GetActiveWindow()!=saver){stop(saver,"activation-failed");return 0;}}UpdateWindow(saver);if(!saverMode)GetCursorPos(&origin);ScreenToClient(saver,&origin);
  if(!initDraw(saver)){stop(saver,"allocation-failed");return 0;}
  ShowCursor(FALSE);hidden=1;SetCursor(NULL);if(!draining){running=1;render(1);}startup=GetTickCount()-started;
- if(!SetTimer(saver,1,110,NULL)){stop(saver,"timer-failed");return 0;}
+ if(!SetTimer(saver,1,TICK_MS,NULL)){stop(saver,"timer-failed");return 0;}
  if(testing){wsprintf(b,"START driver=%s fast=%d width=%d colors=%d bios=%d\r\n",(LPSTR)driver,fast,screenW,colors,(int)bios);logtext(b);}return 1;}
 static unsigned compareScreen(int save){int y,x,n=0;HDC dc;COLORREF color;DWORD FAR *samples;unsigned off,bad=0;if(!snap)return 65535U;
  if(!fast){samples=(DWORD FAR *)snap;dc=GetDC(qa);if(!dc)return 65535U;for(y=0;y<200;y+=8)for(x=0;x<screenW;x+=8){color=GetPixel(dc,x,y);if(save)samples[n]=color;else if(samples[n]!=color)bad++;n++;}ReleaseDC(qa,dc);return bad;}
@@ -280,7 +504,7 @@ int PASCAL WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show){WNDCLASS wc
  fast=detect();if(forceGDI)fast=0;
  if(screenH!=200||screenW<160||screenW>640){MessageBox(NULL,"Needs a 160, 320 or 640 by 200 display.","Matrix",MB_OK);return 1;}
  if(qaMode&&!fast&&!saverMode){logtext("QA requires verified native fast path\r\n");return 2;}
- if(!prev){wc.style=0;wc.lpfnWndProc=WndProc;wc.cbClsExtra=wc.cbWndExtra=0;wc.hInstance=inst;wc.hIcon=NULL;wc.hCursor=NULL;wc.hbrBackground=NULL;wc.lpszMenuName=NULL;wc.lpszClassName="TandyMatrix";if(!RegisterClass(&wc))return 3;
+ if(!prev){wc.style=0;wc.lpfnWndProc=WndProc;wc.cbClsExtra=wc.cbWndExtra=0;wc.hInstance=inst;wc.hIcon=LoadIcon(inst,"MATRIX");wc.hCursor=NULL;wc.hbrBackground=NULL;wc.lpszMenuName=NULL;wc.lpszClassName="TandyMatrix";if(!RegisterClass(&wc))return 3;
  wc.lpszClassName="TandyMatrixSaver";if(!RegisterClass(&wc))return 4;
  wc.lpfnWndProc=QaProc;wc.lpszClassName="MatrixQA";if(!RegisterClass(&wc))return 4;}
  if(qaMode){snapshot=GlobalAlloc(GMEM_MOVEABLE,32768UL);if(!snapshot)return 5;snap=(unsigned char FAR *)GlobalLock(snapshot);if(!snap){GlobalFree(snapshot);return 5;}ShowCursor(FALSE);qa=CreateWindow("MatrixQA","Matrix QA",WS_POPUP,0,0,screenW,screenH,NULL,NULL,inst,NULL);if(!qa){ShowCursor(TRUE);GlobalUnlock(snapshot);GlobalFree(snapshot);return 6;}ShowWindow(qa,SW_SHOW);UpdateWindow(qa);PostMessage(qa,WM_USER+1,0,0L);}
