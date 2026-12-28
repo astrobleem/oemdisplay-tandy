@@ -1,0 +1,6 @@
+/* Resources for COOKIE. The pictures are original, drawn by MKART.PY and converted with EXLAB. */
+#include "COOKIE.H"
+
+COOKIE ICON "COOKIE.ICO"
+BM_PICS4 BITMAP "PICS4.BMP"
+BM_PICS1 BITMAP "PICS1.BMP"

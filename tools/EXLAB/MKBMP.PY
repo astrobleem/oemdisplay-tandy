@@ -6,6 +6,7 @@
 Every line is one row; all rows have the same width. 0-F are the standard
 colors (see MKICON.PY). '.' is written as the --back color (default F).
 --mask OUT.BMP also writes a two-color mask: white where the drawing has '.'.
+--mono OUT.BMP also writes the drawing in two colors: black for 0, white for the rest.
 """
 from pathlib import Path
 import argparse
@@ -38,6 +39,7 @@ def main():
     p.add_argument('bmp', type=Path)
     p.add_argument('--back', default='F')
     p.add_argument('--mask', type=Path)
+    p.add_argument('--mono', type=Path)
     p.add_argument('--preview', type=Path)
     p.add_argument('--aspect', type=int, default=320, choices=(160, 320, 640))
     a = p.parse_args()
@@ -49,6 +51,8 @@ def main():
     a.bmp.write_bytes(bmp(rows, 4))
     if a.mask:
         a.mask.write_bytes(bmp([[15 if c == '.' else 0 for c in x] for x in lines], 1))
+    if a.mono:
+        a.mono.write_bytes(bmp(rows, 1))
     if a.preview:
         from PIL import Image
         im = Image.new('RGB', (len(rows[0]), len(rows)))

@@ -99,7 +99,7 @@ def build(watcom,out):
         if digest(d)!=PINS[n]:raise ValueError('Accepted app/shim bytes differ: '+n)
     mine.update({'MINERUN.EXE':loader,'NOTICE.TXT':(ROOT/'tools/XR1PACK/MINE/NOTICE.TXT').read_bytes(),
                  'OWATCOM.TXT':notice,'INSTALL.TXT':(ROOT/'tools/MINEAPP/INSTALL.TXT').read_bytes()})
-    cookie={'COOKIE.EXE':(ROOT/'examples/COOKIE/COOKIE.EXE').read_bytes(),
+    cookie={'COOKIE.EXE':(ROOT/'examples/TANDYLAB/COOKIE/COOKIE.EXE').read_bytes(),
             'INSTALL.TXT':(ROOT/'examples/COOKIE/INSTALL.TXT').read_bytes(),
             'OWATCOM.TXT':notice}
     if digest(cookie['COOKIE.EXE'])!=COOKIE_PIN:raise ValueError('Accepted Cookie bytes differ')
