@@ -1,0 +1,14 @@
+{
+ "source": "https://github.com/astrobleem/wonderland-pinball",
+ "commit": "bbfaf1bd3e75a4499ab5163228fcb882a46f290b",
+ "files": {
+  "PINBALL.EXE": {
+   "bytes": 33640,
+   "sha256": "09d249a81270caa00373adb5dcadaa112cb3eec6367d8fe0622bd16b4e7a2864"
+  },
+  "LICENSE.TXT": {
+   "bytes": 1091,
+   "sha256": "7e62fb7ed26f6ff72119b938f373194d35c03eac04d49c330bee9fbc42a52759"
+  }
+ }
+}

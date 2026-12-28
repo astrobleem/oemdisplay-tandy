@@ -201,7 +201,8 @@ and Wire styles. Ovals cycles through five animated scenes.
 
 ## Games and sound
 
-[Pinball](examples/PINBALL/README.MD) comes with the desktop. Add
+Pinball comes with the desktop, and the next package has its successor,
+[Wonderland Royal Pinball](examples/PINBALL/README.MD). Add
 [Cookie Clicker](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/COOKSET.ZIP),
 [converted Minesweeper](tools/CURRENT/GUIDES/MINESET.TXT) or the
 [TANDYLAB app collection](examples/TANDYLAB/README.MD) separately.

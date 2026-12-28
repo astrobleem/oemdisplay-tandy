@@ -189,7 +189,7 @@ CHECKS = [
     Check('wheel-mocktest', [py('tools/WHEEL/TESTS/MOCKTEST.PY')]),
     Check('wheel-win16-runhost', [py('tools/WHEEL/WIN16/HOST/RUNHOST.PY')]),
     Check('winr1-test-vectors', [py('tools/WINR1/KIT/mouse/test_vectors.py')]),
-    Check('pinball-test', [py('examples/PINBALL/TEST.PY')], tool='cc'),
+    Check('pinball-pin', [py('examples/PINBALL/UPDATE.PY', '--check')]),
     Check('swat-curtest', [py('examples/SWAT/CURTEST.PY')], tool='cc'),
     Check('xteyes-geomtest', [copy_tree('examples/XTEYES/TESTSRC', 'xteyes-src'), py('{work}/xteyes-src/GEOMTEST.PY')]),
     Check('matrix-runhost', [py('examples/MATRIX/SOURCE/RUNHOST.PY')]),

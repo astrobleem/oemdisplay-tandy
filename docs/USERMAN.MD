@@ -37,7 +37,7 @@ a group to refresh its contents. Existing groups are read-only to the shell.
 | **Programs** | Reads existing Program Manager groups, preserving arguments and working directories. It also lists the bundled entries in `TSHELL.INI`: Matrix, Cube, Starfield, About Windows XT, Pinball, Toilet Paper, Ovals, Tandinator, Eyes and GIF to BMP. An entry appears only when its program file exists, so the last three are absent from the WXTEXR4.ZIP folder. |
 | **My Computer** | Opens a file browser inside TSHELL. Choose a file there and it launches from its folder. It does not open File Manager. |
 | **Run → Browse** | Chooses an executable and launches it from its folder. Type DOS short paths in Run. |
-| **System** | Opens About This Tandy and screen-saver settings. |
+| **System** | Opens About This XT (About This Tandy in WXTEXR4.ZIP) and screen-saver settings. |
 | **Clock** | Double-click for Clock/Calendar; right-click to adjust date and time. |
 | **Exit Windows** | Confirms exit and lets apps ask about unsaved work. Hold Shift while selecting Exit to skip its chime. Enter or Escape initially cancels; E selects Exit. |
 
@@ -104,12 +104,12 @@ MIDI synthesizer.
 
 ## Games and utilities
 
-The desktop bundle includes Pinball, About and the Cube, Starfield, Matrix
+The desktop bundle includes Pinball, About This XT and the Cube, Starfield, Matrix
 and Ovals screen savers. Other apps have their own download and guide.
 
 | App | What to try |
 | --- | --- |
-| [Pinball](../examples/PINBALL/README.MD) | Hold and release Space to shoot; A and L work the left and right flippers; P pauses; S turns sound on or off. |
+| [Wonderland Royal Pinball](../examples/PINBALL/README.MD) | Space starts; hold and release it to shoot; A and L or the arrow keys work the flippers; P pauses; S turns sound on or off. WXTEXR4.ZIP still has the earlier Pinball. |
 | [Cookie Clicker](../examples/COOKIE/README.MD) | Click or press Space, buy upgrades, save and load. Fits 160×200. |
 | [Fly Swat](../examples/SWAT/README.MD) | Mouse-controlled fly hunting, pause/restart, windowed and fullscreen paths. |
 | [Maze](../examples/MAZE/README.MD) | A separate first-person maze game. |
