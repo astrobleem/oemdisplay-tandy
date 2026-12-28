@@ -42,4 +42,4 @@ python3 -B tools/EXLAB/BUILD.PY examples/OVALS --name ORBITS --toolchain TOOLS -
 See [EXLAB](../../tools/EXLAB/README.MD) for the tools. `FXPRO.C` is a separate test program for the
 Tandy display driver, and the `TEST*.PY` files check the scenes on any computer.
 
-The pictures come from a build of this source, run in 320x200 with 16 colours under Wine.
+The pictures come from a build of this source, run in 320x200 with 16 colors under Wine.

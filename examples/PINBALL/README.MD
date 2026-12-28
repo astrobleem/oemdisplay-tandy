@@ -3,7 +3,7 @@
 The pinball game that ships with Windows XT: the Queen of Hearts, Alice, the
 White Rabbit's pocket watch and a rabbit hole between the flippers.
 
-![Wonderland Royal Pinball in 320x200 with 16 colours](SHOTS/320X16.PNG)
+![Wonderland Royal Pinball in 320x200 with 16 colors](SHOTS/320X16.PNG)
 
 It has [its own repository](https://github.com/astrobleem/wonderland-pinball), with the source, an
 ELKS version and a 3D edition you can play in a browser. This folder only holds the exact file
@@ -25,11 +25,11 @@ The best score is kept in `WONDER.INI` in the Windows directory.
 
 ## All five screen modes
 
-| 160x200, 16 colours | 320x200, 4 colours |
+| 160x200, 16 colors | 320x200, 4 colors |
 | --- | --- |
 | ![160x200x16](SHOTS/160X16.PNG) | ![320x200x4](SHOTS/320X4.PNG) |
 
-| 640x200, 4 colours | 640x200, 2 colours |
+| 640x200, 4 colors | 640x200, 2 colors |
 | --- | --- |
 | ![640x200x4](SHOTS/640X4.PNG) | ![640x200x2](SHOTS/640X2.PNG) |
 

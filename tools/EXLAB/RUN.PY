@@ -77,7 +77,7 @@ def retarget(data, real):
 class Session:
     def __init__(self, a, mode):
         self.mode, self.out = mode, a.out/mode if a.mode == 'all' else a.out
-        self.w, self.h, self.colours = mode.split('x')
+        self.w, self.h, self.colors = mode.split('x')
         self.w, self.h = int(self.w), int(self.h)
         self.out.mkdir(parents=True, exist_ok=True)
         key = 'E' if mode == '320x200x16' else 'C'
@@ -123,7 +123,7 @@ class Session:
         time.sleep(.3)
         n, now = self.cost(), time.monotonic()
         s, (calls, pixels, hidden, text) = now-self.then, [b-a for a, b in zip(self.last[1:5], n[1:5])]
-        ms = calls*CALL_MS+pixels*PIXEL_US[self.colours]/1000
+        ms = calls*CALL_MS+pixels*PIXEL_US[self.colors]/1000
         print(f'cost {name:10} {s:5.1f}s  screen calls {calls:5} ({calls/s:.1f}/s)  pixels {pixels:8}  off-screen pixels {hidden:8}  '
               f'text {text:5}  8088 drawing estimate {ms:7.0f} ms = {ms/s/10:.0f}% of real time')
         self.last, self.then = n, now
@@ -138,7 +138,7 @@ class Session:
         d = ((im[:, :, None, :]-want[None, None])**2).sum(-1)
         off = d.min(-1) > 0
         index = d.argmin(-1)
-        if off.any():                               # a driver dithers colours that it does not have
+        if off.any():                               # a driver dithers colors that it does not have
             t = (np.tile(BAYER, (self.h//8+1, self.w//8+1))[:self.h, :self.w, None]/64-.5)*(110 if len(pal) > 2 else 250)
             index = np.where(off, (((im+t)[:, :, None, :]-want[None, None])**2).sum(-1).argmin(-1), index)
         picture = Image.fromarray(np.array([MONITOR[i] for i in pal], dtype=np.uint8)[index])

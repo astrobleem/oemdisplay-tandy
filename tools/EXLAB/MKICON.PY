@@ -4,12 +4,12 @@
   python3 -B tools/EXLAB/MKICON.PY COOKIE.ART COOKIE.ICO [--preview OUT.PNG]
 
 The drawing is 32 lines of 32 characters. '.' is transparent; 0-F are the
-sixteen standard colours: 0 black 1 navy 2 green 3 teal 4 maroon 5 purple
+sixteen standard colors: 0 black 1 navy 2 green 3 teal 4 maroon 5 purple
 6 olive 7 light gray 8 gray 9 blue A lime B aqua C red D fuchsia E yellow F white.
 Lines that start with ';' are comments. An optional second drawing after a line
-'-- mono' uses only 0, F and '.', for two-colour screens; without it one is made
-from the brightness of the colours. The icon holds 32x32 and 32x16 images in
-sixteen and two colours, because 200-line screens show icons 32 by 16.
+'-- mono' uses only 0, F and '.', for two-color screens; without it one is made
+from the brightness of the colors. The icon holds 32x32 and 32x16 images in
+sixteen and two colors, because 200-line screens show icons 32 by 16.
 """
 from pathlib import Path
 import argparse
@@ -78,8 +78,8 @@ def main():
     images = [(32, 16, image(art, 4)), (16, 16, image(half(art), 4)), (32, 2, image(mono, 1)), (16, 2, image(half(mono), 1))]
     at = 6+16*len(images)
     head = struct.pack('<HHH', 0, 1, len(images))
-    for h, colours, data in images:
-        head += struct.pack('<BBBBHHII', 32, h, colours, 0, 1 if colours == 16 else 1, 4 if colours == 16 else 1, len(data), at)
+    for h, colors, data in images:
+        head += struct.pack('<BBBBHHII', 32, h, colors, 0, 1 if colors == 16 else 1, 4 if colors == 16 else 1, len(data), at)
         at += len(data)
     a.ico.write_bytes(head+b''.join(d for _, _, d in images))
     if a.preview:

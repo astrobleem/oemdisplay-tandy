@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Turn a text drawing into a sixteen-colour Windows 3.0 bitmap (or back).
+"""Turn a text drawing into a sixteen-color Windows 3.0 bitmap (or back).
 
   python3 -B tools/EXLAB/MKBMP.PY DUCK.ART DUCK.BMP [--preview OUT.PNG] [--aspect 160|320|640]
 
 Every line is one row; all rows have the same width. 0-F are the standard
-colours (see MKICON.PY). '.' is written as the --back colour (default F).
---mask OUT.BMP also writes a two-colour mask: white where the drawing has '.'.
+colors (see MKICON.PY). '.' is written as the --back color (default F).
+--mask OUT.BMP also writes a two-color mask: white where the drawing has '.'.
 """
 from pathlib import Path
 import argparse

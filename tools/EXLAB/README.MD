@@ -5,8 +5,8 @@ Developer tools for `examples/`. Nothing here is needed on a Tandy.
 | Tool | What it does |
 | --- | --- |
 | `BUILD.PY` | Runs an example's own BUILD.BAT with Microsoft C 6 in DOSBox-X, then binds its icon and pictures and marks it for Windows 3.0 |
-| `MKICON.PY` | Turns a text drawing into an icon with 32x32 and 32x16 images in sixteen and two colours |
-| `MKBMP.PY` | Turns a text drawing into a sixteen-colour bitmap |
+| `MKICON.PY` | Turns a text drawing into an icon with 32x32 and 32x16 images in sixteen and two colors |
+| `MKBMP.PY` | Turns a text drawing into a sixteen-color bitmap |
 | `RIG.PY` | Prepares Wine with this project's fonts, window sizes, palettes and bitmap format |
 | `RUN.PY` | Runs a program in one or all five Tandy modes, sends it keys and mouse, takes pictures and counts its drawing |
 
@@ -34,12 +34,12 @@ Linux only: Wine 9.0 with wine32, Xvfb, xdotool, ImageMagick, Pillow, numpy, and
 for a private bind mount.
 
 The program under test is copied and its GDI and USER imports are pointed at two
-small libraries in `SHIM`. They report the chosen mode (size, 2, 4 or 16 colours, pixel
-shape, four-plane bitmaps), snap colours to the palette, count drawing calls and
+small libraries in `SHIM`. They report the chosen mode (size, 2, 4 or 16 colors, pixel
+shape, four-plane bitmaps), snap colors to the palette, count drawing calls and
 pixels inside the clip box, and pass everything on to Wine.
 
 **The time estimate** charges 8 ms per screen call and 40, 12 or 5 microseconds per pixel
-in 16, 4 or 2 colours. The 8 ms, 40 and 5 figures come from the notes in
+in 16, 4 or 2 colors. The 8 ms, 40 and 5 figures come from the notes in
 [Maze](../../examples/MAZE/README.MD); 12 is interpolated. Use it to compare two versions of a
 program, not as a speed claim.
 
