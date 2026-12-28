@@ -2,7 +2,11 @@
 #define STRICT
 #include <windows.h>
 void FAR PASCAL XCOUNT(HDC,int,int,int,int,int);
-int FAR PASCAL LibMain(HINSTANCE h,WORD ds,WORD heap,LPSTR cmd){if(heap)UnlockData(0);return 1;}
+/* Wine draws a taskbar of its own along the bottom. It is not part of any program, so it stays
+ * out of the pictures unless RUN.PY --taskbar asks for it (to restore a minimized window). */
+int FAR PASCAL LibMain(HINSTANCE h,WORD ds,WORD heap,LPSTR cmd){HWND bar;
+ if(!GetProfileInt("exlab","taskbar",0)&&(bar=FindWindow("Shell_TrayWnd",NULL))!=NULL)ShowWindow(bar,SW_HIDE);
+ if(heap)UnlockData(0);return 1;}
 #define F FAR PASCAL _export _loadds
 static void rc(HDC d,const RECT FAR *r,int t){XCOUNT(d,r->left,r->top,r->right-r->left,r->bottom-r->top,t);}
 int F XFillRect(HDC d,const RECT FAR *r,HBRUSH b){rc(d,r,0);return FillRect(d,r,b);}

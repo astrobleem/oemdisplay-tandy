@@ -1,26 +1,59 @@
-/* 40 independent heights + velocities, Q4 pixels. No float or heap. */
-#define SAMPLES 40
-static int dirty;
-static int height[SAMPLES], velocity[SAMPLES], nextV[SAMPLES];
-static int bound(int v,int lo,int hi) { if(hi<lo)hi=lo;return v<lo?lo:(v>hi?hi:v); }
-static void step(int acceleration) {
- int i,left,right,lap,v,oldPixel;
- dirty=0;
- acceleration=bound(acceleration,-24,24);
- for(i=0;i<SAMPLES;i++){
-  left=height[i?i-1:0];right=height[i<SAMPLES-1?i+1:SAMPLES-1];
-  lap=left+right-2*height[i];
-  /* Right acceleration raises left side (negative screen Y). */
-  v=velocity[i]+acceleration*(2*i-(SAMPLES-1))/16-height[i]/16+lap/8;
-  nextV[i]=bound(v*7/8,-128,128);
- }
- for(i=0;i<SAMPLES;i++){
-  oldPixel=height[i]/16;
-  velocity[i]=nextV[i];height[i]=bound(height[i]+velocity[i],-512,512);
-  /* Remove sub-two-pixel fixed-point stiction smoothly. */
-  if(!velocity[i]&&height[i]>-32&&height[i]<32)height[i]=height[i]*15/16;
-  if(height[i]>=-2&&height[i]<=2&&velocity[i]>=-1&&velocity[i]<=1)
-   height[i]=velocity[i]=0;
-  if(oldPixel!=height[i]/16)dirty=1;
- }
+/* The water: SAMPLES columns on springs, each with a height and a speed. Heights are in
+   1/16 of a pixel. Whole numbers only, and every step fits in 16 bits: an 8088 has no
+   floating point. */
+#define SAMPLES 24
+#define HMAX 320            /* 20 pixels up or down */
+#define VMAX 128            /* 8 pixels per tick */
+#define AMAX 24             /* the hardest push from one move of the window */
+
+static int height[SAMPLES], velocity[SAMPLES];
+
+static int bound(int v, int lo, int hi)
+{
+    if (hi < lo) hi = lo;
+    return v < lo ? lo : v > hi ? hi : v;
+}
+
+/* One tick. A window that starts moving right pushes its water up on the left. */
+static void step(int acceleration)
+{
+    int i, v, here, right, left = height[0];
+    int push, more;
+
+    acceleration = bound(acceleration, -AMAX, AMAX);
+    push = -acceleration * (SAMPLES - 1);
+    more = 2 * acceleration;
+    for (i = 0; i < SAMPLES; i++, push += more) {
+        here = height[i];
+        right = i < SAMPLES - 1 ? height[i + 1] : here;
+        v = velocity[i] + push / 5 - here / 16 + (left + right - 2 * here) / 4;
+        v = bound(v - v / 16, -VMAX, VMAX);
+        /* Small numbers would stick instead of settling. */
+        if (v > 0) v--;
+        else if (v < 0) v++;
+        if (here > 0 && here < 16) here--;
+        else if (here < 0 && here > -16) here++;
+        velocity[i] = v;
+        left = height[i];
+        height[i] = bound(here + v, -HMAX, HMAX);
+    }
+}
+
+/* The keyboard's push: 1 is like moving the window right, -1 like moving it left. */
+static void tilt(int dir)
+{
+    int i;
+
+    for (i = 0; i < SAMPLES; i++)
+        velocity[i] = bound(velocity[i] + dir * (2 * i - (SAMPLES - 1)), -VMAX, VMAX);
+}
+
+/* A poke or a pebble: one column and its neighbors, down for a positive amount. */
+static void kick(int column, int amount)
+{
+    int i;
+
+    for (i = column - 1; i <= column + 1; i++)
+        if (i >= 0 && i < SAMPLES)
+            velocity[i] = bound(velocity[i] + (i == column ? amount : amount / 2), -VMAX, VMAX);
 }

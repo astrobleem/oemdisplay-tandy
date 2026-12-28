@@ -14,6 +14,7 @@ the time an 8088 would need, from the per-call and per-pixel costs in README.MD.
 8088. Do not use it for a program that then touches hardware.
 --rom FILE gives a program that reads the BIOS ROM a made-up 64 KB picture of F000:0000.
 --driver TEXT is the display driver name that SETUP would have put in SYSTEM.INI.
+--taskbar keeps Wine's own taskbar, which is not part of Windows 3.0 and is hidden otherwise.
 
 This is a preview, not a qualification: see README.MD for what it cannot show.
 """
@@ -100,7 +101,7 @@ class Session:
         if a.rom:
             shutil.copyfile(a.rom, self.app/'ROM.BIN')
             rom = 'rom=C:\\APP\\ROM.BIN\n'
-        (prefix/'drive_c/windows/win.ini').write_text(f'[exlab]\nmode={mode}\nlog=C:\\APP\\EXLAB.LOG\n{rom}[windows]\nload=\nrun=\n')
+        (prefix/'drive_c/windows/win.ini').write_text(f'[exlab]\nmode={mode}\ntaskbar={int(a.taskbar)}\nlog=C:\\APP\\EXLAB.LOG\n{rom}[windows]\nload=\nrun=\n')
         (prefix/'drive_c/windows/system.ini').write_text(f'[boot.description]\ndisplay.drv={a.driver or DRIVER[mode]}\n')
         self.display = f':{20+a.slot}'
         self.env = RIG.wine_env(prefix, self.display)
@@ -216,6 +217,7 @@ def main():
     p.add_argument('--args', default='', help='command line for the program')
     p.add_argument('--files', nargs='*', default=[], help='files to put beside the program')
     p.add_argument('--real', action='store_true')
+    p.add_argument('--taskbar', action='store_true')
     p.add_argument('--rom', type=Path)
     p.add_argument('--driver')
     p.add_argument('--slot', type=int, default=0, help='0 to 9; use different numbers to run side by side')
