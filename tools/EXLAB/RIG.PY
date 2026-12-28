@@ -30,6 +30,18 @@ OVERRIDES = {
 REAL = {'XDI': 'GDI', 'XSER': 'USER'}
 FORWARD = {'XDI': [*range(1, 190), *range(300, 400), *range(439, 452)], 'XSER': [*range(1, 480)]}
 
+# GetWinFlags also tells the shim which code segment asked, for RUN.PY --rom.
+FLAGS = '''public XGETWINFLAGS
+extrn XFLAGS:far
+XGETWINFLAGS:
+ push bp
+ mov bp,sp
+ push word ptr [bp+4]
+ call XFLAGS
+ pop bp
+ retf
+'''
+
 
 def wine_env(prefix, display):
     """A minimal environment; Wine's 32-bit server avoids 64-bit preload helpers."""
@@ -52,14 +64,15 @@ def shims(watcom, rig):
         passed = [n for n in FORWARD[m] if n not in over.values()]
         (rig/(m+'F.ASM')).write_text(
             '.286\n'+''.join(f'extrn R{n}:far\n' for n in passed)+"FWD segment para public 'CODE'\nassume cs:FWD\n" +
-            ''.join(f'public T{n}\nT{n}:\n jmp far ptr R{n}\n' for n in passed)+'FWD ends\nend\n')
+            ''.join(f'public T{n}\nT{n}:\n jmp far ptr R{n}\n' for n in passed) +
+            (FLAGS if m == 'XDI' else '')+'FWD ends\nend\n')
         run('wasm', '-q', '-zq', f'-fo={m}F.o', m+'F.ASM')
         shutil.copyfile(HERE/'SHIM'/(m+'.C'), rig/(m.lower()+'.c'))
         run('wcc', '-q', '-bt=windows', '-bd', '-ml', '-zu', '-zc', '-s', '-os', '-w3', f'-fo={m}.o', m.lower()+'.c')
         link = f'system windows_dll\nname {m}.DLL\noption quiet,heapsize=1024\nfile {m}.o,{m}F.o\nlibrary windows\n'
         link += ''.join(f"import R{n} {REAL[m]}.{n}\n" for n in passed)+''.join(f'export T{n}.{n}=T{n}\n' for n in passed)
         link += ''.join(f'export X{k.upper()}.{v}=X{k.upper()}\n' for k, v in over.items())
-        link += 'export XCOUNT.990=XCOUNT\n' if m == 'XDI' else 'import XCOUNT XDI.990\nimport XCREATEDIBITMAP XDI.442\n'
+        link += 'export XCOUNT.990=XCOUNT\nimport ALLOCCSTODSALIAS KERNEL.170\nimport GETSELECTORLIMIT KERNEL.188\n' if m == 'XDI' else 'import XCOUNT XDI.990\nimport XCREATEDIBITMAP XDI.442\n'
         (rig/(m+'.LNK')).write_text(link)
         run('wlink', f'@{m}.LNK')
 

@@ -43,6 +43,9 @@ in 16, 4 or 2 colours. The 8 ms, 40 and 5 figures come from the notes in
 [Maze](../../examples/MAZE/README.MD); 12 is interpolated. Use it to compare two versions of a
 program, not as a speed claim.
 
+`--rom FILE` gives a program that reads the BIOS ROM a made-up 64 KB picture, so
+[About This XT](../../examples/TABOUT/README.MD) can be shown as any machine.
+
 **What a preview cannot show:** real-mode memory movement, real drivers, real speed,
 sound, and hardware access. Window frames and buttons are Wine's, not Windows 3.0's.
 A program that looks right here still needs real Windows 3.0 and a real machine.

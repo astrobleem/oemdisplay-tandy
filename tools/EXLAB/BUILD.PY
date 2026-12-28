@@ -67,13 +67,14 @@ def main():
     p.add_argument('--watcom', type=Path, required=True, help='Open Watcom 1.9 folder (for wrc)')
     p.add_argument('--lock', type=Path, required=True, help='shared emulator lock file')
     p.add_argument('--out', type=Path, required=True, help='fresh build folder')
+    p.add_argument('--name', help='program to build when the folder has more than one .RSP file')
     p.add_argument('--dosbox', default=shutil.which('dosbox-x'))
     p.add_argument('--wait', type=int, default=600, help='seconds to wait for the lock (default 600)')
     a = p.parse_args()
     src, out = a.example.resolve(), a.out.resolve()
-    names = [x.stem for x in src.glob('*.RSP')]
+    names = [x.stem for x in src.glob('*.RSP') if a.name in (None, x.stem)]
     if len(names) != 1:
-        p.error('expected exactly one .RSP file in '+str(src))
+        p.error('expected exactly one .RSP file in '+str(src)+'; choose one with --name')
     name = names[0]
     out.mkdir(parents=True)
     for f in src.iterdir():

@@ -89,7 +89,17 @@ LONG F XSetBitmapBits(HBITMAP b,DWORD n,const void FAR *p){int i=find(b),x,y,k,c
  d=GetDC(NULL);SetDIBits(d,b,0,bh[i],o,(BITMAPINFO FAR *)&bi,DIB_RGB_COLORS);ReleaseDC(NULL,d);GlobalUnlock(g);GlobalFree(g);return (LONG)n;}
 /* Answers a real-mode 8088 would give. */
 DWORD F XGetVersion(void){return 0x061e0003L;}
-DWORD F XGetWinFlags(void){return 0x0240L;}
+/* Wine has no BIOS ROM. With [exlab] rom=FILE, the caller's constant segment F000h is pointed at a 64 KB
+ * block that holds that file, so that a program which reads the ROM can be shown on any machine. */
+WORD FAR PASCAL AllocCStoDSAlias(WORD);
+static void makerom(WORD cs){static int done;char s[80];BYTE FAR *p;WORD sel;DWORD n,i;HFILE f;HGLOBAL g;
+ if(done)return;done=1;if(!GetProfileString("exlab","rom","",s,sizeof s))return;
+ f=_lopen(s,0);if(f==HFILE_ERROR)return;g=GlobalAlloc(GMEM_FIXED|GMEM_ZEROINIT,65536L);p=(BYTE FAR *)GlobalLock(g);if(!p){_lclose(f);return;}
+ sel=HIWORD((DWORD)p);_lread(f,(LPSTR)p,32768U);_lread(f,(LPSTR)MAKELONG(32768U,sel),32768U);_lclose(f);
+ n=GetSelectorLimit(cs);p=(BYTE FAR *)MAKELONG(0,AllocCStoDSAlias(cs));
+ for(i=4;i+1<n;i++)if(p[i]==0&&p[i+1]==0xF0&&(p[i-1]==0xB8||(p[i-4]==0xC7&&p[i-3]==6))){p[i]=LOBYTE(sel);p[i+1]=HIBYTE(sel);}
+}
+DWORD F XFLAGS(WORD cs){makerom(cs);return 0x0240L;}
 DWORD F XGetFreeSpace(UINT f){return 187392L-(GetTickCount()/64%24)*512;}
 
 /* DIB colours become the nearest screen colour, without dithering. */

@@ -11,6 +11,8 @@ mark: prints the screen calls and pixels since the last mark, and an estimate of
 the time an 8088 would need, from the per-call and per-pixel costs in README.MD.
 --real answers version, mode and memory questions like real-mode Windows 3.00 on an
 8088. Do not use it for a program that then touches hardware.
+--rom FILE gives a program that reads the BIOS ROM a made-up 64 KB picture of F000:0000.
+--driver TEXT is the display driver name that SETUP would have put in SYSTEM.INI.
 
 This is a preview, not a qualification: see README.MD for what it cannot show.
 """
@@ -36,6 +38,8 @@ LOGICAL = [(0, 0, 0), (0, 0, 128), (0, 128, 0), (0, 128, 128), (128, 0, 0), (128
 MONITOR = [(0, 0, 0), (0, 0, 170), (0, 170, 0), (0, 170, 170), (170, 0, 0), (170, 0, 170), (170, 85, 0), (170, 170, 170),
            (85, 85, 85), (85, 85, 255), (85, 255, 85), (85, 255, 255), (255, 85, 85), (255, 85, 255), (255, 255, 85), (255, 255, 255)]
 PALETTE = {'160x200x16': range(16), '320x200x16': range(16), '320x200x4': (0, 11, 13, 15), '640x200x4': (0, 12, 10, 15), '640x200x2': (0, 15)}
+DRIVER = {'160x200x16': 'Tandy EX/HX 160x200 16 colors', '320x200x16': 'Tandy EX/HX 320x200 16 colors', '320x200x4': 'Tandy EX/HX 320x200 4 colors',
+          '640x200x4': 'Tandy EX/HX 640x200 4 colors', '640x200x2': 'Tandy EX/HX 640x200 2 colors'}
 CALL_MS = 8.0
 PIXEL_US = {'16': 40.0, '4': 12.0, '2': 5.0}
 BAYER = np.array([[0, 32, 8, 40, 2, 34, 10, 42], [48, 16, 56, 24, 50, 18, 58, 26], [12, 44, 4, 36, 14, 46, 6, 38], [60, 28, 52, 20, 62, 30, 54, 22],
@@ -90,7 +94,12 @@ class Session:
                 shutil.copyfile(a.rig/(lib+'.DLL'), prefix/'drive_c/windows/system'/(lib+ext))
         for f in a.files:
             shutil.copyfile(f, self.app/Path(f).name.upper())
-        (prefix/'drive_c/windows/win.ini').write_text(f'[exlab]\nmode={mode}\nlog=C:\\APP\\EXLAB.LOG\n[windows]\nload=\nrun=\n')
+        rom = ''
+        if a.rom:
+            shutil.copyfile(a.rom, self.app/'ROM.BIN')
+            rom = 'rom=C:\\APP\\ROM.BIN\n'
+        (prefix/'drive_c/windows/win.ini').write_text(f'[exlab]\nmode={mode}\nlog=C:\\APP\\EXLAB.LOG\n{rom}[windows]\nload=\nrun=\n')
+        (prefix/'drive_c/windows/system.ini').write_text(f'[boot.description]\ndisplay.drv={a.driver or DRIVER[mode]}\n')
         self.display = f':{20+a.slot}'
         self.env = RIG.wine_env(prefix, self.display)
         self.x = subprocess.Popen(['Xvfb', self.display, '-screen', '0', f'{self.w}x{self.h}x24', '-nolisten', 'tcp'],
@@ -191,7 +200,7 @@ class Session:
         shutil.rmtree(keep, ignore_errors=True)
         keep.mkdir()
         for f in self.app.iterdir():
-            if f.is_file() and f.name not in (self.name, 'EXLAB.LOG'):
+            if f.is_file() and f.name not in (self.name, 'EXLAB.LOG', 'ROM.BIN'):
                 shutil.copy(f, keep/f.name)
         return alive
 
@@ -205,6 +214,8 @@ def main():
     p.add_argument('--args', default='', help='command line for the program')
     p.add_argument('--files', nargs='*', default=[], help='files to put beside the program')
     p.add_argument('--real', action='store_true')
+    p.add_argument('--rom', type=Path)
+    p.add_argument('--driver')
     p.add_argument('--slot', type=int, default=0, help='0 to 9; use different numbers to run side by side')
     p.add_argument('steps', nargs='*')
     a = p.parse_args()
