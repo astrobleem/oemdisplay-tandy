@@ -1,7 +1,7 @@
 # Examples
 
 Programs for Windows 3.0 in real mode, on a PC with an 8088. They fit every Tandy screen mode, from 160x200 with 16
-colors to 640x200 in black and white. Click a picture to read more.
+colors to 640x200 in black and white (Tandinator starts at 320x200). Click a picture to read more.
 
 ## Games
 
