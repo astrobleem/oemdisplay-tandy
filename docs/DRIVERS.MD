@@ -103,6 +103,9 @@ Ctrl+Alt+Home returns home. Use PAN /SETTINGS to choose Software or Hardware,
 or Ctrl+Alt+H to switch presentation. Exit Windows before changing display
 drivers through Setup.
 
+If a step stops, [look up its message](TROUBLE.MD). To leave the Tandy drivers,
+[return to your original display](UNINSTALL.MD#drivers-only).
+
 [Other hardware](PLATFORM.MD) uses its matching packet. [Native installation
 evidence](../tools/XROEM/NATIVE.JSN) records the alternate-folder Setup and launch test.
 

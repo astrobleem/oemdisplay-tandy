@@ -19,8 +19,9 @@ PACKETS=(
 REPO='astrobleem/oemdisplay-tandy'
 TAG='windows-xt'
 # These two exact rebuilds passed real-mode Setup and first Windows startup.
-# The panning archives still fail their native guard. The other candidates
-# have not independently passed installation and are not release replacements.
+# The panning archives' native guard pins match their shipped drivers, but the
+# exact published ZIPs have no recorded end-to-end installation run. The other
+# candidates have not independently passed installation and are not release replacements.
 QUALIFIED=('SFTANDY.ZIP','SFCGA.ZIP')
 
 def build(out):

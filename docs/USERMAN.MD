@@ -34,8 +34,8 @@ a group to refresh its contents. Existing groups are read-only to the shell.
 
 | Control | What it does |
 | --- | --- |
-| **Programs** | Reads existing Program Manager groups, preserving arguments and working directories. The disk also supplies a Windows XT group with saver previews, About and Pinball. |
-| **My Computer** | Opens or restores File Manager. |
+| **Programs** | Reads existing Program Manager groups, preserving arguments and working directories. It also lists the bundled entries in `TSHELL.INI`: Matrix, Cube, Starfield, About Windows XT, Pinball, Toilet Paper, Ovals, Tandinator, Eyes and GIF to BMP. An entry appears only when its program file exists, so the last three are absent from the WXTEXRC.ZIP folder. |
+| **My Computer** | Opens a file browser inside TSHELL. Choose a file there and it launches from its folder. It does not open File Manager. |
 | **Run → Browse** | Chooses an executable and launches it from its folder. Type DOS short paths in Run. |
 | **System** | Opens About This Tandy and screen-saver settings. |
 | **Clock** | Double-click for Clock/Calendar; right-click to adjust date and time. |
@@ -109,7 +109,7 @@ and Ovals screen savers. Other apps have their own download and guide.
 
 | App | What to try |
 | --- | --- |
-| [Pinball](../examples/PINBALL/README.MD) | Space launches; Z/Left and / or Right control the flippers; P pauses. |
+| [Pinball](../examples/PINBALL/README.MD) | Hold and release Space to shoot; A and L work the left and right flippers; P pauses; S turns sound on or off. |
 | [Cookie Clicker](../examples/COOKIE/README.MD) | Click or press Space, buy upgrades, save and load. Fits 160×200. |
 | [Fly Swat](../examples/SWAT/README.MD) | Mouse-controlled fly hunting, pause/restart, windowed and fullscreen paths. |
 | [Maze](../examples/MAZE/GAME/README.MD) | A separate first-person maze game. |

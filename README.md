@@ -13,7 +13,8 @@ utilities to Windows 3.0 real mode on the original Tandy 1000 EX/HX.
 
 [Get started](#get-started) · [Other machines](#other-machines) ·
 [All downloads](docs/DOWNLOADS.MD) · [Screenshots](docs/SHOWCASE.MD) ·
-[Live display previews](docs/LIVE-DISPLAY.MD)
+[Live display previews](docs/LIVE-DISPLAY.MD) ·
+[Fix a problem](docs/TROUBLE.MD) · [Go back](docs/UNINSTALL.MD) · [Changes](docs/CHANGES.MD)
 
 ## New on the Tandy desktop
 
@@ -97,7 +98,9 @@ keep your current input setup.
 - After installation, use **`C:\STARTXT`** for every session.
 
 Use the launcher for your installation choice. If it reports an error,
-resolve that error rather than starting Windows directly.
+[look up the message](docs/TROUBLE.MD) rather than starting Windows directly.
+You can also [go back to your previous Windows setup](docs/UNINSTALL.MD); the steps
+depend on whether you kept a backup.
 
 ### Choose your screen layout
 
@@ -255,10 +258,14 @@ these improvements.
 
 Windows XT is experimental and supports **Windows 3.0 real mode, not Windows
 3.1**. Testing has mainly used emulators; check your hardware's guide for
-known limits. Some standard Windows dialogs do not fit on narrow displays.
-[Current release and downloads](https://github.com/astrobleem/oemdisplay-tandy/releases/tag/windows-xt).
+known limits, and see the [reports from real hardware](docs/PLATFORM.MD#reports-from-real-hardware).
+Running it on a real machine? Please [send a hardware report](https://github.com/astrobleem/oemdisplay-tandy/issues/new?template=hardware-report.yml). Some standard Windows dialogs do not fit on narrow displays.
+[Current downloads](docs/DOWNLOADS.MD).
 
-The original wheel/font kit is MIT-licensed; adapted drivers and other
-components retain their own [notices](tools/XR1PACK/NOTICE.TXT).
+**License:** the project's own code, fonts and tools are under the
+[MIT License](LICENSE). The display drivers adapt Microsoft DDK code and are not
+covered, and neither are other parts that carry their own license or notice.
+The six Tandy display drivers and the DOS installer
+[rebuild byte for byte](tools/REPRO/README.MD) from this source.
 [Build guide](BUILDING.MD) ·
 [Source code](https://github.com/astrobleem/oemdisplay-tandy).

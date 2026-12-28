@@ -6,7 +6,14 @@ Choose your hardware or application. You supply DOS and Windows 3.0.
 The [live display previews](LIVE-DISPLAY.MD) are separate from the release
 packages listed here.
 
-For revised menu/title **System fonts**, use the eight [graphics driver packages](SYSFONT.MD) through ordinary Windows Setup. Full-install archives below remain available.
+For revised menu/title **System fonts**, see [graphics System fonts](SYSFONT.MD). That page
+offers drivers-only packages for CGA, PCjr, PC1512, Video II (candidate runtime
+unverified), Olivetti PC1 and Yamaha, and it links the Tandy EX/HX release.
+ColorPlus has no replacement yet. Only the CGA and Tandy packages are marked as
+qualified for release. Install them through ordinary Windows Setup. Tandy
+EX/HX users should use **WXTEXRC.ZIP**, not the separate SFTANDY.ZIP, which
+carries older drivers: its `HPXY.DRV` is 62,272 bytes, versus 62,432 bytes in
+WXTEXRC.ZIP. Full-install archives below remain available.
 
 | Product or hardware | Download | Install |
 | --- | --- | --- |

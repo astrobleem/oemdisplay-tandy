@@ -9,7 +9,32 @@ concurrency:
   group: qualified-cga-downloads
   cancel-in-progress: false
 jobs:
+  verify:
+    if: github.repository == 'astrobleem/oemdisplay-tandy'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Verify exact source checkout
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Fetch immutable pre-UI proof sources
+        run: git -c protocol.version=2 fetch --no-tags --depth=1 origin cba234b88b0d120ca7b31bfefbc1b4de3f9fc822
+      - name: Check the exact package this workflow publishes
+        run: |
+          python3 -B tools/HOSTCHK/PACKCHK.PY --self-test
+          python3 -B tools/HOSTCHK/PACKCHK.PY downloads/RESUI/CGA.ZIP
+          python3 -B tools/RESUI/CHECKCGA.PY
+      - name: Run the repo's CGA packet and compact-choice checks
+        run: |
+          python3 -B tools/CGAPACK/VERIFY.PY
+          python3 -B tools/CGACMP/VERIFY.PY
   publish:
+    needs: verify
     if: github.repository == 'astrobleem/oemdisplay-tandy'
     runs-on: ubuntu-24.04
     timeout-minutes: 5

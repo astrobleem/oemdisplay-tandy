@@ -1,0 +1,55 @@
+name: Bug report
+description: Report a problem with a package, its installer or its documentation
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read [Fix a problem](https://github.com/astrobleem/oemdisplay-tandy/blob/main/docs/TROUBLE.MD) first. Include the exact message, and do not include Windows or DOS disk images.
+  - type: input
+    id: package
+    attributes:
+      label: Package
+      description: "The ZIP or folder you used, for example WXTEXRC.ZIP, and its release tag if you know it."
+      placeholder: WXTEXRC.ZIP from windows-xt-2026-12-21-r2
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      description: "List the commands and steps in order."
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: "Describe the result, and what you expected instead."
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: Exact message
+      description: "Copy the message exactly, including any STOP:, REFUSED: or CPSET: prefix."
+      render: text
+    validations:
+      required: false
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Emulator or real machine
+      options:
+        - Real machine
+        - Emulator
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Machine or emulator, with version
+      description: "For a real machine, give the model, RAM and DOS version. For an emulator, give its name and version."
+      placeholder: Tandy 1000 EX, 640 KB, DOS 6.22
+    validations:
+      required: true

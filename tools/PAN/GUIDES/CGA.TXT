@@ -15,6 +15,7 @@ without changing files. You can also select directly:
   SETUP C:\WINDOWS 320L    Legacy large controls (explicit opt-in)
   SETUP C:\WINDOWS 640     640x200 mono, standard controls
   SETUP C:\WINDOWS 640C    Same monochrome resolution, compact UI
+  SETUP C:\WINDOWS PPC512  Fixed 160x100 as 100, for the Amstrad PPC512
 
 320 and 320C select the same six-row UI6 proportional System, 4x6 fixed/OEM
 text and six-row controls. 320L explicitly opts into the former large
@@ -25,11 +26,20 @@ Wait for Setup's success message. Change to Windows and run WIN /R.
 Exit Windows before every mode change. Keep SETUP.EXE, README.TXT and the
 complete CGA folder together. Windows and DOS remain prerequisites.
 
+AMSTRAD PPC512
+
+100 turns the picture off for a moment each time it draws, to prevent snow on
+an IBM CGA. An Amstrad PPC512 owner saw flicker with it. PPC512 is the same
+profile with the picture left on. He tested this driver and the flicker was
+gone, but he still found the text hard to read; its size is the same.
+Use 100 on an IBM CGA, where PPC512 can show snow. To change back, exit
+Windows and run SETUP C:\WINDOWS 100.
+
 PANNING
 
 The packet includes the current unified PAN entry and helpers. The large
 160x100 view pans over 320x200 in software; fixed 160x100 uses window
-movement. These two modes start panning automatically. Standard and compact
+movement. These modes start panning automatically. Standard and compact
 320x200/640x200 keep their nonresident color fix; a window workspace is
 optional through PAN. Existing panning configuration remains available.
 

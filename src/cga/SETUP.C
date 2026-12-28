@@ -269,25 +269,27 @@ static const char *choose_mode(void)
     puts("  4  320x200 4 colors - legacy large controls (320L opt-in)");
     puts("  5  640x200 mono - standard controls, 8-row text");
     puts("  6  640x200 mono - compact UI and controls (640C)");
+    puts("  7  Amstrad PPC512: choice 1, no blanking. Real IBM CGA may show snow.");
     puts("Compact: 3x5 UI, 4x6 fixed text, 6-row controls. Choose what suits you.");
     for(;;){
-        printf("Choice 1-6, or Enter to cancel: ");fflush(stdout);
+        printf("Choice 1-7, or Enter to cancel: ");fflush(stdout);
         if(!fgets(input,sizeof(input),stdin) || input[0]=='\r' || input[0]=='\n')return NULL;
         if(input[1]!='\r' && input[1]!='\n' && input[1]!=0)continue;
         switch(input[0]){
         case '1':return "100";case '2':return "PAN";case '3':return "320";
         case '4':return "320L";case '5':return "640";case '6':return "640C";
+        case '7':return "PPC512";
         }
     }
 }
 
 int main(int argc,char **argv)
 {
-    unsigned i;int rc,whole=0,pan=0,compact32=0,compact64=0;const char *mode;char *args[7];
+    unsigned i;int rc,whole=0,pan=0,compact32=0,compact64=0,live=0;const char *mode;char *args[7];
     if(argc!=3 && argc!=2){
         puts("IBM CGA / Windows 3.0 real-mode display setup (existing Windows required).");
         puts("SETUP C:\\WINDOWS                  (choose from the mode/text-size menu)");
-        puts("SETUP C:\\WINDOWS 100|320|320C|320L|640|640C|PAN  (select directly)");
+        puts("SETUP C:\\WINDOWS 100|320|320C|320L|640|640C|PAN|PPC512");
         puts("320 and 320C use the same compact UI. 320L opts into legacy large controls.");
         puts("PAN = 160x100 view of a 320x200 desktop (Ctrl+Alt+arrows, Home, End)");
         puts("SETUP UNDO C:\\WINDOWS         (undo this packet's changes)");
@@ -326,10 +328,13 @@ int main(int argc,char **argv)
         if(!cleanup())return fail("Owned-copy cleanup incomplete; record kept for another UNDO.");
         puts("SETUP: CGA changes undone. Start Windows normally.");return 0;
     }
+    /* The Amstrad PPC512 profile is mode 100 in every respect except that its
+     * driver leaves video enabled while it draws. */
+    live=!stricmp(mode,"PPC512");if(live)mode="100";
     pan=!stricmp(mode,"PAN");
     compact32=!stricmp(mode,"320") || !stricmp(mode,"320C");compact64=!stricmp(mode,"640C");
     if(strcmp(mode,"100") && strcmp(mode,"320") && strcmp(mode,"640") && stricmp(mode,"320L") && !pan && !compact32 && !compact64)
-        return fail("Choose 100, PAN, 320/320C, 320L, 640 or 640C.");
+        return fail("Choose 100, PAN, 320/320C, 320L, 640, 640C or PPC512.");
     if(readfile(in("SYSTEM.INI"))<0 || readfile(in("WIN.INI"))<0)
         return fail("Cannot read Windows INIs, or an INI exceeds 18000 bytes; nothing copied.");
     cga_small=!strcmp(mode,"100") || pan || compact32 || compact64;   /* Small and optional compact profiles share fonts/settings. */
@@ -374,7 +379,7 @@ int main(int argc,char **argv)
     }
     args[0]="CGASET";args[1]="ON";args[2]=(char *)dir;
     args[3]=pan ? "CGAPAN.DRV" : compact32 ? "CGA32C.DRV" : compact64 ? "CGA64C.DRV" :
-            !strcmp(mode,"100") ? "CGA100.DRV" : !stricmp(mode,"320L") ? "CGA320.DRV" : "CGA640.DRV";
+            live ? "CGALIVE.DRV" : !strcmp(mode,"100") ? "CGA100.DRV" : !stricmp(mode,"320L") ? "CGA320.DRV" : "CGA640.DRV";
     args[4]=pan ? "PANCTL.EXE" : "CGACTL.EXE";args[5]=cga_small ? "/C" : NULL;args[6]=NULL;
     rc=cga_ini_main(cga_small ? 6 : 5,args);
     if(rc){if(!ini_state())cleanup();return 1;}

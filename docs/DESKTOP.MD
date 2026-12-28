@@ -23,7 +23,9 @@ The full desktop requires:
   checks these selections, so changing the mouse afterward is not a supported
   way to retain the full configuration.
 
-Back up an existing Windows installation first. If you use the separate
+Back up an existing Windows installation first. This package replaces some
+Windows files without keeping a copy; [Go back to your previous Windows
+setup](UNINSTALL.MD) lists them. If you use the separate
 UISET compact-controls add-on, run `UISET C:\WINDOWS OFF` for each enabled
 display mode before updating its driver. This pack does not include UISET.
 
@@ -134,7 +136,8 @@ New settings use a five-minute idle delay; updates preserve existing settings.
 
 Exit Windows and run `C:\FIXXT` from plain DOS to repair the current full
 desktop installation. When it succeeds, run `C:\STARTXT`. If repair stops,
-keep its temporary files and read the stated error before trying again.
+keep its temporary files, read the stated error and
+[look it up](TROUBLE.MD) before trying again.
 
 ## Optional fonts
 

@@ -70,6 +70,8 @@ Exit Windows and use the complete CGA packet's SETUP for any other
 mode, matching proportional dialog fonts and helper settings:
   SETUP C:\WINDOWS
 or choose directly, for example SETUP C:\WINDOWS PAN or SETUP C:\WINDOWS 320C.
+On an Amstrad PPC512, SETUP C:\WINDOWS PPC512 selects 160x100 without the
+flicker that mode 100 shows there. Do not use it on a real IBM CGA.
 See CGAOLD.TXT for this existing-Windows route and its UNDO behavior. UNDO
 restores that installer's starting configuration, which may be the fresh
 CGA640 selection. It does not uninstall Windows or remove the fresh driver.

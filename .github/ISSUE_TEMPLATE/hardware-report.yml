@@ -1,0 +1,121 @@
+name: Hardware report
+description: Report how a Windows XT package ran on real hardware
+title: "[Hardware]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form only for a run on real hardware. Emulator runs belong in the bug report form. Before you start, read [Fix a problem](https://github.com/astrobleem/oemdisplay-tandy/blob/main/docs/TROUBLE.MD). Do not include a Windows or DOS disk image, or copyrighted Microsoft files.
+  - type: textarea
+    id: machine
+    attributes:
+      label: Machine
+      description: "Make and model, for example Tandy 1000 EX or Amstrad PPC512."
+      placeholder: Tandy 1000 EX, 8088 at 7.16 MHz
+    validations:
+      required: true
+  - type: textarea
+    id: adapter
+    attributes:
+      label: Video adapter, monitor and converter
+      description: "The card or built-in video, the monitor, and any converter between them."
+      placeholder: Built-in Tandy video, internal panel
+    validations:
+      required: true
+  - type: input
+    id: ram
+    attributes:
+      label: RAM
+      description: "Total conventional memory and any expanded or extended memory."
+      placeholder: 640 KB
+    validations:
+      required: true
+  - type: input
+    id: dos
+    attributes:
+      label: DOS version
+      placeholder: DOS 6.22
+    validations:
+      required: true
+  - type: dropdown
+    id: windows_mode
+    attributes:
+      label: Windows 3.0 mode
+      description: "The packages support Windows 3.0 real mode only."
+      options:
+        - Real mode (WIN /R)
+        - Other (describe below)
+    validations:
+      required: true
+  - type: input
+    id: package
+    attributes:
+      label: Package file name
+      description: "The ZIP or folder you installed from, for example WXTEXRC.ZIP."
+      placeholder: WXTEXRC.ZIP
+    validations:
+      required: true
+  - type: dropdown
+    id: profile
+    attributes:
+      label: Display profile chosen
+      options:
+        - Tandy 320x200 16 colors, no panning
+        - Tandy 640x200 4 colors
+        - Tandy 320x200 4 colors
+        - Tandy 160x200 16 colors
+        - Tandy 640x200 2 colors
+        - Tandy HPXY 640x256 (optional panning)
+        - CGA 160x100 16 colors
+        - CGA 320x200 4 colors
+        - CGA 640x200 mono
+        - Other or stock display (describe below)
+    validations:
+      required: true
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What works
+      description: "Check each item that worked on the real machine."
+      options:
+        - label: "The desktop starts from the launcher (C:\\STARTXT, DISPWIN or WIN /R)"
+        - label: Program Manager and File Manager open and close
+        - label: The mouse moves and clicks
+        - label: Mouse wheel scrolling
+        - label: Text and dialogs are readable
+        - label: Panning or the viewport controls work
+        - label: Exit to DOS is clean
+  - type: checkboxes
+    id: fails
+    attributes:
+      label: What fails
+      description: "Check each item that failed on the real machine."
+      options:
+        - label: The launcher stops with a message
+        - label: Windows does not start or freezes
+        - label: The screen flickers, shows snow or is unreadable
+        - label: The mouse does not work or jumps
+        - label: A dialog is cut off
+        - label: A program crashes or shows an error
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: "Describe the steps you took, and what you saw. Say which items above did not work and how."
+    validations:
+      required: false
+  - type: textarea
+    id: error
+    attributes:
+      label: Exact error text
+      description: "Copy the message exactly, including any STOP:, REFUSED: or CPSET: prefix."
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: photo
+    attributes:
+      label: Photo
+      description: "Drag and drop a photo of the screen into this box. GitHub adds the image link for you."
+    validations:
+      required: false

@@ -1,11 +1,11 @@
 # Setup screenshot notes
 
-These pictures illustrate the current expanded
-[WINXT.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/WINXT.ZIP),
-648,375 bytes, SHA-256
-`dac91c866628f71d14d6fa52a930339fac5bf07546e79a43f03e6f3ead5b49e8`.
-They are direct emulator framebuffer captures of DOS and Windows 3.0 on
-a Tandy 1000 HX profile, taken on 25 October 2026.
+These pictures show DOS and Windows 3.0 on a Tandy 1000 HX profile. They are
+direct emulator framebuffer captures, taken on 25 October 2026 from an expanded
+WINXT.ZIP of that date. The size and hash of that earlier file are not listed
+here. For the current download, use
+[WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21-r2/WXTEXRC.ZIP)
+in release `windows-xt-2026-12-21-r2`.
 
 The guide images remove unused screen borders and use two-times nearest-neighbour
 enlargement for readable text. No screen text, choices or file listings were

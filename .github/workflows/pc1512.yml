@@ -63,6 +63,8 @@ jobs:
           python3 -B src/pc1512/P15PATCH.PY --check
           python3 -B src/pc1512/P15OTEST.PY
           python3 -B src/pc1512/P15CTEST.PY
+      - name: Fetch immutable pre-UI proof sources
+        run: git -c protocol.version=2 fetch --no-tags --depth=1 origin cba234b88b0d120ca7b31bfefbc1b4de3f9fc822
       - name: Replay saved native captures and exact packet bindings
         run: |
           python3 -B src/pc1512/P15VERIFY.PY
@@ -82,6 +84,8 @@ jobs:
         with:
           ref: ${{ env.SOURCE_SHA }}
           persist-credentials: false
+      - name: Fetch immutable pre-UI proof sources
+        run: git -c protocol.version=2 fetch --no-tags --depth=1 origin cba234b88b0d120ca7b31bfefbc1b4de3f9fc822
       - name: Build from existing native-qualified core and pinned catalog inputs
         run: |
           python3 - <<'PYCODE'

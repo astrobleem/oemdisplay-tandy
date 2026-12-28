@@ -19,7 +19,7 @@ Windows configuration, launcher or desktop default is replaced.
    The optional installer refuses an existing EXE or DAT; replacing an
    earlier version is a deliberate user action after backup.
 3. Start Windows through your **existing guarded WindowsXT launcher**,
-   normally `C:\WINXT\WINXT`. Do not bypass reservation or recovery errors.
+   normally `C:\STARTXT`. Do not bypass reservation or recovery errors.
 4. In Program Manager, File > Run: `C:\TANDINAT\TANDI.EXE`.
 
 Use 1-5 or the answer buttons, Tab/Shift-Tab and Enter/Space. F1 shows help,
