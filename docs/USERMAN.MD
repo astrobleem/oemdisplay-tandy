@@ -110,13 +110,13 @@ and Ovals screen savers. Other apps have their own download and guide.
 | App | What to try |
 | --- | --- |
 | [Wonderland Royal Pinball](../examples/PINBALL/README.MD) | Space starts; hold and release it to shoot; A and L or the arrow keys work the flippers; P pauses; S turns sound on or off. WXTEXR4.ZIP still has the earlier Pinball. |
-| [Cookie Clicker](../examples/COOKIE/README.MD) | Click or press Space, buy upgrades, save and load. Fits 160×200. |
-| [Fly Swat](../examples/SWAT/README.MD) | Mouse-controlled fly hunting, pause/restart, windowed and fullscreen paths. |
+| [Cookie Clicker](../examples/COOKIE/README.MD) | Click or press Space, catch golden cookies, buy upgrades, save and load. |
+| [Fly Swat](../examples/SWAT/README.MD) | Keep the flies off the picnic with a swatter. Four kinds, combos, rounds, a best score. |
 | [Maze](../examples/MAZE/README.MD) | A separate first-person maze game. |
 | [Tandinator](../examples/TANDINAT/README.MD) | Character guessing; [0.3.8](../experiments/TANDI11/README.MD) is a separate experimental packet. |
 | [Wallpapers](../examples/HILLS/README.MD) | Five scenes for every Tandy screen mode and a chooser. |
-| [XTEyes](../examples/XTEYES/README.MD) / [Slosh](../examples/SLOSH/README.MD) | Pointer-following eyes and a tiny moving water surface. |
-| [GIFLOAD](../examples/GIFLOAD/README.MD) | Converts supported static GIFs to new palette-mapped BMPs for Paintbrush. |
+| [XTEyes](../examples/XTEYES/README.MD) / [Slosh](../examples/SLOSH/README.MD) | Eyes that follow the pointer, and a fish tank you can shake. |
+| [GIFLOAD](../examples/GIFLOAD/README.MD) | Shows a GIF, saves it as a BMP for Paintbrush and makes it the wallpaper. |
 
 Stock Windows apps shown in captures, including Paintbrush, Notepad and File
 Manager, come from your own installation. The [TANDYLAB catalog](../examples/TANDYLAB/CATALOG.TXT)

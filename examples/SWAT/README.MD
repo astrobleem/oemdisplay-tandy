@@ -1,36 +1,62 @@
-FLY SWAT 1.1 - VISIBLE SWATTER FIX
-================================
+# Fly Swat
 
-The swatter is now white with a black outline, including while idle,
-swinging and paused. Both the windowed and fullscreen paths use the same
-contrast mask. The windowed version no longer uses the stock crosshair.
+A picnic, three dishes and a table full of flies. Keep them off the food for as long as you can.
 
-UPDATE
-------
-Close Fly Swat. Keep a backup of your previous SWAT.EXE, then replace only
-SWAT.EXE in your existing Fly Swat folder with this version. Launch it the
-same way from your working Windows 3.0 setup. No display-driver installation
-or Windows configuration change is required. No companion DLL is needed.
+![Fly Swat in 320x200 with 16 colors](SHOTS/320X16.PNG)
 
-PLAY
-----
-Click in the field or click NEW to start. Move the swatter with the mouse.
-Click a fly for 10 points. Empty clicks or escaped flies cost one of three
-hearts. PAUSE/PLAY, P or Space pauses/resumes. NEW, N or R starts again.
-EXIT or Esc closes. One fly at a time; no sound or saved high score.
+## Run
 
-The original exact driver-name safety check is unchanged. Accepted legacy
-TANDY88 names select fast fullscreen; other names, including the current
-TRIAL aliases, select the normal windowed GDI path. /G forces windowed play.
-Fullscreen closes on focus loss; windowed play pauses.
+Run `SWAT.EXE`. The mouse pointer is the swatter.
 
-Game rules, score, hitboxes and timer interval are unchanged. This build
-passed automated native Windows 3.0 checks in five display formats. The
-updated pointer still needs confirmation on your physical Tandy.
+| Do this | And |
+| --- | --- |
+| Click, or press Space | Swat. It also starts a game and ends a pause |
+| Press an arrow key | The swatter moves |
+| Press P | Pause. The game also pauses by itself when you go to another window |
+| Press N | New game |
+| Press S | Sound off and on |
+| Press Escape | Close |
 
-Development switches run tests and write logs; omit them for normal play.
-Matching C/build/test files are in this directory. TESTS.MD summarizes
-recorded native coverage and remaining limits; no raw reports or screenshots
-are added by this follow-up. BUILDING.MD gives reproduction commands.
-The original examples/TANDYLAB pack is unchanged historical content. Replace
-only SWAT.EXE when applying this update to an existing installation.
+| Who | Points | |
+| --- | ---: | --- |
+| Housefly | 10 | Lazy |
+| Greenbottle | 25 | Quick, and it watches the swatter |
+| Bluebottle | 50 | Takes two hits |
+| Bee | 0 | Leave it alone! Hit one, and its friends take a whole dish |
+
+Hits in quick succession count double, triple and then four times. A miss ends that. Every twelve flies a new round
+starts with a fresh plate for the emptiest place, and with more and hungrier flies. The game is over when the last
+crumb is gone. `SWAT.INI` keeps your best score. A Tandy plays sounds; other machines are silent.
+
+## What is clever
+
+- **Flies are lazy.** They sit, rub their legs, walk a few steps and dart. That is what flies do, and it means that one
+  fly at most has to be drawn in a tick.
+- **Two copies move a fly.** One brings the tablecloth back from memory, the other puts the fly down. Its white
+  background lets the cloth show through, so it needs no mask.
+- **The swatter is free.** It is a real mouse pointer, and Windows moves it.
+- **One set of rules.** `GAME.H` knows nothing of Windows. The test plays whole games with it at several levels of skill,
+  and that is how the rounds got their pace.
+
+By our estimate, play keeps an EX busy about half the time. Swatting twice a second without a break asks for all of it, and
+the flies slow down a little.
+
+## Build and test
+
+```text
+python3 -B tools/EXLAB/BUILD.PY examples/SWAT --toolchain TOOLS --watcom OW19 --lock EMU.LOCK --out NEW-DIR
+python3 -B examples/SWAT/RUNHOST.PY
+python3 -B examples/SWAT/CURTEST.PY
+python3 -B examples/SWAT/AUDIT.PY NEW-DIR/SWAT.EXE
+python3 -B examples/SWAT/ART.PY
+```
+
+The second line checks the rules on any computer, the third the pointers, and the fourth looks for instructions that an 8088
+does not have. The last draws all pictures again; it needs Pillow and cairocffi.
+[EXLAB](../../tools/EXLAB/README.MD) explains the tools and the estimate.
+
+This is version 2, written anew. TESTS.MD describes version 1.1, which is kept in [ACCEPTED](../ACCEPTED/README.MD). Its
+full-screen path, which wrote to the screen behind Windows' back, is gone.
+
+**Status:** built with Microsoft C 6 and exercised in all five screen modes under Wine. Not yet run on real
+Windows 3.0 or a real Tandy.
