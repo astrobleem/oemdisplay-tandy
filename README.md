@@ -206,7 +206,7 @@ Pinball comes with the desktop, and the next package has its successor,
 [Cookie Clicker](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/COOKSET.ZIP),
 [converted Minesweeper](tools/CURRENT/GUIDES/MINESET.TXT) or the
 [TANDYLAB app collection](examples/TANDYLAB/README.MD) separately.
-The [green hill wallpaper](examples/HILLS/README.TXT) shown above is optional.
+The [green hill wallpaper](examples/HILLS/README.MD) shown above is optional, and four more scenes come with it.
 
 The separate [Tandy sound companion](https://github.com/astrobleem/oemsound-tandy)
 provides **Tandy Winamp**, PSG music and **Tandy Beats Lab/Fiddle** tools.

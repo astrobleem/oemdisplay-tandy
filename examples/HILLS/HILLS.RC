@@ -1,0 +1,4 @@
+/* Resources for HILLS. The pictures are BMP files beside the program, not resources. */
+#include "HILLS.H"
+
+HILLS ICON "HILLS.ICO"

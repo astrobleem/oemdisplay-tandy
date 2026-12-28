@@ -114,7 +114,7 @@ and Ovals screen savers. Other apps have their own download and guide.
 | [Fly Swat](../examples/SWAT/README.MD) | Mouse-controlled fly hunting, pause/restart, windowed and fullscreen paths. |
 | [Maze](../examples/MAZE/README.MD) | A separate first-person maze game. |
 | [Tandinator](../examples/TANDINAT/README.MD) | Character guessing; [0.3.8](../experiments/TANDI11/README.MD) is a separate experimental packet. |
-| [Green hill wallpaper](../examples/HILLS/README.TXT) | Native landscapes for the 160/320-pixel sixteen-color modes. |
+| [Wallpapers](../examples/HILLS/README.MD) | Five scenes for every Tandy screen mode and a chooser. |
 | [XTEyes](../examples/XTEYES/README.MD) / [Slosh](../examples/SLOSH/README.MD) | Pointer-following eyes and a tiny moving water surface. |
 | [GIFLOAD](../examples/GIFLOAD/README.MD) | Converts supported static GIFs to new palette-mapped BMPs for Paintbrush. |
 
