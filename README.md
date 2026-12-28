@@ -262,8 +262,9 @@ known limits, and see the [reports from real hardware](docs/PLATFORM.MD#reports-
 Running it on a real machine? Please [send a hardware report](https://github.com/astrobleem/oemdisplay-tandy/issues/new?template=hardware-report.yml). Some standard Windows dialogs do not fit on narrow displays.
 [Current downloads](docs/DOWNLOADS.MD).
 
-The original wheel/font kit is MIT-licensed; adapted drivers and other
-components retain their own [notices](tools/XR1PACK/NOTICE.TXT).
+**License:** the project's own code, fonts and tools are under the
+[MIT License](LICENSE). The display drivers adapt Microsoft DDK code and are not
+covered, and neither are other parts that carry their own license or notice.
 The six Tandy display drivers and the DOS installer
 [rebuild byte for byte](tools/REPRO/README.MD) from this source.
 [Build guide](BUILDING.MD) ·

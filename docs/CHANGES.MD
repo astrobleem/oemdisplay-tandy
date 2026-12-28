@@ -9,7 +9,9 @@ other adapters' packages keep their own notes in their [install guides](DOWNLOAD
 - **Fresh installs from the original floppies.** `SETUP FRESH` no longer
   mistakes the disks' volume labels for missing files (commit 36bb2c1).
 - **An undo.** The [EXR4 recipe](../tools/FONTPACK/EXR4.PY) saves the four
-  Windows files that a first install replaces, and `C:\UNDOXT` restores them.
+  Windows files that a first install replaces, and `C:\UNDOXT` restores them. It
+  never replaces files it finds in `C:\XTSAVE`, and it removes `SOUND.DRV` if
+  Windows had none before.
 - **A long line in WIN.INI no longer strands an install.** `WXTEXRC.ZIP` stops on
   one after it has already switched `SYSTEM.INI` to Tandy Start, and a `run=` line
   of about 290 characters or more overruns a buffer there.
@@ -18,9 +20,21 @@ other adapters' packages keep their own notes in their [install guides](DOWNLOAD
 - An on-disk `TROUBLE.TXT`, plus the [troubleshooting](TROUBLE.MD) and
   [uninstall](UNINSTALL.MD) pages.
 
-The EXR4 installer passed 13 install, undo and failure tests on stand-in
+The EXR4 installer passed 14 install, undo and failure tests on stand-in
 Windows files under DOSBox-X. It has not yet been run with real Windows 3.0 or on
 real hardware. Its display drivers are the same bytes as the r2 package.
+
+### Other packages on main
+
+- **CGA: a choice for the Amstrad PPC512.** `SETUP C:\WINDOWS PPC512` is the
+  160x100 profile without blanking. **Real hardware:** a PPC512 owner reported
+  that this driver stopped the flicker. IBM CGA users should keep `100`.
+- **CGA: upgrades work.** The new installer accepts installations made by both
+  earlier public `CGA.ZIP` files. The current one refuses the older of them.
+- **CGA: two shorter titles** in Windows Setup, in `CGA.ZIP` and `SFCGA.ZIP`.
+- **A license.** Project-authored code, fonts and tools are under the
+  [MIT License](../LICENSE). It does not cover the display drivers or other parts
+  with their own terms.
 
 ## windows-xt-2026-12-21-r2: WXTEXRC.ZIP (current)
 

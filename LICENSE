@@ -1,0 +1,61 @@
+LICENSE SCOPE
+
+This repository contains work under several different terms. The MIT License
+below covers only the code, fonts and tools written for this project, and
+only where a file or its folder does not state other terms. It is not a
+license for the repository as a whole.
+
+NOT COVERED BY THIS MIT LICENSE
+
+* Microsoft material and work adapted from it. The display drivers and the
+  TNDYK3 keyboard driver adapt Microsoft Windows DDK sources and resources,
+  and their Microsoft copyright notices stay in place. MIT covers the
+  project's own additions, but it grants no rights in the Microsoft code
+  they are combined with. The converted Minesweeper program and the CGA.GR2
+  grabber come from Microsoft Windows. The XP startup chime arranges a
+  Microsoft sound, credited in examples/TANDYLAB/SOURCES.TXT.
+
+* SOUND.DRV and the Tandy Lab package. They keep the GNU General Public
+  License version 3 text supplied with them: tools/XR1PACK/SOUNDLIC.TXT and
+  examples/TANDYLAB/LICENSE.TXT.
+
+* The XT Tandy fonts, made from VileR's Oldschool PC Font Pack: T1P*.FON,
+  T2P*.FON and TKP*.FON in any folder or package, and their inputs in
+  tools/PROPFONT/SOURCE. They are under Creative Commons
+  Attribution-ShareAlike 4.0: tools/PROPFONT/SOURCE/LICENSE.TXT.
+
+* The sprite artwork supplied for TANDINATOR, and the Star Fox names and
+  characters that ARWING refers to. Their NOTICE.TXT files grant no rights
+  in them.
+
+* Open Watcom and Microsoft C runtime code linked into programs, and any
+  other compiler, library, Windows, DOS or ROM material.
+
+Every LICENSE, NOTICE and *LIC.TXT file in a folder or package stays in
+force for the parts it names. Where one of them differs from this file, that
+file applies. Product names identify compatibility and do not imply
+endorsement.
+
+----------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 Windows XT contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
