@@ -8,6 +8,11 @@ on:
       - 'STAGE.PY'
       - 'TANDY88.ZIP'
       - 'TNDY16.ZIP'
+      - 'src/tga2/T2PTEST.PY'
+      - 'tools/XRSYNC/TESTPKG.PY'
+      - 'tools/DOSINST/TESTPUB.PY'
+      - 'tools/DRVSET/VERIFY.PY'
+      - 'tools/YAMPACK/TEST.PY'
       - '.github/workflows/root-layout.yml'
   workflow_dispatch:
 permissions:

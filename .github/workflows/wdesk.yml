@@ -6,12 +6,30 @@ on:
       - 'src/panui/**'
       - 'src/xtpan/**'
       - 'experiments/XYOVERVIEW/XYCTL.C'
+      - 'tools/PANUI/**'
+      - 'tools/DOSINST/PANUI.PY'
+      - 'tools/DOSINST/RCPUB.PY'
+      - 'tools/DOSINST/FIXXT.C'
+      - 'tools/XROEM/**'
+      - 'tools/SPPACK/PACKAGE.PY'
+      - 'tools/SPPACK/PUBLIC.JSN'
+      - 'docs/QUAL/WDESK/**'
+      - 'docs/QUAL/DOSINST/**'
       - '.github/workflows/wdesk.yml'
   push:
     branches: [main]
     paths:
       - 'src/wdesk/**'
       - 'src/panui/**'
+      - 'tools/PANUI/**'
+      - 'tools/DOSINST/PANUI.PY'
+      - 'tools/DOSINST/RCPUB.PY'
+      - 'tools/DOSINST/FIXXT.C'
+      - 'tools/XROEM/**'
+      - 'tools/SPPACK/PACKAGE.PY'
+      - 'tools/SPPACK/PUBLIC.JSN'
+      - 'docs/QUAL/WDESK/**'
+      - 'docs/QUAL/DOSINST/**'
       - '.github/workflows/wdesk.yml'
 permissions:
   contents: read
@@ -21,6 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Use the repository's pinned image dependency
         run: |
