@@ -27,6 +27,10 @@ python tools/APPSET/PACK.PY --watcom C:\WATCOM --out NEWBUILD
 python tools/APPSET/TEST.PY --build NEWBUILD --out NEWHOST
 ```
 
+COOKSET installs the Cookie that was tested with it. `examples/COOKIE` has a newer one since December 2026, and
+the packer refuses that: it checks the program's hash. To build COOKSET again, first put
+`examples/TANDYLAB/COOKIE/COOKIE.EXE` in its place.
+
 The host suite invokes the required GCC wrapper and uses process-local runtime
 paths. It checks extraction, retries, collisions, damaged archives, disk-full
 cleanup, saved-game preservation, and private-loader success/refusal/release.

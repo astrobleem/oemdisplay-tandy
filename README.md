@@ -208,6 +208,8 @@ Pinball comes with the desktop, and the next package has its successor,
 [TANDYLAB app collection](examples/TANDYLAB/README.MD) separately.
 The [green hill wallpaper](examples/HILLS/README.MD) shown above is optional, and four more scenes come with it.
 
+**[All example programs, with pictures](examples/README.MD)**
+
 The separate [Tandy sound companion](https://github.com/astrobleem/oemsound-tandy)
 provides **Tandy Winamp**, PSG music and **Tandy Beats Lab/Fiddle** tools.
 [App and sound downloads](docs/DOWNLOADS.MD).
