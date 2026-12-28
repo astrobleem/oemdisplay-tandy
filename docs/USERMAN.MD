@@ -116,7 +116,7 @@ and Ovals screen savers. Other apps have their own download and guide.
 | [Tandinator](../examples/TANDINAT/README.MD) | Character guessing; [0.3.8](../experiments/TANDI11/README.MD) is a separate experimental packet. |
 | [Green hill wallpaper](../examples/HILLS/README.TXT) | Native landscapes for the 160/320-pixel sixteen-color modes. |
 | [XTEyes](../examples/XTEYES/README.MD) / [Slosh](../examples/SLOSH/README.MD) | Pointer-following eyes and a tiny moving water surface. |
-| [GIFLOAD](../examples/GIFLOAD/README.TXT) | Converts supported static GIFs to new palette-mapped BMPs for Paintbrush. |
+| [GIFLOAD](../examples/GIFLOAD/README.MD) | Converts supported static GIFs to new palette-mapped BMPs for Paintbrush. |
 
 Stock Windows apps shown in captures, including Paintbrush, Notepad and File
 Manager, come from your own installation. The [TANDYLAB catalog](../examples/TANDYLAB/CATALOG.TXT)
