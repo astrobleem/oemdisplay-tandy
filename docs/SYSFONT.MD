@@ -7,9 +7,10 @@ default now selects separate six-row UI6 and compact controls, so that selection
 changes UI metrics compared with the former large profile. The approved nine-pixel M/W and I/J/C/E/S
 spacing remain intact. Existing low-resolution dialog clipping can remain.
 
-> Feature-branch checkpoint: the download links below still serve the prior
-> release packages. The new 320 default requires rebuilt CGA/SFCGA packages;
-> see [the UI checkpoint](../tools/RESUI/README.MD).
+> Current CGA package: [SFCGA.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/SFCGA.ZIP)
+> was republished on 2026-11-20. Its CGA folder has the six-row UI6 320 default:
+> `cga320` installs `CGA32C.DRV`, and the package includes `UI6SYS.FON`. See
+> [the UI checkpoint](../tools/RESUI/README.MD) for measured limits.
 
 | Hardware | Driver source with revised System fonts |
 | --- | --- |
@@ -21,6 +22,18 @@ spacing remain intact. Existing low-resolution dialog clipping can remain.
 | Tandy SL/2 Video II (candidate runtime unverified) | [SFTGA2.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/SFTGA2.ZIP) |
 | Olivetti PC1 / Yamaha B000h | [SFPC1.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/SFPC1.ZIP) |
 | Yamaha B800h | [SFYAMA.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/SFYAMA.ZIP) |
+
+**Amstrad PC1512 (SF1512.ZIP):** the ZIP's `INSTALL.TXT` and `INSTALL.BAT` mention
+a `P15SET` step, but no published ZIP contains `P15SET.EXE`, so skip that step.
+The ZIP extracts a `PC1512` folder. Do this instead:
+
+1. Extract `SF1512.ZIP`.
+2. Copy the contents of its `PC1512` folder to `C:\P15EXP`.
+3. Exit Windows to DOS, then run `C:\P15EXP\INSTALL`. It copies `CGA.GR2` and
+   `PC1512.DRV` into your Windows `SYSTEM` folder and starts Windows Setup.
+4. In Windows Setup choose Display, Other, `C:\P15EXP`, then
+   Amstrad PC1512 640x200 16 colors.
+5. Start Windows with `C:\P15EXP\P15WIN`.
 
 ## Optional System sizes
 
@@ -57,7 +70,7 @@ installer is needed. Existing full-install archives remain available.
 
 The released packages retain their original profile selections: XTE for
 Tandy 320x200x16 and PCjr/ColorPlus; XTC for the other broad graphics paths;
-CG1/CG2 for compact CGA. The feature-branch OEM producer now selects by
+CG1/CG2 for compact CGA. The OEM producer now selects by
 physical viewport: CG1 at 160 pixels, separate hand-tuned six-row UI6 at
 320 pixels, and corrected XTC at 640 pixels. Low viewports select existing
 4x6 Fixed/Terminal companions so Windows 3.0 dialogs also scale appropriately;

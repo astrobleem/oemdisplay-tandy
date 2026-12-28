@@ -264,5 +264,5 @@ layout above. The current settings entry is `PAN /SETTINGS`.
 [Original captures and exact version scope](CGA/INSTALL/CAPTURES.MD).
 
 [Sixteen-color Paintbrush and capture details](CGA/CAPTURES.MD) ·
-[Current release and checksums](https://github.com/astrobleem/oemdisplay-tandy/releases/tag/windows-xt) ·
+[Current downloads](DOWNLOADS.MD) ·
 [CGA front door](https://github.com/astrobleem/windows-3-cga)

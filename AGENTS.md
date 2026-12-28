@@ -6,17 +6,19 @@ Windows XT targets Windows 3.0 real mode on an original Tandy 1000 EX/HX
 with normal 640 KB. Other hardware uses its matching packet in
 [current downloads](docs/DOWNLOADS.MD). See [BUILDING.MD](BUILDING.MD) for commands.
 
-- **Consumer layout:** current `WINXT.ZIP` contains root `SETUP.EXE`,
+- **Consumer layout:** current `WXTEXRC.ZIP` contains root `SETUP.EXE`,
   `README.TXT` and one expanded `WINXT` folder. Full installation runs native
   DOS `SETUP UPDATE C:\WINDOWS` or `SETUP FRESH A:\`; later use `C:\STARTXT`.
   Drivers only use ordinary Windows Setup against the same movable folder,
   with its guarded `DISPLAY` and `DISPWIN` entries. See [desktop setup](docs/DESKTOP.MD)
   and [driver setup](docs/DRIVERS.MD). Full preparation needs DOS 3.3+;
   the installed-Windows driver route supports DOS 3.20+.
-- **Current font-inclusive packet:** `tools/FONTPACK/BIN/WINXT.ZIP`, published
-  as `WXTF1107.ZIP`, adds compatible narrow XTCSYS and optional application
-  fonts. Its sources and checks are in `tools/FONTPACK`. It preserves existing
-  font registrations; the optional Helv family is never registered silently.
+- **Current EX/HX packet:** `WXTEXRC.ZIP` in release `windows-xt-2026-12-21-r2`,
+  produced by `tools/FONTPACK/EXNEXT.PY` from the preserved WXTF1107 baseline
+  `tools/FONTPACK/BIN/WINXT.ZIP` (published as `WXTF1107.ZIP`). It adds
+  compatible narrow XTCSYS and optional application fonts. Its sources and
+  checks are in `tools/FONTPACK`. It preserves existing font registrations;
+  the optional Helv family is never registered silently.
   The `savpack.yml` workflow checks this packet and its preserved baseline.
 - **Preserved combined packet:** `tools/SAVPACK/BIN/WINXT.ZIP`, published as
   `WXT61107.ZIP`, includes five fixed modes and Cube/Starfield/Matrix/Ovals.
@@ -133,7 +135,9 @@ stop an unknown process, use CF hardware or turn a harness timeout into PASS.
 Use headless controls; retain failed receipts and distinguish software checks
 from physical scanout. Choose a bound that accommodates measured preparation.
 
-The current release is `windows-xt`. Current workflows verify and upload
+The current EX/HX download is `WXTEXRC.ZIP` in release
+`windows-xt-2026-12-21-r2`. The rolling `windows-xt` tag holds the other
+adapters, PAN, sound and apps. Current workflows verify and upload
 Actions artifacts; retired milestone release writers must stay retired.
 Follow the current publication authorization, exact-head review and CI gates.
 Preserve the four pinned core assets when curating other products, retain

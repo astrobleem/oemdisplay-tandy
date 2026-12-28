@@ -1,7 +1,7 @@
 # Tandy Start 14
 
 Optional Windows 3.0 real-mode shell for 8086/8088 Tandy machines. Start imports
-existing Program Manager groups, opens File Manager through My Computer, and
+existing Program Manager groups, opens a file browser through My Computer, and
 provides Run/Browse, About this Tandy, date/time controls and three screen savers.
 The DOS launcher reserves display memory, selects the shell temporarily, then
 restores the original shell on return. Its successful exit screen uses BIOS text
@@ -9,7 +9,11 @@ output and does not need ANSI.SYS.
 
 ## Current release
 
-TSHELL.EXE is 68,451 bytes; TSINPUT.DLL is 6,281 bytes. Copy both when upgrading.
+The checked-in standalone TStart 14 pair is `TSHELL.EXE` at 68,451 bytes and
+`TSINPUT.DLL` at 6,281 bytes; [TESTS14.MD](TESTS14.MD) records the qualified
+identities of that pair. The full `WXTEXRC.ZIP` package ships a different pair in
+its `WINXT` folder: `TSHELL.EXE` at 81,395 bytes and `TSINPUT.DLL` at 6,307 bytes.
+Copy both files of the same pair when upgrading.
 Version 14 adds optional Hold-to-Start. It retains version 13's reduced Browse
 repainting, version 12's single Exit item with Shift-to-skip-chime, and version
 11's validated read-only friendly names and 160-pixel System/date-time fixes.
@@ -17,7 +21,8 @@ repainting, version 12's single Exit item with Shift-to-skip-chime, and version
 Older MILESTONE, UPDATE and TESTS artifacts retain their original historical scope.
 
 Current saver companions are [Matrix](../MATRIX/README.MD),
-[Maze](../MAZE/SAVER10/README.MD) and [Starfield](../STARFLD/README.MD).
+[Starfield](../STARFLD/README.MD), Ovals and Cube. Maze is retired as a saver
+choice; a stored Maze setting maps to Matrix.
 Their runtime, the DOS selector and sound companions are unchanged by 14.
 Windows, fonts, ROMs, compilers and SDK libraries are not included.
 
@@ -44,7 +49,7 @@ starting point for a new Windows installation.
 The first-run Windows XT runtime in distributions/WINXT adds a bounded
 [Programs] group from the Windows-directory TSHELL.INI. Existing executables
 only are shown; full DOS paths and arguments are retained. The fresh disk
-configures Matrix/Maze/Starfield /S, About and bundled Pinball v2. Existing
+configures Matrix/Starfield /S, About and bundled Pinball v2. Existing
 Program Manager groups remain read-only. Enter/Escape cancel the Exit dialog;
 E selects Exit. The standalone 14 runtime/manifest and FRESH14 packet remain
 historical; use the current disk for the matching first-run build.
@@ -52,7 +57,8 @@ See [first-run qualification](../../docs/FIRSTRUN.MD).
 
 ## Start and clock
 
-My Computer opens or restores File Manager. Programs reads original Win3.0 PMCC
+My Computer opens TSHELL's own file browser; choosing a file launches it from
+its folder. Programs reads original Win3.0 PMCC
 groups registered in PROGMAN.INI, Group1 through Group40, stopping at a gap.
 Group files are read-only. Program Manager remains the editor; save it and reopen
 Programs to refresh. Item arguments and executable working directories remain.
@@ -91,7 +97,7 @@ reading. Version 13 batches list updates to reduce repeated painting.
 
 ## Screen savers
 
-Start > System > Screen saver chooses Matrix, Maze, Starfield or None. Delay is
+Start > System > Screen saver chooses Matrix, Ovals, Starfield, Cube or None. Delay is
 10 to 3600 seconds; 300 means five minutes. Apply saves and updates the primary
 shell. Preview tries unsaved choices. Cancel discards unapplied edits. Starfield
 Options chooses speed 1/2/3 and 16/32/64 stars. These are visual effects, not locks.
@@ -102,12 +108,12 @@ shutdown suppress idle launch. Untouched boot waits for the first input gesture.
 DOS or scheduling interruptions require fresh input and another interval. A
 secondary bar can Preview and saves choices for the next primary startup.
 The savers drain held wake gestures and restore focus only while they still own
-activation. Maze's safe GDI fallback can be very slow on an 8088.
+activation.
 
 The existing Windows-directory TSHELL.INI is preserved. The retained base
 configuration uses C:\TSTART\MATRIX.EXE, MAZE.EXE and STARFLD.EXE; the fresh
 WINXT configuration points these companions to C:\WINXT instead. Paths use Program,
-MazeProgram and StarProgram under [ScreenSaver]. Choice, Enabled and IdleSeconds
+CubeProgram, OvalsProgram and StarProgram under [ScreenSaver]. Choice, Enabled and IdleSeconds
 are saved there; Speed and Stars live under [Starfield]. Full DOS 8.3 paths are
 required. An unconfigured shell leaves idle saving disabled until Apply.
 

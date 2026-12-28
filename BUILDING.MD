@@ -5,15 +5,16 @@ The preceding RCPUB producer remains the immutable baseline for older acceptance
 
 # Building and verifying Windows XT
 
-This is developer guidance. Consumers use [WINXT.ZIP and native DOS Setup](docs/DESKTOP.MD),
+This is developer guidance. Consumers use [WXTEXRC.ZIP and native DOS Setup](docs/DESKTOP.MD),
 or [ordinary Windows Setup with its expanded driver folder](docs/DRIVERS.MD).
 The ZIP root is `SETUP.EXE`, `README.TXT` and one `WINXT` folder of real files.
 No Python or individual font/grabber/logo gathering is part of installation.
 Installed DOS/Windows or original Windows OS media remain required.
 
-## Verify the previous font-inclusive pack
+## Verify the preserved font-inclusive baseline
 
-The previous full download is `WXTF1107.ZIP`. Its accepted archive is
+The preserved baseline for the current EX/HX packet is `WXTF1107.ZIP`, which
+was published before `WXTEXRC.ZIP`. Its accepted archive is
 `tools/FONTPACK/BIN/WINXT.ZIP`; installer sources and the staging recipe are
 in `tools/FONTPACK`. The prior five-driver, four-saver archive below remains
 an immutable input, rather than being repinned for this update.
@@ -38,8 +39,10 @@ payload bindings; it does not compile DOS binaries or run Windows GUI tests.
 
 `tools/FONTPACK/EXNEXT.PY` stages from the accepted `WXTF1107.ZIP` above. Supply
 all five qualified fixed-mode drivers from `BUILDCALC.PY` and the default HPXY
-from `BUILDRV.PY`. The recipe checks all six binaries before staging, keeps the
-existing apps, the other fonts, savers and launchers, and writes one full
+from `BUILDRV.PY`. Open Watcom **1.9** is the version that reproduces the shipped
+`FIXXT.EXE` and `SETUP.EXE` byte for byte. A current Open Watcom 2.0 build does
+not. The recipe checks all six binaries before staging, keeps the existing
+apps, the other fonts, savers and launchers, and writes one full
 `WXTEXRC.ZIP` with the corrected default fixed-320 System face.
 The original stock `CGA.GR2` is not included; Setup reads it from the user's
 Windows installation or original Windows 3.0 media.
@@ -51,6 +54,42 @@ Windows installation or original Windows 3.0 media.
 4. In `EX-PACKET/native`, build `SETUP.EXE` with
    `-zq -bt=dos -0 -os -ml -zc -fe=SETUP.EXE SETUP.C`.
 5. Back in the repository, run `python -B tools/FONTPACK/EXNEXT.PY pack --out EX-PACKET`.
+
+To check the published drivers and installer against this source in one step,
+use [REPRO.PY](tools/REPRO/README.MD). It rebuilds all six display drivers,
+`FIXXT.EXE`, `SETUP.EXE` and the ZIP, then compares every byte:
+
+```text
+python3 -B tools/REPRO/REPRO.PY --deps DEPS --watcom OW19 --lock SHARED-LEASE --compare WXTEXRC.ZIP --out FRESH-DIR
+```
+
+It runs on Linux with DOSBox-X and takes about five minutes. The sources in
+`tools/FONTPACK/NATIVE` keep the older WXTF1107 pins, and EXNEXT replaces them in
+its staged copy, so build the installer from the staged folder only. A match shows where
+the files came from. It says nothing about how they behave on a real machine.
+
+## Build the next EX/HX candidate (automatic undo)
+
+`tools/FONTPACK/EXR4.PY` runs the EXNEXT staging, then applies its own changes to
+that private copy: `C:\UNDOXT`, a free-space check, safer handling of long INI
+lines and clearer launcher messages. It uses the same six drivers and leaves
+EXNEXT able to reproduce the preceding packet. The steps mirror the ones above:
+
+1. `python -B tools/FONTPACK/EXR4.PY stage --drivers QUALIFIED-DRIVERS --out R4`
+2. In `R4/native`, build `FIXXT.EXE` with the same command as step 2 above.
+3. `python -B tools/FONTPACK/EXR4.PY bind --out R4`
+4. In `R4/native`, build `SETUP.EXE` with the same command as step 4 above.
+5. `python -B tools/FONTPACK/EXR4.PY pack --out R4` writes `WXTEXR4.ZIP`.
+
+Then run the DOS programs themselves on stand-in Windows files:
+
+```text
+python3 -B tools/FONTPACK/R4DOS.PY --packet R4 --watcom OW19 --lock EMU.LOCK --out FRESH-DIR
+```
+
+Its 13 cases cover install, undo, interrupted and damaged saves, a full disk, a
+wrong folder, long INI lines and launcher errors. They do not run Windows. This packet is a candidate until
+it has passed a real Windows 3.0 update and undo.
 
 The pack step checks the M/W advances of every shipped System strike and
 rejects any embedded copy of the obsolete wide font. Recheck an existing
@@ -80,7 +119,7 @@ The native build command runs on Windows with an explicit Open Watcom path
 and a fresh output directory.
 `EXTERNAL_VIEW` is the explicit DDK/toolchain view described below, not a
 consumer input. `BUILDCALC.PY` builds the five optimized fixed modes while
-leaving historical `BUILD88.PY` unchanged. Its normal 320×200×16 build includes
+leaving historical `BUILD88.PY` unchanged. Its normal 320x200x16 build includes
 the [fixed-mode performance changes](src/tandysw/README.md#fixed-32020016-driver-performance).
 For the current HPXY source build, see [BUILDRV.PY](tools/HPDIB/README.MD#build-the-performance-updated-hpxy-driver).
 The quartet is Cube, Starfield, Matrix and Ovals; the installer still defaults
@@ -127,22 +166,44 @@ second current consumer download.
 The DIB producer checks both complete native raster matrices, FRESH/UPDATE
 preparation and both installed Windows routes before producing artifacts.
 `tools/HPDIB/TESTGATE.PY`, `TESTPUB.PY`, `TESTPREP.PY`, `TESTSET.PY` and
-`TESTHIST.PY` run in the package workflow. Ordinary Setup used its documented
+`TESTHIST.PY` run in the package workflow. The first three need arguments.
+From the repository root, run the lines below, which are the ones used in
+`.github/workflows/xr1pack.yml`. The first line extracts the fixture that the
+other three read.
+
+```
+python3 -c "import zipfile; zipfile.ZipFile('docs/QUAL/HPDIB/MATRIX.ZIP').extractall('hpdib-matrix')"
+python3 tools/HPDIB/TESTGATE.PY --fixture hpdib-matrix/baseline
+python3 tools/HPDIB/TESTPUB.PY --lease hpdib-matrix/candidate/LEASE.JSN
+python3 tools/HPDIB/TESTPREP.PY --driver tools/HPDIB/BIN/HPXY.DRV --build docs/QUAL/HPDIB/BUILD2.JSN
+```
+
+Ordinary Setup used its documented
 DISPLAY helper replacement; Setup itself is not claimed to have copied HPXY.
 
 
-Choose the checks matching your changes:
+Run every host-only check, including the documentation links, with one command:
+
+```text
+python3 -B tools/HOSTCHK/RUNALL.PY
+```
+
+It takes about three minutes, needs no emulator and leaves the checkout clean.
+[HOSTCHK](tools/HOSTCHK/README.MD) explains its results, and
+[hostchk.yml](.github/workflows/hostchk.yml) runs it on every pull request.
+
+Or choose the checks matching your changes:
 
 | Area | Commands or workflow |
 | --- | --- |
 | Native core package and preparation boundaries | `python -B tools/DOSINST/TESTPUB.PY`, `python -B tools/XR1PACK/TESTPREP.PY`, `python -B tools/XR1PACK/TESTPUB.PY`; [.github/workflows/xr1pack.yml](.github/workflows/xr1pack.yml) |
 | Native CRC implementation | `python -B tools/DOSINST/TESTCRC.PY` compiles a host C check; it uses the mandatory managed GCC launcher on Windows. |
-| Tandy grabber installer transaction | `python -B tools/DOSINST/TESTGRAB.PY`; native clipboard and normal-package qualification remain separate. |
+| Tandy grabber installer transaction | `python -B tools/DOSINST/TESTGRAB.PY` (Windows host only); native clipboard and normal-package qualification remain separate. |
 | Current HPXY acceptance bindings | `python -B tools/DOSINST/TESTHPXY.PY`; on Windows, `TESTDISP.PY` in the same directory exercises the actual C transaction through the managed GCC launcher. |
-| Current catalog and pinned public products | `tools/CURRENT/CHECK.PY` and `BUNDLE.PY` above; [.github/workflows/current.yml](.github/workflows/current.yml) |
+| Current catalog and pinned public products | `tools/CURRENT/CHECK.PY` and `BUNDLE.PY` above, after fetching commit `cba234b88b0d120ca7b31bfefbc1b4de3f9fc822` with `git -c protocol.version=2 fetch --no-tags --depth=1 origin cba234b88b0d120ca7b31bfefbc1b4de3f9fc822` as [.github/workflows/current.yml](.github/workflows/current.yml) does |
 | External legacy input adapter | `python -B tools/BUILDDEPS/TESTDEPS.PY` |
 | Fixed-profile disk | `python -B tools/FLASHDISK/TESTWAVE.PY`, `TESTFAT.PY`, `TESTPKG.PY`; [.github/workflows/release.yml](.github/workflows/release.yml) |
-| PC1512/ColorPlus packets | `python -B tools/DRVSET/VERIFY.PY`; [.github/workflows/driver-packets.yml](.github/workflows/driver-packets.yml) |
+| PC1512/ColorPlus packets | `python -B tools/DRVSET/VERIFY.PY`, after fetching commit `cba234b88b0d120ca7b31bfefbc1b4de3f9fc822` as in the row above; [.github/workflows/driver-packets.yml](.github/workflows/driver-packets.yml) |
 
 For the fixed-disk row, all three scripts are in `tools/FLASHDISK`. Keep
 `FAT12_DOSBOX` unset for host-only TESTFAT; enabling its emulator cases requires
@@ -274,7 +335,9 @@ The current [portable OEM descriptor](tools/XROEM/OEMSETUP.INF) selects XTC3;
 the full package also supplies the remaining font families. Do not restore
 root duplicates, redesign assets or collect stock fonts merely to build a packet.
 
-The single current release is `windows-xt`. Publication is a separate authorized
+The current EX/HX download is `WXTEXRC.ZIP` in release
+`windows-xt-2026-12-21-r2`; the rolling `windows-xt` tag holds the other
+adapters, PAN, sound and apps. Publication is a separate authorized
 operation after exact-head CI/review and anonymous asset checks. Preserve core
 identities and component notices, update only the qualified affected product,
 and retain old tags/assets; superseded release pages are reversible drafts.

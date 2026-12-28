@@ -1,6 +1,6 @@
 # Wheel input for Windows XT
 
-**Current EX/HX installation:** [download Windows XT](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/WINXT.ZIP) and follow the
+**Current EX/HX installation:** [download WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21-r2/WXTEXRC.ZIP) and follow the
 [Windows XT install guide](../../../docs/RELEASES/RC8.MD). It includes the first-party
 WHEEL.DRV, bridge and paired client; no separate driver hunt is needed.
 

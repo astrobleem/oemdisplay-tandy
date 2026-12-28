@@ -27,6 +27,13 @@ unapplied edits. `PAN OFF` disables panning and its next-session startup;
 **Ctrl+Alt+End** brings the active window into view. The owner applies queued
 commands after busy drawing completes; the input hook never draws.
 
+On the PCjr and ColorPlus panning displays, and in the window workspace on
+supported fixed displays, three more keys work by default: **Alt+PgDn** moves
+down one step, **Alt+PgUp** moves up and **Alt+F9** returns to the top. Change
+them with `KeyDown`, `KeyUp` and `KeyTop` under `[XTPan]` in WIN.INI, and
+`KeyMods` (2 is Alt). Tandy HPXY and CGA panning use other helpers and do not
+bind these keys.
+
 ## The selected display determines the presentation method
 
 | Installed display | Desktop and visible view | Available presentation |

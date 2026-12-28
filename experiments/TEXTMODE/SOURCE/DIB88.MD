@@ -70,4 +70,4 @@ physical-hardware or cycle-exact bus-timing validation. Full redraw is slow;
 Paintbrush interactions can take 10-20seconds under this test configuration.
 No performance optimization is part of the DIB correction.
 
-![Reopened native Paintbrush bitmap with sixteen colors and cyan lettering](../../docs/tandy-dib-roundtrip.png)
+![Reopened native Paintbrush bitmap with sixteen colors and cyan lettering](../../../docs/tandy-dib-roundtrip.png)
