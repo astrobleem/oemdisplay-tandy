@@ -191,7 +191,7 @@ CHECKS = [
     Check('winr1-test-vectors', [py('tools/WINR1/KIT/mouse/test_vectors.py')]),
     Check('pinball-pin', [py('examples/PINBALL/UPDATE.PY', '--check')]),
     Check('swat-curtest', [py('examples/SWAT/CURTEST.PY')], tool='cc'),
-    Check('xteyes-geomtest', [copy_tree('examples/XTEYES/TESTSRC', 'xteyes-src'), py('{work}/xteyes-src/GEOMTEST.PY')]),
+    Check('xteyes-geomtest', [py('{repo}/examples/XTEYES/TESTSRC/GEOMTEST.PY')]),
     Check('matrix-runhost', [py('examples/MATRIX/SOURCE/RUNHOST.PY')]),
     Check('maze-test', [py('examples/MAZE/TEST.PY')]),
     Check('tandinat-testpub', [py('examples/TANDINAT/TESTPUB.PY')]),

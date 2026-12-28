@@ -82,7 +82,7 @@ actually loaded compatible driver. It is not a general Scroll Lock override.
 The [splash-only updater](../examples/WXTSPL/README.TXT) preserves display
 components and unrelated settings. [Hill wallpaper](../examples/HILLS/README.TXT)
 uses normal Windows desktop handling with measured bitmap-memory cost.
-[XTEyes](../examples/XTEYES/README.TXT) is an original bounded GDI pointer toy.
+[XTEyes](../examples/XTEYES/README.MD) is an original bounded GDI pointer toy.
 Each component records its native emulator coverage and physical limits.
 
 Physical reports confirm friendly-name browsing and all three selectable savers,
