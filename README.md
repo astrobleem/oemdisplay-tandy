@@ -48,7 +48,7 @@ released profiles for a normal installation.
 
 ## Get started
 
-**[Download WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21-r2/WXTEXRC.ZIP)**
+**[Download WXTEXR4.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-27-r4/WXTEXR4.ZIP)**
 
 The default fixed 320x200 sixteen-color mode uses the corrected 12-pixel
 proportional System font. Capital M and W both advance nine pixels. The
@@ -94,13 +94,15 @@ keep your current input setup.
   `SETUP.EXE`. UPDATE keeps your selected display, so choose sixteen colors
   first if you want them.
 - **No Windows installation yet:** follow the [fresh-install instructions](docs/DESKTOP.MD#if-windows-is-not-installed-yet)
-  using your original Windows disks. A complete fresh installation is not yet verified.
+  using your original Windows disks. R4 completed a genuine fresh installation
+  and normal startup/exit in Tandy emulation; physical EX/HX R4 is not yet tested.
 - After installation, use **`C:\STARTXT`** for every session.
 
 Use the launcher for your installation choice. If it reports an error,
 [look up the message](docs/TROUBLE.MD) rather than starting Windows directly.
 You can also [go back to your previous Windows setup](docs/UNINSTALL.MD); the steps
-depend on whether you kept a backup.
+depend on whether you installed R4 with UPDATE or kept your own backup. R4 UPDATE
+saves the original settings in `C:\XTSAVE`; run `C:\UNDOXT` from DOS to restore them.
 
 ### Choose your screen layout
 

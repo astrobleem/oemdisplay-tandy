@@ -1,6 +1,6 @@
 # Current downloads
 
-The full EX/HX installer is in the [latest Windows XT release](https://github.com/astrobleem/oemdisplay-tandy/releases/tag/windows-xt-2026-12-21-r2).
+The full EX/HX installer is in the [latest Windows XT release](https://github.com/astrobleem/oemdisplay-tandy/releases/tag/windows-xt-2026-12-27-r4).
 The other packets below remain available at their original release URLs.
 Choose your hardware or application. You supply DOS and Windows 3.0.
 The [live display previews](LIVE-DISPLAY.MD) are separate from the release
@@ -11,16 +11,16 @@ offers drivers-only packages for CGA, PCjr, PC1512, Video II (candidate runtime
 unverified), Olivetti PC1 and Yamaha, and it links the Tandy EX/HX release.
 ColorPlus has no replacement yet. Only the CGA and Tandy packages are marked as
 qualified for release. Install them through ordinary Windows Setup. Tandy
-EX/HX users should use **WXTEXRC.ZIP**, not the separate SFTANDY.ZIP, which
+EX/HX users should use **WXTEXR4.ZIP**, not the separate SFTANDY.ZIP, which
 carries older drivers: its `HPXY.DRV` is 62,272 bytes, versus 62,432 bytes in
-WXTEXRC.ZIP. Full-install archives below remain available.
+WXTEXR4.ZIP. Full-install archives below remain available.
 
 | Product or hardware | Download | Install |
 | --- | --- | --- |
 | PAN for an existing supported display installation | [PAN.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/PAN.ZIP) | [One panning application](PANNING.MD) |
-| Windows XT desktop or drivers only, original Tandy EX/HX | [WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21-r2/WXTEXRC.ZIP) | [Full desktop](DESKTOP.MD) |
-| EX/HX drivers only, using the same expanded folder | [WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21-r2/WXTEXRC.ZIP) | [Windows Setup](DRIVERS.MD) |
-| Tandy EX/HX: all five optimized fixed-resolution profiles | [WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21-r2/WXTEXRC.ZIP) | [Fixed profiles](FIXED.MD) |
+| Windows XT desktop or drivers only, original Tandy EX/HX | [WXTEXR4.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-27-r4/WXTEXR4.ZIP) | [Full desktop](DESKTOP.MD) |
+| EX/HX drivers only, using the same expanded folder | [WXTEXR4.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-27-r4/WXTEXR4.ZIP) | [Windows Setup](DRIVERS.MD) |
+| Tandy EX/HX: all five optimized fixed-resolution profiles | [WXTEXR4.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-27-r4/WXTEXR4.ZIP) | [Fixed profiles](FIXED.MD) |
 | Tandy SL/2 Video II; not EX/HX | [TNDYV2.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/TNDYV2.ZIP) | [Video II](tga2/INSTALL.TXT) |
 | IBM CGA RGBI: fixed/panning 160x100x16; standard/compact 320x200x4 and 640x200 mono | [CGA.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/CGA.ZIP) | [CGA installation](CGA.MD) |
 | IBM PCjr display, including two-axis software desktop | [JRPAN.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/JRPAN.ZIP) | [PCjr and common PAN](PANNING.MD) |
@@ -38,7 +38,7 @@ WXTEXRC.ZIP. Full-install archives below remain available.
 | Cookie Clicker | [COOKSET.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/COOKSET.ZIP) | [Cookie](../tools/CURRENT/GUIDES/COOKSET.TXT) |
 | TANDYLAB application collection and optional complete driver folder | [TANDYLAB.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt/TANDYLAB.ZIP) | [TANDYLAB](../examples/TANDYLAB/README.MD) |
 
-Full installation and drivers only use the same WXTEXRC.ZIP. Other rows are
+Full installation and drivers only use the same WXTEXR4.ZIP. Other rows are
 hardware or application choices, rather than a sequence of software versions.
 Developer source and build inputs are grouped separately in the release.
 The older [720 KB fixed-profile disk](FIXED.MD#historical-720-kb-data-disk) is

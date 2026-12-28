@@ -1,11 +1,10 @@
 # Go back to your previous Windows setup
 
-This page shows how to remove Windows XT and return to the Windows you had before. Choose the section that matches what you installed. The published package has no automatic undo yet, so its steps are manual. For errors during install, see [Fix a problem](TROUBLE.MD).
+This page shows how to remove Windows XT and return to the Windows you had before. Choose the section that matches what you installed. R4 provides automatic undo for its first UPDATE; older packages and fresh installs need the applicable manual steps. For errors during install, see [Fix a problem](TROUBLE.MD).
 
-## Automatic undo (next EX/HX package)
+## Automatic undo (R4 EX/HX package)
 
-> Not published yet. This applies to a package whose `WINXT` folder contains
-> `UNDOXT.BAT`. For `WXTEXRC.ZIP`, use the manual sections below.
+Use this for [WXTEXR4.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-27-r4/WXTEXR4.ZIP) when UPDATE saved the previous settings. For older packages or a fresh installation, use the applicable manual sections below.
 
 Before its first install, `SETUP UPDATE` saves your `SYSTEM.INI`, `WIN.INI`,
 `SETUP.INF` and `SOUND.DRV` in `C:\XTSAVE`. To go back, exit Windows and run:
@@ -25,13 +24,16 @@ Tandy mode, `UNDOXT` says so: start Windows with `DISPWIN` from `C:\WINXT`, or r
 If `C:\XTSAVE` already holds files but no finished record, the install stops and
 leaves the folder as it is. Move those files elsewhere, then run `C:\SETUPXT`.
 
-`UNDOXT` cannot restore a desktop that was first installed by an older package,
-because that package kept no copy.
+`UNDOXT` cannot restore the original pre-XT desktop if an older package had
+already replaced those files without a backup. R4 restores only the settings
+saved when its own UPDATE first ran. A fresh installation has no previous
+Windows settings to save.
 
 Exit Windows completely before you start. Do every step from a plain DOS prompt, not from a Windows DOS box. Keep your original Windows disks nearby.
 
 ## Which section applies
 
+- You ran R4 `SETUP UPDATE` and `C:\XTSAVE` holds its finished record: see [Automatic undo](#automatic-undo-r4-exhx-package).
 - You only changed the display with `DISPLAY`: see [Drivers only](#drivers-only).
 - You ran `SETUP UPDATE` or `SETUP FRESH`, and you copied your Windows folder before the install: see [Full desktop with your own backup](#full-desktop-with-your-own-backup).
 - You ran `SETUP UPDATE` or `SETUP FRESH`, and you made no copy: see [Full desktop without a backup](#full-desktop-without-a-backup).
@@ -42,7 +44,7 @@ After any section, remove the files listed in [Files you can delete](#files-you-
 
 This route uses `DISPLAY` and Windows Setup, as described in [Windows XT drivers through Windows Setup](DRIVERS.MD). It does not replace `SETUP.INF`, the shell, the keyboard, the mouse or the sound driver. So Windows Setup is enough to go back.
 
-To choose another Tandy profile, change to the expanded `WINXT` folder and run `DISPLAY`. Then choose the profile under **Other** and select **Complete Changes**. If you deleted that folder, extract `WXTEXRC.ZIP` again first.
+To choose another Tandy profile, change to the expanded `WINXT` folder and run `DISPLAY`. Then choose the profile under **Other** and select **Complete Changes**. If you deleted that folder, extract `WXTEXR4.ZIP` again first.
 
 To return to your original display, run `DISPLAY` from the same folder, highlight **Display**, choose your original display from the list and select **Complete Changes**. The list still has the original entries, because this route does not change `SETUP.INF`. Use `DISPLAY` rather than starting Setup directly while a Tandy display is selected: it reserves the video memory first.
 

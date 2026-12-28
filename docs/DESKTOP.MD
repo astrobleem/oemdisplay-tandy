@@ -1,6 +1,6 @@
 # Install the full Windows XT desktop
 
-[Download WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21-r2/WXTEXRC.ZIP).
+[Download WXTEXR4.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-27-r4/WXTEXR4.ZIP).
 For display drivers without changing your desktop or input drivers, use the
 [driver-only guide](DRIVERS.MD) instead.
 
@@ -23,17 +23,18 @@ The full desktop requires:
   checks these selections, so changing the mouse afterward is not a supported
   way to retain the full configuration.
 
-Back up an existing Windows installation first. This package replaces some
-Windows files without keeping a copy; [Go back to your previous Windows
-setup](UNINSTALL.MD) lists them. If you use the separate
+Back up an existing Windows installation first. R4 UPDATE saves `SYSTEM.INI`,
+`WIN.INI`, `SETUP.INF` and `SOUND.DRV` (or its original absence) in `C:\XTSAVE`.
+This is not a complete Windows-folder backup. [Go back to your previous Windows
+setup](UNINSTALL.MD) describes automatic undo and manual recovery. If you use the separate
 UISET compact-controls add-on, run `UISET C:\WINDOWS OFF` for each enabled
 display mode before updating its driver. This pack does not include UISET.
 
-**Fresh-install limitation:** preparation and finishing/update checks passed
-in the recorded emulator tests, but the latest original Windows Setup attempt
-stalled during hardware detection, before copying files. A complete clean
-installation is not verified. The instructions below describe the intended
-fresh route; they are not a claim that it passed end to end.
+**R4 verification:** a clean installation from original Windows 3.0 media,
+STARTXT launch to the 320x200 sixteen-color desktop, and normal DOS return
+passed in Tandy emulation. UPDATE, STARTXT, UNDOXT and the restored stock
+Windows launch/exit also passed, with all four saved files restored byte-for-byte.
+No new physical EX/HX R4 test is claimed.
 
 ## 1. Extract the download
 
@@ -92,7 +93,7 @@ do not bypass it by running Windows directly.
 
 ### If Windows is not installed yet
 
-Read the fresh-install limitation above first. Allow about 30 MB for source,
+Allow about 30 MB for source,
 installation and temporary files. Insert your first original Windows Setup
 disk and, from the extracted folder, run:
 
@@ -103,11 +104,11 @@ SETUP FRESH A:\
 Insert later disks when prompted. A complete original Windows Setup folder
 can be supplied instead of A:. During Windows Setup choose **Computer:
 Tandy 1000 EX/HX (WindowsXT)**. That preset selects fixed **320x200 sixteen
-colors**, the Tandy keyboard and COM1 serial mouse. Keep the installation
-location `C:\WINDOWS` and follow Setup's prompts. The Computer entry is a
-Setup preset, not a replacement for Windows' original `SYSTEM.DRV`.
-The installer then attempts
-the same finishing steps used for an update.
+colors** and the Tandy keyboard. If original Setup displays an autodetected
+mouse, the full installer finisher selects the supplied COM1 serial mouse.
+Keep the installation location `C:\WINDOWS` and follow Setup's prompts. The
+Computer entry is a Setup preset, not a replacement for Windows' original
+`SYSTEM.DRV`. The installer then runs the finishing steps.
 
 ## 4. Start Windows and choose options
 

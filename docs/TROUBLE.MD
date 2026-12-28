@@ -49,7 +49,7 @@ These entries run from the expanded `WINXT` folder.
 
 | Message | What it means | What to do |
 | --- | --- | --- |
-| `Run this entry from the expanded WINXT folder.` | A file the entry needs is not in this folder. The entry checks for `RESERVE.COM`, `OEMSETUP.INF`, `HPXY.DRV`, `FIXXT.EXE`, `TANDYGR.GR2` and `TGCLIP.EXE`. | Change to the `WINXT` folder from the ZIP and run the entry there. If files are missing, extract `WXTEXRC.ZIP` again. |
+| `Run this entry from the expanded WINXT folder.` | A file the entry needs is not in this folder. The entry checks for `RESERVE.COM`, `OEMSETUP.INF`, `HPXY.DRV`, `FIXXT.EXE`, `TANDYGR.GR2` and `TGCLIP.EXE`. | Change to the `WINXT` folder from the ZIP and run the entry there. If files are missing, extract `WXTEXR4.ZIP` again. |
 | `Usage: DISPLAY [drive: \Windows-directory]` | You gave the arguments in the wrong form, or too many of them. DISPWIN prints the same form. | Give the drive and the folder as two parts, for example `DISPLAY D: \WIN30`. |
 | `Windows directory not found. Use the drive and directory arguments.` | The folder you named has no `SETUP.EXE` (DISPLAY) or no `WIN.COM` (DISPWIN). | Give the folder where Windows is installed. The default is `C:\WINDOWS`. |
 | `Video reservation failed. Setup was not started.` | RESERVE failed inside DISPLAY, so Windows Setup did not run. | Read the `RESERVE:` line above, and see the RESERVE table. |
@@ -65,8 +65,8 @@ These entries run from the expanded `WINXT` folder.
 | `DOS 3.3 or later is required, as for the existing XR1 installer.` | The full desktop needs DOS 3.3 or later. | Use DOS 3.3 or later. If your DOS is 3.20 or later but older than 3.3, use the [drivers route](DRIVERS.MD), which needs DOS 3.20. |
 | `Usage: SETUP UPDATE C:\WINDOWS` | You gave no mode, or the mode is not `UPDATE` or `FRESH`. | Use `SETUP UPDATE C:\WINDOWS` for an installed Windows. Use `SETUP FRESH A:\` with your first original Setup disk. |
 | `Exit Windows completely before running XSETUP.` | Windows is running. The program name in this text is wrong. It means `SETUP`. | Exit Windows to a real DOS prompt, not a Windows DOS box, then run `SETUP` again. |
-| `SETUP UPDATE only updates Windows in C:\WINDOWS. Nothing was changed.` | Newer packages only. The full desktop supports Windows in `C:\WINDOWS`. | For Windows in another folder, use the [drivers route](DRIVERS.MD). `WXTEXRC.ZIP` does not check this: it copies its files to `C:\WINXT` and then stops. |
-| `Not enough free space on C:. The desktop files were not copied.` | Newer packages only. The amount needed is on the line above. | Free that much space, then run `SETUP` again. |
+| `SETUP UPDATE only updates Windows in C:\WINDOWS. Nothing was changed.` | R4 checks the full desktop's supported Windows folder before copying. | For Windows in another folder, use the [drivers route](DRIVERS.MD). |
+| `Not enough free space on C:. The desktop files were not copied.` | R4 checks space before copying. The amount needed is on the line above. | Free that much space, then run `SETUP` again. |
 | `Directory missing or not readable.` (a path follows) | The path is wrong, or the `WINXT` folder is not beside `SETUP.EXE`. | Keep `SETUP.EXE` and the `WINXT` folder together, and check the Windows path. |
 | `Drive root unavailable.` | A drive is not ready, for example drive A: has no disk. | Put the disk in the drive and run the command again. |
 | `Use a DOS drive:\directory path.` | The path has the wrong form. | Use a path such as `C:\WINDOWS`. |
@@ -102,7 +102,7 @@ These entries run from the expanded `WINXT` folder.
 | `Duplicate owned section` (`windows` follows) | Usually a `run=` line in `WIN.INI` longer than about 270 characters. This package misreads it, after it has already changed `SYSTEM.INI`. | Shorten the `run=` line, then run `C:\SETUPXT`. Otherwise, make sure `WIN.INI` has only one `[windows]` section. |
 | `Startup run value too long` or `Startup load value too long` | The `run=` or `load=` line in `WIN.INI` has no room for this package's own entry. | Shorten that line, then run `C:\FIXXT`. |
 | `Protected target` (a path follows) | The named file is read-only, hidden or a system file. | If it is yours to change, run `ATTRIB -R` on it, then run again. |
-| `Missing regular file` (a path follows) | A file the installer needs is missing. | Run `C:\FIXXT`. If the message returns, extract `WXTEXRC.ZIP` again and rerun `SETUP UPDATE C:\WINDOWS`. |
+| `Missing regular file` (a path follows) | A file the installer needs is missing. | Run `C:\FIXXT`. If the message returns, extract `WXTEXR4.ZIP` again and rerun `SETUP UPDATE C:\WINDOWS`. |
 | `Finish pending Windows transaction first` or `Finish pending SYSTEM transaction first` | An earlier copy was interrupted. | Run `C:\FIXXT` from plain DOS, then run `DISPLAY` or `DISPWIN` again. |
 | `Panning helper needs repair` (a path follows) | The startup check found a missing or changed panning file. | Run `C:\FIXXT` from plain DOS. |
 | `Expected one boot section` or `Malformed INI section` or `Duplicate intended INI setting` | `SYSTEM.INI` has a repeated or broken section or setting. | Make each setting appear once, and keep one `[boot]` section. Keep a copy of the file first. |
@@ -143,7 +143,7 @@ These entries run from the expanded `WINXT` folder.
 | Message | What it means | What to do |
 | --- | --- | --- |
 | `Startup refused. Run C:\FIXXT from plain DOS to repair the named entries.` | A check in `C:\STARTXT` failed. The line above names the step (RESERVE, CPSET or FIXXT). | Read that line. Then run `C:\FIXXT`, then `C:\STARTXT`. |
-| `Prepared Windows XT source or owned Windows 3.0 media is missing.` | The install could not find the package files or your Windows 3.0 files. | Extract `WXTEXRC.ZIP` again with its folders intact. Keep `SETUP.EXE` beside the `WINXT` folder. |
+| `Prepared Windows XT source or owned Windows 3.0 media is missing.` | The install could not find the package files or your Windows 3.0 files. | Extract `WXTEXR4.ZIP` again with its folders intact. Keep `SETUP.EXE` beside the `WINXT` folder. |
 | `Installation stopped. Read the actual error; Windows was not started.` | The install step stopped. | Read the error above it, then use the table that matches it. |
 
 ### Any file message
@@ -163,5 +163,5 @@ These entries run from the expanded `WINXT` folder.
 | The desktop has scrolled away. | The panning desktop moved the view. | Press Ctrl+Alt+Home to return home, to the top left. To turn panning off for the next session, run `PAN OFF` inside Windows. |
 | Windows are off screen. | A panning view moved, and the window is outside it. | Press Ctrl+Alt+End to bring the active window into view, or Ctrl+Alt+Home to return home. The [panning guide](PANNING.MD) lists the controls. |
 | DISPWIN says `Video reservation failed`, but the reservation is fine. | DISPWIN prints this line for FIXXT errors too. | Read the `STOP:` line printed just above it. |
-| A fresh install stalls, or it refuses the original floppies. | The latest original Windows Setup attempt stalled during hardware detection. The current SETUP.EXE also requires four zero-byte volume-label entries (`WIN30DIS.K01` to `WIN30DIS.K04`), which real disks cannot supply. Commit 36bb2c1 removes them, but that fix is not in the published pack. See [Install the full desktop](DESKTOP.MD). | Install Windows 3.0 with your own Windows Setup first. Then run `SETUP UPDATE C:\WINDOWS`. |
+| A fresh install stalls, or it refuses the original floppies. | Older installers mistook FAT volume labels (`WIN30DIS.K01` to `WIN30DIS.K04`) for required files. R4 includes the fix and a genuine original-media fresh installation passed in Tandy emulation. Physical EX/HX R4 is not yet tested. | Use the current [R4 package and fresh-install instructions](DESKTOP.MD). If Setup still stops, use the actual message and preserve your source files; installing stock Windows first and then running `SETUP UPDATE C:\WINDOWS` remains an alternative. |
 | On an Amstrad PPC512, the 160x100 CGA mode flickers. | The normal 160x100 driver blanks the video while it updates the screen, to prevent snow on an IBM CGA. | Exit Windows and run `SETUP C:\WINDOWS PPC512` from the current [CGA package](CGA.MD#amstrad-ppc512). A PPC512 owner [reported that this driver stopped the flicker](https://github.com/astrobleem/oemdisplay-tandy/issues/222#issuecomment-7030712481). Do not use it on an IBM CGA, where it can show snow. Text at 160x100 stays hard to read; he found 640x200 monochrome usable on an external monitor. |

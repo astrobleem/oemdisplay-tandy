@@ -4,7 +4,7 @@ Published Tandy EX/HX packages, newest first. Unless a line says **real
 hardware**, its evidence comes from Windows 3.0 real mode in an emulator. The
 other adapters' packages keep their own notes in their [install guides](DOWNLOADS.MD).
 
-## On main, not published yet
+## windows-xt-2026-12-27-r4: WXTEXR4.ZIP (current)
 
 - **Fresh installs from the original floppies.** `SETUP FRESH` no longer
   mistakes the disks' volume labels for missing files (commit 36bb2c1).
@@ -20,9 +20,12 @@ other adapters' packages keep their own notes in their [install guides](DOWNLOAD
 - An on-disk `TROUBLE.TXT`, plus the [troubleshooting](TROUBLE.MD) and
   [uninstall](UNINSTALL.MD) pages.
 
-The EXR4 installer passed 14 install, undo and failure tests on stand-in
-Windows files under DOSBox-X. It has not yet been run with real Windows 3.0 or on
-real hardware. Its display drivers are the same bytes as the r2 package.
+The EXR4 installer passed the existing 14 install, undo and failure tests on
+stand-in files. Genuine Windows 3.0 emulator qualification now also covers
+original-media FRESH, STARTXT to the 320x200 sixteen-color desktop and clean
+DOS return; UPDATE, STARTXT, UNDOXT, and restored stock Windows launch/exit.
+All four saved settings files were restored byte-for-byte. No new physical
+EX/HX R4 test is claimed. Its display drivers are the same bytes as r2.
 
 ### Other packages on main
 
@@ -36,7 +39,7 @@ real hardware. Its display drivers are the same bytes as the r2 package.
   [MIT License](../LICENSE). It does not cover the display drivers or other parts
   with their own terms.
 
-## windows-xt-2026-12-21-r2: WXTEXRC.ZIP (current)
+## windows-xt-2026-12-21-r2: WXTEXRC.ZIP (replaced by r4)
 
 - The default 320x200 System font has its narrow capital M and W again.
 - Drivers, apps and savers are unchanged from the package below.

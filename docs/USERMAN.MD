@@ -16,7 +16,7 @@ complete desktop bundle. You supply DOS and Windows.
 
 ## Download and install
 
-[Download WXTEXRC.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-21-r2/WXTEXRC.ZIP) and extract it. It contains
+[Download WXTEXR4.ZIP](https://github.com/astrobleem/oemdisplay-tandy/releases/download/windows-xt-2026-12-27-r4/WXTEXR4.ZIP) and extract it. It contains
 `SETUP.EXE`, `README.TXT` and one expanded `WINXT` folder.
 
 - **Full desktop:** follow [desktop setup](DESKTOP.MD) to update existing
@@ -34,7 +34,7 @@ a group to refresh its contents. Existing groups are read-only to the shell.
 
 | Control | What it does |
 | --- | --- |
-| **Programs** | Reads existing Program Manager groups, preserving arguments and working directories. It also lists the bundled entries in `TSHELL.INI`: Matrix, Cube, Starfield, About Windows XT, Pinball, Toilet Paper, Ovals, Tandinator, Eyes and GIF to BMP. An entry appears only when its program file exists, so the last three are absent from the WXTEXRC.ZIP folder. |
+| **Programs** | Reads existing Program Manager groups, preserving arguments and working directories. It also lists the bundled entries in `TSHELL.INI`: Matrix, Cube, Starfield, About Windows XT, Pinball, Toilet Paper, Ovals, Tandinator, Eyes and GIF to BMP. An entry appears only when its program file exists, so the last three are absent from the WXTEXR4.ZIP folder. |
 | **My Computer** | Opens a file browser inside TSHELL. Choose a file there and it launches from its folder. It does not open File Manager. |
 | **Run → Browse** | Chooses an executable and launches it from its folder. Type DOS short paths in Run. |
 | **System** | Opens About This Tandy and screen-saver settings. |
