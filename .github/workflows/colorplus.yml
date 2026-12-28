@@ -77,6 +77,8 @@ jobs:
           python3 -B src/pcp/PCPPATCH.PY --check
           python3 -B src/pcp/CPPOTEST.PY
           python3 -B src/pcp/CPCTEST.PY
+      - name: Fetch immutable pre-UI proof sources
+        run: git -c protocol.version=2 fetch --no-tags --depth=1 origin cba234b88b0d120ca7b31bfefbc1b4de3f9fc822
       - name: Replay saved native captures and exact packet bindings
         run: |
           python3 -B src/pcp/CPVERIFY.PY
@@ -113,6 +115,8 @@ jobs:
         with:
           ref: ${{ env.SOURCE_SHA }}
           persist-credentials: false
+      - name: Fetch immutable pre-UI proof sources
+        run: git -c protocol.version=2 fetch --no-tags --depth=1 origin cba234b88b0d120ca7b31bfefbc1b4de3f9fc822
       - name: Build from existing native-qualified core and pinned catalog inputs
         run: |
           python3 - <<'PYCODE'
@@ -172,6 +176,8 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Fetch immutable pre-UI proof sources
+        run: git -c protocol.version=2 fetch --no-tags --depth=1 origin cba234b88b0d120ca7b31bfefbc1b4de3f9fc822
       - name: Read back this run's verified catalog artifacts
         env:
           GH_TOKEN: ${{ github.token }}
