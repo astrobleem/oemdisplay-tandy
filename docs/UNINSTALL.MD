@@ -15,11 +15,15 @@ C:\UNDOXT
 ```
 
 Type **Y** to confirm. Each file is checked against its saved copy before and
-after it is restored. Your Windows XT versions of the two INI files are kept as
-`C:\XTSAVE\SYSTEM.XT` and `WIN.XT`. Programs and `C:\WINXT` stay on the disk, so
+after it is restored. If Windows had no `SOUND.DRV` before, the one this package
+added is removed; a different one is kept. Your Windows XT versions of the two INI files are kept as
+`C:\XTSAVE\SYSTEM.XT` and `WIN.XT`, replacing those from an earlier undo. Programs and `C:\WINXT` stay on the disk, so
 `C:\SETUPXT` can install the desktop again. If your saved display was already a
 Tandy mode, `UNDOXT` says so: start Windows with `DISPWIN` from `C:\WINXT`, or run
 `DISPLAY` there to choose another display.
+
+If `C:\XTSAVE` already holds files but no finished record, the install stops and
+leaves the folder as it is. Move those files elsewhere, then run `C:\SETUPXT`.
 
 `UNDOXT` cannot restore a desktop that was first installed by an older package,
 because that package kept no copy.

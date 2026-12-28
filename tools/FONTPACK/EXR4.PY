@@ -6,7 +6,9 @@ source, archive or driver byte is modified, and the six display drivers, fonts
 and applications are the same files.
 
   * SETUP UPDATE saves SYSTEM.INI, WIN.INI, SETUP.INF and SOUND.DRV once in
-    C:\\XTSAVE before the first install. C:\\UNDOXT puts them back.
+    C:\\XTSAVE before the first install. C:\\UNDOXT puts them back, and removes
+    our SOUND.DRV if Windows had none. Files already in C:\\XTSAVE without a
+    finished record are never replaced or deleted; the install stops instead.
   * SETUP UPDATE refuses a Windows directory other than C:\\WINDOWS, which the
     later steps never supported, and checks free space before writing.
   * FIXXT keeps unrelated INI lines of 300 bytes or more instead of stopping
@@ -113,7 +115,9 @@ GO BACK TO YOUR PREVIOUS WINDOWS SETTINGS
 Exit Windows. At the DOS prompt run  C:\UNDOXT
 This restores the SYSTEM.INI, WIN.INI, SETUP.INF and SOUND.DRV that SETUP
 UPDATE saved in C:\XTSAVE before the first install. It first copies your
-Windows XT versions of the two INI files there as SYSTEM.XT and WIN.XT.
+Windows XT versions of the two INI files there as SYSTEM.XT and WIN.XT,
+in place of the ones from an earlier undo.
+If Windows had no SOUND.DRV before, the one we added is removed.
 Programs and files in C:\WINXT stay on the disk. To install again, run
 C:\SETUPXT.
 A copy exists only if Windows XT was first installed by this version or a
@@ -147,6 +151,9 @@ MESSAGES FROM SETUP
    the display drivers alone: DISPLAY and DISPWIN in the WINXT folder.
 "Not enough free space on C:"
    No desktop files were copied. Free the amount shown and run SETUP again.
+"C:\XTSAVE already holds files, but no finished record"
+   They may be your own, or a copy that was cut short. Nothing was changed.
+   Move the files out of C:\XTSAVE, then run C:\SETUPXT again.
 "Missing original Windows 3.0 CGA.GR2"
    Restore CGA.GR2 to C:\WINDOWS\SYSTEM from your Windows disks.
 "Required Windows 3.0 input missing or different"
@@ -229,6 +236,15 @@ static const char *save_fault(void){
  }
  return 0;
 }
+/* Any entry counts, hidden ones too: without a finished record none of it is
+ * known to be ours, so nothing in the folder may be replaced or removed. */
+static int save_folder_used(void){
+ struct find_t f;char all[PTH];unsigned r;
+ path(all,SAVEDIR,"*.*");
+ for(r=_dos_findfirst(all,_A_HIDDEN|_A_SYSTEM|_A_SUBDIR,&f);!r;r=_dos_findnext(&f))
+  if(strcmp(f.name,".")&&strcmp(f.name,".."))return 1;
+ return r!=18&&r!=2; /* any error but "no more files" counts as used */
+}
 static int save_install(const char *requested,const char *support){
  char from[PTH],to[PTH],value[300],text[400],row[80];const char *fault;int i,h;
  save_paths(requested);path(to,SAVEDIR,"SAVED.OK");
@@ -243,7 +259,9 @@ static int save_install(const char *requested,const char *support){
  if(kind(from)||(inivalue("shell",value)==1&&!stricmp(value,"TSHELL.EXE"))){
   puts("Windows XT is already installed. No copy of older settings can be made.");return 0;
  }
- if(kind(SAVEDIR)==1)stop("A file named C:\\XTSAVE is in the way. Nothing was changed.",SAVEDIR);
+ i=kind(SAVEDIR);
+ if(i==1)stop("A file named C:\\XTSAVE is in the way. Nothing was changed.",SAVEDIR);
+ if(i&&save_folder_used())stop("C:\\XTSAVE already holds files, but no finished record. Nothing was changed.","Move the C:\\XTSAVE files elsewhere, then run C:\\SETUPXT again.");
  total=0;
  for(i=0;i<SAVES;i++){
   path(from,i<2?win:sys,saveleaf[i]);
@@ -255,22 +273,19 @@ static int save_install(const char *requested,const char *support){
  sprintf(text,"%s\r\n%s\r\n",savehead,win);
  for(i=0;i<SAVES;i++){
   path(from,i<2?win:sys,saveleaf[i]);path(to,SAVEDIR,saveleaf[i]);
-  if(kind(to)==2)stop("A directory is in the way. Nothing was changed.",to);
-  if(kind(to)&&remove(to))stop("Cannot replace an unfinished copy",to);
   if(kind(from)!=1)continue;
   copy_new(from,to,0);
   sprintf(row,"%s %lu %08lx\r\n",saveleaf[i],(unsigned long)length(to),filecrc(to));strcat(text,row);
  }
  /* The record appears under its real name only after it is complete. */
  path(from,SAVEDIR,"SAVED.NEW");path(to,SAVEDIR,"SAVED.OK");
- if(kind(from)&&remove(from))stop("Cannot replace an unfinished record",from);
  h=create(from);writeall(h,(unsigned char *)text,(unsigned)strlen(text),from);closeout(h,from);
  if(rename(from,to))stop("Cannot finish the saved-settings record",to);
  fault=save_fault();if(fault)stop(fault,to);
  puts("Saved your original Windows settings in C:\\XTSAVE. C:\\UNDOXT restores them.");return 0;
 }
 static int save_undo(const char *requested){
- char from[PTH],to[PTH],n[PTH],o[PTH],j[PTH],answer[80];const char *fault;int i;
+ char from[PTH],to[PTH],n[PTH],o[PTH],j[PTH],answer[80];const char *fault;int i,ours;
  save_paths(requested);path(from,SAVEDIR,"SAVED.OK");
  if(kind(from)!=1)stop("There are no saved settings in C:\\XTSAVE. Nothing was changed.","Use your own backup. C:\\WINXT\\TROUBLE.TXT explains when a copy is made.");
  fault=save_fault();if(fault){printf("\n%s.",fault);stop("The saved settings cannot be used. Nothing was changed.",SAVEDIR);}
@@ -278,6 +293,9 @@ static int save_undo(const char *requested){
  for(;i<SAVES;i++){path(to,sys,saveleaf[i]);regular_or_missing(to);}
  puts("This restores the Windows settings saved before Windows XT was installed:");
  for(i=0;i<SAVES;i++)if(savehave[i])printf("  %s\\%s\n",i<2?win:sys,saveleaf[i]);
+ /* The record names SOUND.DRV only if Windows had one. Remove ours alone. */
+ path(o,sys,SOUND_FILE);ours=!savehave[3]&&pinned_file(o,SOUND_BYTES,SOUND_CRC);
+ if(ours)printf("  %s is removed; Windows had none before.\n",o);
  puts("Later changes to those files are replaced. Programs and C:\\WINXT are kept.");
  printf("Continue? [y/N] ");
  if(!fgets(answer,sizeof(answer),stdin)){puts("\nNothing was changed.");return 0;}
@@ -298,6 +316,9 @@ static int save_undo(const char *requested){
   begin(dir,saveleaf[i],n,o,j);copy_new(from,n,0);commit(dir,saveleaf[i],n,o,j);
   if(!pinned_file(to,savebytes[i],savesums[i]))stop("Restored file readback failed. Run C:\\UNDOXT again.",to);
  }
+ path(to,sys,SOUND_FILE);
+ if(ours&&pinned_file(to,SOUND_BYTES,SOUND_CRC)){if(remove(to)||kind(to))stop("Cannot remove the added SOUND.DRV. Run C:\\UNDOXT again.",to);}
+ else if(!savehave[3]&&kind(to))printf("Kept %s. It is not the file we added.\n",to);
  puts("Your previous Windows settings are back.");
  if(grabber_selected())puts("Your saved display is a Tandy mode. Start Windows with DISPWIN from C:\\WINXT,\nor run DISPLAY there to choose another display.");
  else printf("Start Windows with WIN /R from %s.\n",win);

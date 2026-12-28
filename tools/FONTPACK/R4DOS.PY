@@ -248,13 +248,32 @@ def tests(b):
             r = b.run(c, ['COMMAND /C C:\\SETUPXT.BAT', 'COMMAND /C C:\\UNDOXT.BAT'])
             require('not a usable copy' in r[0][1] and STARTED not in r[0][1], r[0][1])
             require('cannot be used' in r[1][1] and snapshot(c, *FOUR) == before, r[1][1])
-        # An unfinished save, without its record, is simply made again.
-        c = install('unfinish', ini=TANDY_INI)
-        (c/'XTSAVE').mkdir()
-        (c/'XTSAVE/WIN.INI').write_bytes(b'part')
-        (c/'XTSAVE/SAVED.NEW').write_bytes(b'part')
+
+    def existing_folder():
+        # Without SAVED.OK the folder's contents may be the user's only backup.
+        own = {'SYSTEM.INI': b'[boot]\r\nmy=backup\r\n', 'WIN.INI': b'part', 'SETUP.INF': b'mine', 'SOUND.DRV': b'mine'}
+        for n, files in (('backup', own), ('oldundo', {'SYSTEM.XT': b'x', 'WIN.XT': b'y'}),
+                         ('cutshort', {'SAVED.NEW': b'part'}), ('foreign', {'LETTER.TXT': b'Dear'})):
+            c = install(n, ini=TANDY_INI)
+            (c/'XTSAVE').mkdir()
+            for k, v in files.items():
+                (c/'XTSAVE'/k).write_bytes(v)
+            before = snapshot(c, *FOUR)
+            r = b.run(c, ['COMMAND /C C:\\SETUPXT.BAT', 'COMMAND /C C:\\UNDOXT.BAT'])
+            require('already holds files' in r[0][1] and STARTED not in r[0][1], n+':\n'+r[0][1])
+            require('no saved settings' in r[1][1] and snapshot(c, *FOUR) == before, n+' changed Windows:\n'+r[1][1])
+            require({p.name: p.read_bytes() for p in (c/'XTSAVE').iterdir()} == files, n+': C:\\XTSAVE was changed')
+        # The stop's own advice works, and an empty folder is no obstacle.
+        for p in (c/'XTSAVE').iterdir():
+            p.unlink()
         r = b.run(c, ['COMMAND /C C:\\SETUPXT.BAT'])
         require(STARTED in r[0][1] and (c/'XTSAVE/WIN.INI').read_bytes() == WIN_INI, r[0][1])
+        # Hidden files count too.
+        c = install('hidden', ini=TANDY_INI)
+        (c/'XTSAVE').mkdir()
+        (c/'XTSAVE/WIN.INI').write_bytes(b'mine')
+        r = b.run(c, ['ATTRIB +H C:\\XTSAVE\\WIN.INI', 'COMMAND /C C:\\SETUPXT.BAT'])
+        require('already holds files' in r[1][1] and (c/'XTSAVE/WIN.INI').read_bytes() == b'mine', r[0][1]+r[1][1])
 
     def interrupted_undo():
         c = install('again', ini=TANDY_INI)
@@ -300,8 +319,21 @@ def tests(b):
         c = install('nosound', sound=False)
         b.run(c, ['COMMAND /C C:\\SETUPXT.BAT'])
         require((c/'WINDOWS/SYSTEM/SOUND.DRV').exists() and not (c/'XTSAVE/SOUND.DRV').exists(), 'Unexpected saved sound')
-        r = b.run(c, ['C:\\WINXT\\FIXXT.EXE UNDO C:\\WINDOWS < C:\\Y.TXT'])
-        require(r[0][0] and (c/'WINDOWS/SYSTEM.INI').read_bytes() == SYSTEM_INI, r[0][1])
+        undo = 'C:\\WINXT\\FIXXT.EXE UNDO C:\\WINDOWS < C:\\%s.TXT'
+        ours = (c/'WINDOWS/SYSTEM/SOUND.DRV').read_bytes()
+        r = b.run(c, [undo % 'N'])
+        require('Nothing was changed' in r[0][1] and (c/'WINDOWS/SYSTEM/SOUND.DRV').read_bytes() == ours, r[0][1])
+        r = b.run(c, [undo % 'Y', undo % 'Y'])
+        require(r[0][0] and 'SOUND.DRV is removed' in r[0][1] and r[1][0] and 'SOUND.DRV' not in r[1][1], r[0][1]+r[1][1])
+        require((c/'WINDOWS/SYSTEM.INI').read_bytes() == SYSTEM_INI and
+                not (c/'WINDOWS/SYSTEM/SOUND.DRV').exists(), 'Undo left the added SOUND.DRV')
+        # A driver somebody else installed later is not ours to delete.
+        r = b.run(c, ['COMMAND /C C:\\SETUPXT.BAT'])
+        require(STARTED in r[0][1] and (c/'WINDOWS/SYSTEM/SOUND.DRV').read_bytes() == ours, r[0][1])
+        (c/'WINDOWS/SYSTEM/SOUND.DRV').write_bytes(b.oldsound)
+        r = b.run(c, [undo % 'Y'])
+        require(r[0][0] and 'not the file we added' in r[0][1] and
+                (c/'WINDOWS/SYSTEM/SOUND.DRV').read_bytes() == b.oldsound, r[0][1])
 
     def stock_display():
         c = install('stock')
@@ -358,7 +390,8 @@ def tests(b):
         require('Windows was not started. Read the RESERVE message' in r[0][1] and STARTED not in r[0][1], r[0][1])
         require('Video reservation failed' in r[1][1] and STARTED not in r[1][1], r[1][1])
 
-    return [full_undo, damaged_record, interrupted_undo, protected_ini, undo_batch, no_copy, no_sound, stock_display, wrong_directory, full_disk,
+    return [full_undo, damaged_record, existing_folder, interrupted_undo, protected_ini, undo_batch, no_copy, no_sound,
+            stock_display, wrong_directory, full_disk,
             long_owned_line, startup_lines, launchers]
 
 
