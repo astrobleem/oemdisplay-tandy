@@ -481,7 +481,7 @@ static char *cpuName(void)
 /* A line that wraps to a second row when it is too wide. Returns the rows used. */
 static int para(HDC dc, int l, int t, int r, char *s, int align)
 {
-    char l1[MAXBUF], l2[MAXBUF];
+    char l1[sizeof(drvBuf)], l2[sizeof(drvBuf)];    /* s may be a driver's long name */
     int lines = wrap2(dc, s, r - l, l1, l2);
 
     put(dc, l, t, r, C_BLACK, l1, align, KEY_NONE);
@@ -862,7 +862,7 @@ static void paintall(HDC dc)
 static void sampleMemory(void)
 {
     freeb = GetFreeSpace(0);
-    lastKB = (int)(freeb / 1024UL);
+    lastKB = freeb / 1024UL > 32767UL ? 32767 : (int)(freeb / 1024UL);
 }
 
 static void memTick(HWND w)
@@ -1233,7 +1233,7 @@ static void readFacts(HDC dc)
     grayc = GetNearestColor(dc, RGB(192, 192, 192));
     flags = GetWinFlags();
     if (flags & WF_PMODE) {
-        machineName = "Real mode only";
+        machineName = "PC compatible";      /* its ROM is out of reach here */
     } else {
         romseg = 0xF000U;
         machineName = machine();

@@ -23,8 +23,8 @@ Run `MAZE.EXE`. Every level is a new random maze; they grow from 4x4 to 15x15 ro
 | Escape | Close |
 
 Par is the shortest way out; match it for a "Perfect!". The map fills in as you look around: white is where you have been,
-gray is what you have seen. Chalk marks on the floor help too. In 16 colors every level has its own bricks, and so has
-the sky: **the moon is in the north**.
+gray is what you have seen. Chalk marks on the floor help too. In 16 colors every level has its own bricks, and every
+direction its own stars: **the moon is in the north**.
 
 `MAZE.INI` keeps the highest level you reached, where the next game starts, and your best result on every level. The
 160-wide screen has no room for the map.
@@ -44,9 +44,10 @@ the sky: **the moon is in the north**.
 
 ## Speed
 
-Forty squares of the built-in walk (`MAZE /T`) take 157 screen calls now and took 265 before, with the same number of
-pixels. The bricks add about 38 small fills in memory to each view. All in all a step should take as long as in
-the earlier build, which was measured in an emulator at about 0.6 seconds in 16 colors and 0.35 in the 640-wide modes
+Forty moves of the built-in walk (`MAZE /T`) take 157 screen calls now and took 265 before, with about as many
+pixels, by the count of our preview tool. The bricks add about 38 small fills in memory to each view. All in all a step
+should take as long as in the earlier build, which was measured in an emulator at about 0.6 seconds in 16 colors and 0.35 to
+0.4 in the 640-wide modes
 ([EVIDENCE/XTBENCH.TXT](EVIDENCE/XTBENCH.TXT)).
 
 ## Build and test

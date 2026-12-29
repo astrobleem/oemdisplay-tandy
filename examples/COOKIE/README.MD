@@ -13,7 +13,7 @@ Run `COOKIE.EXE` from anywhere. Your game is saved as `COOKIE.SAV` beside the pr
 | Click the cookie, or press Space | One more cookie, or many with rolling pins |
 | Press 1 to 5, or click the shop | Buy something. A lit price means you can afford it |
 | Click the golden cookie, or press G | A tenth of your cookies on top, or 20 seconds of frenzy: clicks count seven times |
-| Press Escape | Save and leave |
+| Press Escape | Save and leave. The first time it asks |
 
 A golden cookie comes by every minute or two and stays eight seconds. The bakery stops while another window is in
 use. Games saved by the first version still load.
@@ -21,7 +21,7 @@ use. Games saved by the first version still load.
 ## What is clever
 
 - **A click is cheap.** Only the bottom rows of the cookie and the digits that changed are drawn: about 25 times fewer
-  pixels than before. A second in which nothing changes draws nothing.
+  pixels than before, by our count. A second in which nothing changes draws nothing.
 - **It paints once.** The window opens at its final size and every area is filled a single time.
 - **One sheet for the screens with few colors.** The 2 and 4 color screens share black and white sheets, and
   Windows colors them as it copies.

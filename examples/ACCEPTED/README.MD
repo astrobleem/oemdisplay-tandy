@@ -2,7 +2,7 @@
 
 The programs in the folders beside this one were redone in December 2026. These are the four
 earlier builds that have no other copy in this repository. Their test records are still in their
-own folders (`TESTS.MD` and `EVIDENCE`) and describe these files, not the new ones.
+own folders (`TESTS.MD` or `TESTS.TXT`, and some have an `EVIDENCE` folder) and describe these files, not the new ones.
 
 | File | Program | Bytes | SHA-256 |
 | --- | --- | ---: | --- |

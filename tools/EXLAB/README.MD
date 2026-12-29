@@ -40,7 +40,7 @@ pixels inside the clip box, and pass everything on to Wine.
 
 **The time estimate** charges 8 ms per drawing call, on the screen or in a memory bitmap, and
 per pixel 40, 12 or 5 microseconds on the screen in 16, 4 or 2 colors and 25 in memory. The 8,
-40 and 5 come from the notes in [Maze](../../examples/MAZE/README.MD), and 12 is interpolated. The 25 is
+40 and 5 come from the notes for the earlier [Maze](../../examples/MAZE/README.MD), and 12 is interpolated. The 25 is
 fitted to the 696 memory fills timed in [VISPART2](../../experiments/VISPART2/TESTS.MD), scaled from its
 1500 emulator cycles to about 360. Use it to compare two versions of a program, not as a speed claim.
 

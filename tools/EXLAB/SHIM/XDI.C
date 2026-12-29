@@ -80,11 +80,11 @@ static int nearest(COLORREF c,int x,int y){static int th[4][4]={{0,8,2,10},{12,4
 got:for(i=0;i<16;i++)if(vga[i][0]==pal[b][0]&&vga[i][1]==pal[b][1]&&vga[i][2]==pal[b][2])return i;return 0;}
 LONG F XGetBitmapBits(HBITMAP b,LONG n,void FAR *p){int i=find(b),x,y,c,k,wb;unsigned char FAR *q=(unsigned char FAR *)p;HDC m;HGDIOBJ o;LONG t;if(i<0)return GetBitmapBits(b,n,p);
  wb=((bw[i]+15)/16)*2;t=(LONG)wb*4*bh[i];if(n<t)return 0;m=CreateCompatibleDC(NULL);o=SelectObject(m,b);if(!o){DeleteDC(m);return 0;}_fmemset(q,0,(unsigned)t);
- for(y=0;y<bh[i];y++)for(x=0;x<bw[i];x++){c=nearest(GetPixel(m,x,y),x,y);for(k=0;k<4;k++)if(c>>k&1)q[(y*4+k)*wb+(x>>3)]|=(unsigned char)(0x80>>(x&7));}
+ for(y=0;y<bh[i];y++)for(x=0;x<bw[i];x++){c=nearest(GetPixel(m,x,y),x,y);for(k=0;k<4;k++)if(c>>k&1)q[(unsigned)(y*4+k)*wb+(x>>3)]|=(unsigned char)(0x80>>(x&7));}
  SelectObject(m,o);DeleteDC(m);return t;}
 LONG F XSetBitmapBits(HBITMAP b,DWORD n,const void FAR *p){int i=find(b),x,y,k,c,wb,db;const unsigned char FAR *q=(const unsigned char FAR *)p;HGLOBAL g;unsigned char FAR *o;HDC d;struct{BITMAPINFOHEADER h;RGBQUAD c[16];}bi;
  mpix+=n*2;mcalls++;if(i<0)return SetBitmapBits(b,n,p);wb=((bw[i]+15)/16)*2;db=((bw[i]*4+31)/32)*4;g=GlobalAlloc(GHND,(DWORD)db*bh[i]);if(!g)return 0;o=(unsigned char FAR *)GlobalLock(g);
- for(y=0;y<bh[i]&&(DWORD)(y+1)*4*wb<=n;y++)for(x=0;x<wb;x++){unsigned char a[4];for(k=0;k<4;k++)a[k]=q[(y*4+k)*wb+x];for(k=0;k<4;k++){int z=x*4+k;if(z>=db)break;c=0;{int j;for(j=0;j<4;j++){if(a[j]>>(7-2*k)&1)c|=16<<j;if(a[j]>>(6-2*k)&1)c|=1<<j;}}o[(long)y*db+z]=(unsigned char)c;}}
+ for(y=0;y<bh[i]&&(DWORD)(y+1)*4*wb<=n;y++)for(x=0;x<wb;x++){unsigned char a[4];for(k=0;k<4;k++)a[k]=q[(unsigned)(y*4+k)*wb+x];for(k=0;k<4;k++){int z=x*4+k;if(z>=db)break;c=0;{int j;for(j=0;j<4;j++){if(a[j]>>(7-2*k)&1)c|=16<<j;if(a[j]>>(6-2*k)&1)c|=1<<j;}}o[(long)y*db+z]=(unsigned char)c;}}
  _fmemset(&bi,0,sizeof bi);bi.h.biSize=40;bi.h.biWidth=bw[i];bi.h.biHeight=-(LONG)bh[i];bi.h.biPlanes=1;bi.h.biBitCount=4;for(k=0;k<16;k++){bi.c[k].rgbRed=(BYTE)vga[k][0];bi.c[k].rgbGreen=(BYTE)vga[k][1];bi.c[k].rgbBlue=(BYTE)vga[k][2];}
  d=GetDC(NULL);SetDIBits(d,b,0,bh[i],o,(BITMAPINFO FAR *)&bi,DIB_RGB_COLORS);ReleaseDC(NULL,d);GlobalUnlock(g);GlobalFree(g);return (LONG)n;}
 /* Answers a real-mode 8088 would give. */

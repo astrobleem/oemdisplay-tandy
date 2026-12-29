@@ -653,7 +653,7 @@ long FAR PASCAL WndProc(HWND w, UINT m, WPARAM wp, LPARAM lp) {
         blinkPh[1] = -1;
         return 0;
     case WM_SYSCOMMAND:
-        switch (wp) {
+        switch (wp & 0xFFF0) {
         case IDM_ABOUT: About(w); return 0;
         case IDM_BLUE: SetIris(w, 0); return 0;
         case IDM_GREEN: SetIris(w, 1); return 0;

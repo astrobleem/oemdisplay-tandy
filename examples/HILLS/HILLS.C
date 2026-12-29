@@ -426,7 +426,7 @@ long FAR PASCAL WndProc(HWND hwnd, unsigned msg, WORD wParam, LONG lParam)
             SendMessage(gList, LB_SETCURSEL, gStart, 0L);
             gSel = gAvail[gStart];
             ShowScene();
-            SetStatus("Choose a scene, then Use this.");
+            SetStatus(gUseText[3] ? "Choose a scene, then Use this." : "Choose a scene, then Use.");
         } else {
             gSel = -1;
             if (gMode < 0) {

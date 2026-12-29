@@ -16,13 +16,14 @@ Green digital rain, as a demo or as the Windows XT screen saver.
 | Any key | Closes | Wakes; held keys are drained before the screen returns |
 | Escape | Closes | Wakes |
 | Mouse button | Closes | Wakes; a held button is drained |
-| Real mouse movement (more than 2 pixels) | Closes | Wakes |
+| Mouse movement | Closes, from 3 pixels on | Wakes |
 | Window deactivated or task switch | Closes | Closes without taking focus back |
 
 ## What is clever
 
 - **A drawing budget.** The earlier version repainted the whole screen for every step, about two and a half
-  seconds on an 8088. This one draws at most five characters per 55 ms tick, about 44 ms of work.
+  seconds on an 8088 by our estimate. This one draws at most five characters per 55 ms tick, four in 16 colors: about
+  44 ms of work.
 - **Long trails for free.** A stream changes four characters per step however long it is: the white head, the
   one behind it, the middle that dims and the end that goes dark.
 - **One copy per character.** All signs are drawn once, in four shades, into one bitmap. A changed character is

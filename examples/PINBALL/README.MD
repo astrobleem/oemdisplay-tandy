@@ -43,7 +43,7 @@ python3 -B examples/PINBALL/UPDATE.PY ../wonderland-pinball
 python3 -B tools/FONTPACK/EXAPPS.PY --help
 ```
 
-The first command copies the game and pins it. The second builds the next Windows XT package with it.
+The first command copies the game and pins it. The second shows how to build the next Windows XT package with it.
 
 The game is under the [MIT license](LICENSE.TXT). The earlier Pinball example is in this
 repository's history.

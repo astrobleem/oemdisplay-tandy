@@ -194,7 +194,7 @@ static void fillBox(BOX *b, HBRUSH brush)
 }
 static HBRUSH starBrush(int level, int tint)
 {
-    /* Two- and four-color screens have no gray or tints: every star is white.
+    /* Two- and four-color screens have no tints. Their dim stars use the gray patterns of Windows.
        The nearest stars stay white too, so their streak never needs a brush change. */
     if (screenBits <= 2 || level == LEVEL_NEAR || !tint) {
         if (level == LEVEL_DIM)

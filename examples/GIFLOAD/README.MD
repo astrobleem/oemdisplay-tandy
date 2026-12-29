@@ -33,7 +33,7 @@ transparency and other extensions are refused with the reason. Files are written
 - **It never holds the picture in memory.** The decoder writes each row straight to its place in the BMP, and the
   preview reads back only the rows and dots it shows.
 - **Picking a file is instant.** Size, colors and interlacing come from the first bytes of the file.
-- **Bad files are safe.** The decoder checks every code. It has been fed 20,000 damaged files under memory checkers, and
+- **Bad files are safe.** The decoder checks every code. It has been fed 10,000 damaged files under memory checkers, and
   a failed conversion leaves nothing behind.
 - **Empty floppy drives stay quiet.** Drives are listed without touching them.
 

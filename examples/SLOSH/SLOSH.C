@@ -249,11 +249,11 @@ static void drawfloor(void)
         fill(floorDC, sandBrush, x, top, (int)((long)(i + 1) * cw / 24) - x, ch - deep - top);
     }
     for (i = 0; i < 10; i++) {
-        SetPixel(floorDC, (i * 37 + 8) % 100 * cw / 100, floor + 2 + i * 5 % 7,
+        SetPixel(floorDC, (int)((i * 37 + 8) % 100 * (long)cw / 100), floor + 2 + i * 5 % 7,
                  i % 3 ? speckDark : speckLight);
     }
     for (i = 0; i < sizeof(thing) / sizeof(thing[0]); i++)
-        sprite(floorDC, thing[i].cell, thing[i].x * cw / 100,
+        sprite(floorDC, thing[i].cell, (int)((long)thing[i].x * cw / 100),
                floor - cells[thing[i].cell][3] - thing[i].up);
 }
 

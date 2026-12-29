@@ -1207,7 +1207,7 @@ long FAR PASCAL WndProc(HWND w, UINT m, WPARAM wp, LPARAM lp)
         createcontrols(w, instance);
         readprefs();
         SendMessage(hDither, BM_SETCHECK, dither, 0L);
-        setstatus("Pick a GIF on the left. Enter opens folders; Escape closes.");
+        setstatus("Pick a GIF. Enter opens folders; Escape closes.");
         fillist();
         return 0;
     case WM_SIZE:
@@ -1396,6 +1396,7 @@ int PASCAL WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show)
     MSG msg;
     int width, height;
 
+    SetErrorMode(1);            /* an empty drive is an error for us, not a box from Windows */
     instance = inst;
     if (!prev && !registerall(inst)) {
         return 1;

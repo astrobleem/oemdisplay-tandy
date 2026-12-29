@@ -9,7 +9,7 @@
  * The first paint fills each area once: the window has no background brush,
  * so Windows never erases it under our pictures. The one-bit sheet is made
  * straight from the resource bits, with no copy through a memory picture.
- * Timers stop while the window is inactive or minimized.
+ * The bakery rests while the window is inactive or minimized.
  *
  * Text uses only the system font. Bold is two draws one pixel apart. Every
  * text sits in a box with one blank row above and below it, so nothing clips.
@@ -483,6 +483,8 @@ static void pressUp(void)
 
     if (!pressState)
         return;
+    if (pressState == 1)
+        ReleaseCapture();
     pressState = 0;
     if (minimized || !ready)
         return;
@@ -1251,8 +1253,9 @@ LONG FAR PASCAL WndProc(HWND w, UINT m, WPARAM wp, LPARAM lp)
         x = (int)LOWORD(lp);
         y = (int)HIWORD(lp);
         if (inCookie(x, y)) {
-            SetCapture(w);
             pressDown(1);
+            if (pressState == 1)            /* not while Space is held */
+                SetCapture(w);
         } else if (goldUp && inRect(&rGold, x, y)) {
             claimGold();
         } else {
@@ -1260,10 +1263,8 @@ LONG FAR PASCAL WndProc(HWND w, UINT m, WPARAM wp, LPARAM lp)
         }
         return 0L;
     case WM_LBUTTONUP:
-        if (pressState == 1) {
-            ReleaseCapture();
+        if (pressState == 1)
             pressUp();
-        }
         return 0L;
     case WM_KEYDOWN:
         onKey(wp, lp);

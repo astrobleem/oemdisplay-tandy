@@ -77,11 +77,12 @@ static int sample(HDC d, COLORREF c, int idx)
         if (o && br) {
             SetRect(&r, 0, 0, 16, 8);
             FillRect(m, &r, br);
+        }
+        /* deselect before reading the bits: a bitmap selected into a DC
+           cannot be read by every driver's GetBitmapBits */
+        if (o) SelectObject(m, o);
+        if (o && br) {
             GetObject(b, sizeof(bi), (LPSTR)&bi);
-            /* deselect before reading the bits: a bitmap selected into a
-               DC cannot be read by every driver's GetBitmapBits */
-            SelectObject(m, o);
-            o = NULL;
             if (bi.bmPlanes == 4 && bi.bmBitsPixel == 1 &&
                 bi.bmWidthBytes == 2 &&
                 GetBitmapBits(b, 64L, (LPSTR)bits) == 64L) {
@@ -256,7 +257,8 @@ static int viewinit(HDC d, int w, int h)
     if (ok) {
         GetObject(vbm, sizeof(bi), (LPSTR)&bi);
         if (bi.bmPlanes != 4 || bi.bmBitsPixel != 1 || (bi.bmWidthBytes & 1) ||
-            bi.bmWidthBytes * 8 < w) ok = 0;
+            bi.bmWidthBytes * 8 < w ||
+            (DWORD)bi.bmWidthBytes * 4 * (h + HUDH) > 65000UL) ok = 0;
     }
     if (ok) {
         vmem = GlobalAlloc(GMEM_MOVEABLE,

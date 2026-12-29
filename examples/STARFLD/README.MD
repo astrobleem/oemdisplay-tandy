@@ -25,7 +25,7 @@ Windows gets the keyboard back, and it restores the mouse pointer. It installs n
   the closest rush past with a short trail. One in five has a color.
 - **Two stars per tick, about five drawing calls.** The near ones get most of the turns, so the front of the
   picture moves smoothly while far stars wait.
-- **No division while flying.** Two small tables turn distance into screen position.
+- **No division for the view.** Two small tables turn distance into screen position.
 - **You are steering.** The point you fly toward wanders slowly around the middle of the screen.
 - **Wait a minute.** Now and then a small planet with a ring drifts by.
 

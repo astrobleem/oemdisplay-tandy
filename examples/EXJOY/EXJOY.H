@@ -4,7 +4,7 @@
 #define ID_PAUSE      101
 #define ID_CALIBRATE  102
 #define ID_RESET      103
-#define IDM_ABOUT     100
+#define IDM_ABOUT     0x10      /* system menu: Windows keeps the last four bits for itself */
 
 #define BM_KNOB160    201
 #define BM_KNOB320    202

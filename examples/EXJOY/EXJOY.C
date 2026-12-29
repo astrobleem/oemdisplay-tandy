@@ -1,13 +1,13 @@
 /* EXJOY: a Tandy 1000 EX joystick tester for Windows 3.0 real mode.
  *
- * Two square fields (Left and Right) show each stick as a round knob, the range it
+ * Two fields (Left and Right) show each stick as a round knob, the range it
  * has reached as a dotted box, and the two buttons of each stick as lamps. The raw
  * numbers are loop counts for this machine speed, not degrees.
  *
  * It stays fast on an 8088: the field, labels and frames live in one off-screen
  * picture that is copied with a single BitBlt; a moving knob is composed in a
  * second off-screen picture and copied to the screen once; numbers are redrawn only
- * when they change and about three times a second; and the screen is never repainted
+ * when they change and about twice a second; and the screen is never repainted
  * in full during play. Polling runs 9 times a second from a 110 ms timer.
  */
 #define WINVER 0x0300
@@ -67,7 +67,7 @@ static int trailDirty[2];           /* the box grew since it was last drawn */
 static RECT shownBox[2];
 static unsigned char raw[JOY_SAMPLES];
 static JOY_SAMPLE sample;
-static JOY_CAL cal;
+static JOY_CAL cal, calBefore;       /* calBefore: for a canceled calibration */
 static JOY_TRAIL trail[2];
 static int pos[2][2];               /* field positions 0..100 for X and Y of each pad */
 static int demo, held, inactive, wizard, calibrated, ticks;
@@ -826,6 +826,7 @@ static void wizardStart(void)
         return;
     }
     wizard = 1;
+    calBefore = cal;
     showButtons(0);
     setNotice(stepNote(1));
     showPrompt();
@@ -834,6 +835,7 @@ static void wizardStart(void)
 static void wizardCancel(void)
 {
     wizard = 0;
+    cal = calBefore;
     showButtons(1);
     clearPromptRows();
     setNotice("Canceled");
@@ -1166,7 +1168,7 @@ LONG FAR PASCAL WndProc(HWND w, UINT m, WPARAM wp, LPARAM lp)
         inactive = (wp == 0);
         break;                          /* Windows gives the keyboard back to the window */
     case WM_SYSCOMMAND:
-        if (wp == IDM_ABOUT) {
+        if ((wp & 0xFFF0) == IDM_ABOUT) {
             aboutBox(w);
             return 0L;
         }

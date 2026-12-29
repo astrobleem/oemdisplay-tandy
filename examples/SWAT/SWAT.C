@@ -459,10 +459,12 @@ static void preparedc(HDC dc)
 /* Compares the game with what is on the screen and draws the difference. */
 static void sync(HWND w)
 {
-    HDC dc = GetDC(w);
+    HDC dc;
     RECT r;
     int i, want;
 
+    if (IsIconic(w)) return;            /* WM_PAINT catches up */
+    dc = GetDC(w);
     preparedc(dc);
     want = g.paused ? CARD_PAUSE : g.over ? CARD_OVER : !g.playing ? CARD_START : g.banner ? CARD_ROUND : CARD_NONE;
     if (want != card && card) setcard(dc, CARD_NONE);
@@ -713,7 +715,7 @@ LONG FAR PASCAL WndProc(HWND w, UINT m, WPARAM wp, LPARAM lp)
         return 1L;
     case WM_PAINT:
         repaint(w);
-        if (!g.playing && !card) sync(w);       /* the first card, once the table is there */
+        if (!g.playing || g.paused) sync(w);    /* a card that is not up yet */
         return 0L;
     case WM_TIMER:
         tick(w);
