@@ -39,7 +39,8 @@ The last two turn the drawings into the picture sheets, and `PICS.H` says where 
 [EXLAB](../../tools/EXLAB/README.MD) explains the tools.
 
 TESTS.MD, EVIDENCE and INSTALL.TXT belong to the first version. It is still in
-[TANDYLAB](../TANDYLAB/README.MD) and in the COOKSET download.
+[TANDYLAB](../TANDYLAB/README.MD) and in the COOKSET download. COOKSET's packer, `tools/APPSET/PACK.PY`, checks
+the program's hash and refuses this newer one. To build COOKSET again, first put TANDYLAB's `COOKIE.EXE` in this folder.
 
 **Status:** built with Microsoft C 6 and exercised in all five screen modes under Wine. Not yet run on real
 Windows 3.0 or a real Tandy.
