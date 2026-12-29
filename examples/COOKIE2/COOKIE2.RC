@@ -1,0 +1,6 @@
+/* Resources for COOKIE2. The pictures are original: the .ART files, converted with EXLAB. */
+#include "COOKIE2.H"
+
+COOKIE ICON "COOKIE2.ICO"
+BM_PICS4 BITMAP "PICS4.BMP"
+BM_PICS1 BITMAP "PICS1.BMP"

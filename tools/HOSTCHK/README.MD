@@ -1,6 +1,6 @@
 # Host checks
 
-Three tools in this folder run the host-only checks. They need no emulator, no Windows host and no external toolchain beyond the C compiler (`gcc` or `cc`) that some C host tests use.
+Four tools in this folder run the host-only checks. They need no emulator, no Windows host and no external toolchain beyond the C compiler (`gcc` or `cc`) that some C host tests use.
 
 ## Commands
 
@@ -9,6 +9,7 @@ Run these from the repository root.
     python3 -B tools/HOSTCHK/DOCLINK.PY --self-test
     python3 -B tools/HOSTCHK/DOCLINK.PY
     python3 -B tools/HOSTCHK/PACKCHK.PY WXTEXRC.ZIP
+    python3 -B tools/HOSTCHK/EXCHECK.PY
     python3 -B tools/HOSTCHK/RUNALL.PY --list
     python3 -B tools/HOSTCHK/RUNALL.PY --only SUBSTRING
     python3 -B tools/HOSTCHK/RUNALL.PY --logs DIRECTORY
@@ -34,6 +35,13 @@ Fenced code and inline code are ignored. External URLs are not fetched. The `--s
 - names fit 8.3, and no Windows file asks for a version above 3.00.
 
 A display title longer than 47 characters prints a `NOTE`, because the Windows 3.0 DDK sample sets that limit.
+
+## EXCHECK.PY
+
+`EXCHECK.PY` ties the examples to what is made from them:
+
+- `tools/APPSET/PACK.PY` picks the accepted Cookie and Minesweeper by itself, and COOKSET and MINESET come out byte for byte as accepted. The compiler is the only part that is replaced. It fails when a newer program is put in the accepted one's place.
+- `BOX.H` is the same in every example that uses it.
 
 ## RUNALL.PY
 
