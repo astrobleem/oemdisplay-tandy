@@ -811,6 +811,44 @@
    }
   },
   {
+   "session": "x_end_cancel",
+   "purpose": "leave Windows with an unsaved game: cancel",
+   "seconds": 49.0,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 3,
+   "programs": {
+    "COOKIE2": "final",
+    "SWAT": "final",
+    "HILLS": "final",
+    "GIFLOAD": "final",
+    "EXJOY": "final",
+    "SLOSH": "final",
+    "XTEYES": "final"
+   }
+  },
+  {
+   "session": "x_end_yes",
+   "purpose": "leave Windows with an unsaved game: yes",
+   "seconds": 47.8,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 2,
+   "programs": {
+    "COOKIE2": "final",
+    "SWAT": "final",
+    "HILLS": "final",
+    "GIFLOAD": "final",
+    "EXJOY": "final",
+    "SLOSH": "final",
+    "XTEYES": "final"
+   }
+  },
+  {
    "session": "x_golden_320x200x16",
    "purpose": "golden 320x200x16",
    "seconds": 165.4,

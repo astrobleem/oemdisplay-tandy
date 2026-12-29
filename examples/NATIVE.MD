@@ -50,6 +50,8 @@ Maze's own test also ran as a 16-bit program on this Windows and gave `replay=17
 | A game of Cookie 2 | The file stays the same | Saves by itself |
 | One or two bytes too many, or counts of 65535 | Says "Damaged" and leaves the file alone | Asks before it replaces `COOKIE2.SAV`; never touches `COOKIE.SAV` |
 
+Leaving Windows with an unsaved game asks the same question: Cancel keeps Windows open, and Yes saves before it closes.
+
 `TESTSAVE.C` adds 469,595 checks, on a modern computer and as a 16-bit program: every count from 0 to 65535 in every place,
 every wrong length and every wrong bit. With the old signed comparison it fails 163,840 times.
 
