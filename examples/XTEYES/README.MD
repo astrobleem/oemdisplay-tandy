@@ -45,8 +45,8 @@ The last line redraws the art and `XTGEOM.H`. [EXLAB](../../tools/EXLAB/README.M
 This is version 2.0. TESTS.TXT, EVIDENCE and SHA256.TXT describe version 1.0, which is kept in
 [ACCEPTED](../ACCEPTED/README.MD).
 
-**Status:** built with Microsoft C 6 and exercised in all five screen modes under Wine. Not yet run on real
-Windows 3.0 or a real Tandy.
+**Status:** built with Microsoft C 6 and played in all five screen modes on real Windows 3.0 in an emulated Tandy
+([what was tested](../NATIVE.MD)). Not yet run on a real Tandy.
 
 XTEyes is original code and art under the MIT license in LICENSE.TXT. It was inspired by the classic xeyes and by Michael
 Duerr's [WinEyes](https://github.com/michaelduerrwhiteduck/WinEyes), and uses nothing from either.

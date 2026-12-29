@@ -48,5 +48,5 @@ The first command copies the game and pins it. The second shows how to build the
 The game is under the [MIT license](LICENSE.TXT). The earlier Pinball example is in this
 repository's history.
 
-**Status:** this exact file was played in all five screen modes under Wine, which is where the
-pictures come from. Its own repository records what was tested on Windows 3.0 and on a Tandy 1000 EX.
+**Status:** this exact file was played in all five screen modes on real Windows 3.0 in an emulated Tandy
+([what was tested](../NATIVE.MD)). Its own repository records what was tested on a Tandy 1000 EX.

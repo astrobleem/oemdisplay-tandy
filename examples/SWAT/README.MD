@@ -34,7 +34,8 @@ crumb is gone. `SWAT.INI` keeps your best score. A Tandy plays sounds; other mac
   fly at most has to be drawn in a tick.
 - **Two copies move a fly.** One brings the tablecloth back from memory, the other puts the fly down. Its white
   background lets the cloth show through, so it needs no mask.
-- **The swatter is free.** It is a real mouse pointer, and Windows moves it.
+- **The swatter is free.** It is a real mouse pointer, and Windows moves it. There are two sets, because pointers on a Tandy
+  have 16 rows and on other displays 32.
 - **One set of rules.** `GAME.H` knows nothing of Windows. The test plays whole games with it at several levels of skill,
   and that is how the rounds got their pace.
 
@@ -58,5 +59,5 @@ does not have. The last draws all pictures again; it needs Pillow and cairocffi.
 This is version 2, written anew. TESTS.MD describes version 1.1, which is kept in [ACCEPTED](../ACCEPTED/README.MD). Its
 full-screen path, which wrote to the screen behind Windows' back, is gone.
 
-**Status:** built with Microsoft C 6 and exercised in all five screen modes under Wine. Not yet run on real
-Windows 3.0 or a real Tandy.
+**Status:** built with Microsoft C 6 and played in all five screen modes on real Windows 3.0 in an emulated Tandy
+([what was tested](../NATIVE.MD)). Not yet run on a real Tandy.

@@ -19,7 +19,7 @@ appears as it will look on your screen. The new file goes next to the GIF, and n
 | Alt+S | Type another name for the new file |
 | Alt+D | Dither: mix dots for smoother shades, best in 2 and 4 colors |
 | Alt+F | Full size. Any key goes back |
-| Alt+P | Open the new file in Paintbrush |
+| Alt+P | Open the new file in Paintbrush. This program closes, to leave Paintbrush the memory |
 | Alt+W | Use it as wallpaper the next time Windows starts |
 
 In the 160-wide mode the list and the picture take turns. Press **Preview** or **List** to switch.
@@ -51,8 +51,8 @@ The test compares every pixel with Pillow in every palette. `FUZHOST.C` explains
 EVIDENCE, EVIDENCE.JSON, SHA256.JSON and MILESTONE.ZIP belong to the first version, which is still in
 [TANDYLAB](../TANDYLAB/README.MD). Its test tools for real Windows 3.0 are in MILESTONE.ZIP.
 
-**Status:** built with Microsoft C 6 and exercised in all five screen modes under Wine. Not yet run on real
-Windows 3.0 or a real Tandy.
+**Status:** built with Microsoft C 6 and played in all five screen modes on real Windows 3.0 in an emulated Tandy
+([what was tested](../NATIVE.MD)). Not yet run on a real Tandy.
 
 GIF is a CompuServe format, and "The Graphics Interchange Format(c) is the Copyright property of CompuServe
 Incorporated. GIF(sm) is a Service Mark property of CompuServe Incorporated." The decoder was written from the published

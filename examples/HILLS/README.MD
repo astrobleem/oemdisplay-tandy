@@ -44,5 +44,5 @@ The second line repaints every picture and needs only Pillow. `HILL160.BMP` and 
 Meadow, byte for byte; TESTS.TXT and SHA256.TXT describe that first pair, and `HILL160.PNG` and `HILL320.PNG` show them on
 the real desktop. [EXLAB](../../tools/EXLAB/README.MD) explains the tools.
 
-**Status:** the chooser is built with Microsoft C 6 and exercised in all five screen modes under Wine. Not yet run on
-real Windows 3.0 or a real Tandy.
+**Status:** the chooser is built with Microsoft C 6 and was used in all five screen modes on real Windows 3.0 in an emulated
+Tandy ([what was tested](../NATIVE.MD)). Not yet run on a real Tandy.

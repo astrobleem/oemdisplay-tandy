@@ -8,7 +8,7 @@ colors to 640x200 in black and white (Tandinator starts at 320x200). Click a pic
 | | | |
 | --- | --- | --- |
 | <a href="PINBALL/README.MD"><img src="PINBALL/SHOTS/320X16.PNG" alt="Wonderland Royal Pinball" width="250"></a><br>**[Wonderland Royal Pinball](PINBALL/README.MD)**<br>Flippers, bumpers and a queen. Ships with Windows XT. | <a href="MAZE/README.MD"><img src="MAZE/SHOTS/320X16.PNG" alt="Maze" width="250"></a><br>**[Maze](MAZE/README.MD)**<br>A brick maze at night. Behind the door the sun is shining. Also a screen saver. | <a href="SWAT/README.MD"><img src="SWAT/SHOTS/320X16.PNG" alt="Fly Swat" width="250"></a><br>**[Fly Swat](SWAT/README.MD)**<br>Keep the flies off the picnic. Mind the bee! |
-| <a href="COOKIE/README.MD"><img src="COOKIE/SHOTS/320X16.PNG" alt="Cookie Clicker" width="250"></a><br>**[Cookie Clicker](COOKIE/README.MD)**<br>One cookie, then a bakery, then a factory. | <a href="TANDINAT/README.MD"><img src="TANDINAT/SHOTS/320x200x16.PNG" alt="Tandinator" width="250"></a><br>**[Tandinator](TANDINAT/README.MD)**<br>Think of somebody. It guesses who. |  |
+| <a href="COOKIE2/README.MD"><img src="COOKIE2/SHOTS/320X16.PNG" alt="Cookie 2" width="250"></a><br>**[Cookie 2](COOKIE2/README.MD)**<br>One cookie, then a bakery, then a factory. | <a href="TANDINAT/README.MD"><img src="TANDINAT/SHOTS/320x200x16.PNG" alt="Tandinator" width="250"></a><br>**[Tandinator](TANDINAT/README.MD)**<br>Think of somebody. It guesses who. |  |
 
 ## Things for the desktop
 
@@ -61,9 +61,11 @@ python3 -B tools/EXLAB/BUILD.PY examples/MAZE --toolchain TOOLS --watcom OW19 --
 
 ## Also here
 
+- [COOKIE](COOKIE/README.MD): the first Cookie. The COOKSET download is made from it
 - [ACCEPTED](ACCEPTED/README.MD): four earlier builds that were tested on real Windows 3.0
 - [TANDYLAB](TANDYLAB/README.MD): the collection of October 2026, as it was
 - [WXTSPL](WXTSPL/README.TXT): the Windows XT startup picture and its updater
 
-**Status:** the December 2026 versions were built with Microsoft C 6 and exercised in all five modes under Wine, not yet on
-real Windows 3.0 or a real Tandy. Tandinator, Start and the cube are unchanged; their READMEs say how they were tested.
+**Status:** the December 2026 versions were built with Microsoft C 6 and played in all five modes on real Windows 3.0 in an
+emulated Tandy: [NATIVE.MD](NATIVE.MD) has the list. They have not run on a real Tandy yet. Tandinator, Start, Ovals and the
+cube are unchanged; their READMEs say how they were tested.

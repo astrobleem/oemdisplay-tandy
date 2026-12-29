@@ -39,5 +39,5 @@ python3 -B examples/STARFLD/SOURCE/RUNHOST.PY
 The second line checks the star math on any computer, with 16-bit numbers like the real program's.
 [EXLAB](../../tools/EXLAB/README.MD) explains the tools. TESTS.MD describes the earlier version.
 
-**Status:** built with Microsoft C 6 and exercised in all five screen modes under Wine. Not yet run on real
-Windows 3.0 or a real Tandy.
+**Status:** built with Microsoft C 6 and played in all five screen modes on real Windows 3.0 in an emulated Tandy
+([what was tested](../NATIVE.MD)). Not yet run on a real Tandy.

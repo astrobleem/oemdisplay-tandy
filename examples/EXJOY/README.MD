@@ -42,5 +42,5 @@ The second line checks the decoding and calibration on any computer. [BUILD.MD](
 This is version 2. TESTS.MD describes the first one, which is kept in [ACCEPTED](../ACCEPTED/README.MD). Its `/test` and
 `/porttest` switches are gone.
 
-**Status:** built with Microsoft C 6 and exercised in all five screen modes under Wine. Not yet run on real
-Windows 3.0, a real Tandy or a real joystick.
+**Status:** built with Microsoft C 6 and played in all five screen modes on real Windows 3.0 in an emulated Tandy
+([what was tested](../NATIVE.MD)). Not yet run on a real Tandy or with a real joystick.

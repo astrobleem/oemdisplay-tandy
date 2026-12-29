@@ -59,7 +59,7 @@ python3 -B examples/MAZE/BUILD.PY --dosbox DOSBOX-X --repo TOOLS --out NEW-DIR2 
 ```
 
 The second line checks the mazes, the walking and every view on any computer. The third builds the same test as a Windows
-program; it writes `C:\MAZETEST.LOG`. Both must end with `replay=944589775`, because the drawing is assembly in one
+program; it writes `C:\MAZETEST.LOG`. Both must end with `replay=1764877745`, because the drawing is assembly in one
 and C in the other. `FONTGEN.PY` makes `FONT.H`. [EXLAB](../../tools/EXLAB/README.MD) explains the tools.
 
 | File | Contents |
@@ -72,5 +72,5 @@ and C in the other. `FONTGEN.PY` makes `FONT.H`. [EXLAB](../../tools/EXLAB/READM
 
 TESTS.MD and EVIDENCE describe the earlier build, which had gray walls and is kept in [ACCEPTED](../ACCEPTED/README.MD).
 
-**Status:** built with Microsoft C 6 and exercised in all five screen modes under Wine, where the 16-bit test
-gives the same checksum as the host. Not yet run on real Windows 3.0 or a real Tandy.
+**Status:** built with Microsoft C 6 and played in all five screen modes on real Windows 3.0 in an emulated Tandy
+([what was tested](../NATIVE.MD)). Not yet run on a real Tandy.

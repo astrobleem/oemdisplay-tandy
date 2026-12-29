@@ -37,5 +37,6 @@ python3 -B examples/TABOUT/TEST.PY
 The second line checks the machine names against made-up ROM pictures. [EXLAB](../../tools/EXLAB/README.MD)
 explains the tools. TESTS.MD and EVIDENCE describe the earlier version.
 
-**Status:** built with Microsoft C 6 and exercised in all five screen modes under Wine. Not yet run on real
-Windows 3.0 or a real Tandy. Machine names are not checked on real machines.
+**Status:** built with Microsoft C 6 and played in all five screen modes on real Windows 3.0 in an emulated Tandy
+([what was tested](../NATIVE.MD)). Not yet run on a real Tandy. Machine names are not checked on real
+machines.

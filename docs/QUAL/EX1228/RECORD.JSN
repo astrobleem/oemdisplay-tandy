@@ -1,0 +1,1155 @@
+{
+ "date": "2026-12-28",
+ "emulator": "DOSBox-X 2024.03.01",
+ "machine": "tandy",
+ "cpu": "8086_prefetch, no coprocessor",
+ "cycles_per_ms": {
+  "programs": 60000,
+  "setup": 100000
+ },
+ "conventional_kb": 640,
+ "ems_xms_umb": false,
+ "dos": "IBM PC DOS 3.20 from its own disk image; the DOS of DOSBox-X (5.0) for SETUP, STARTXT and UNDOXT",
+ "windows": "3.00, real mode, stock installation",
+ "disk_image_sha256": "4c9fc47eb759aee51c4d787f6fb4cb25403c5594fc9c47f22016b72b8716f42f",
+ "physical_hardware": false,
+ "speed_claim": "none: the emulated machine is much faster than a Tandy 1000 EX",
+ "packet": {
+  "name": "WXTEXAPP.ZIP",
+  "bytes": 1259640,
+  "sha256": "e8788638fc15404fb498a89309ddd7e968568d1c1784749d80e8a3db7c3fefb2",
+  "released": false,
+  "base": "WXTEXR4.ZIP a921df067caa2842682108ff54ed292d4203455fcd4afea29b11766d387ece0b"
+ },
+ "programs": {
+  "PINBALL": {
+   "bytes": 33640,
+   "sha256": "09d249a81270caa00373adb5dcadaa112cb3eec6367d8fe0622bd16b4e7a2864"
+  },
+  "MAZE": {
+   "bytes": 38912,
+   "sha256": "2285d7080ab4d6bd67e3a873a45e99d3e857007aa7ce2041eb4ac59eb8da3f82"
+  },
+  "SWAT": {
+   "bytes": 53760,
+   "sha256": "c669c7583d70a85e1cda1bc94329b26240e011dba0e3fbae9beb8091b8cf911f"
+  },
+  "COOKIE": {
+   "bytes": 8543,
+   "sha256": "9edbfc5c23a245c555af690391d6a7f6efccd6db552de5473e613e9c2bae2a14"
+  },
+  "COOKIE2": {
+   "bytes": 32256,
+   "sha256": "121dc8a858e52c22695656a7bee7c0ff4ce5a15ff17c13109d4278c846862e92"
+  },
+  "SLOSH": {
+   "bytes": 43008,
+   "sha256": "22b8eed564aa90dc1eab4a67b5ef23e3dd67fb624cad53d213403c147f682df0"
+  },
+  "XTEYES": {
+   "bytes": 29696,
+   "sha256": "749b892dbbebd96b08966c856f7bffc55ff6fa2f2876ba8f45956ff799a356a6"
+  },
+  "TABOUT": {
+   "bytes": 24064,
+   "sha256": "e4a4a41c039559ee2cbf780f0687c2bf4d3f87e3b12007fae79ad96bc2f86f0d"
+  },
+  "GIFLOAD": {
+   "bytes": 32256,
+   "sha256": "d92f26c8f668d654ee99566e2b7b7ec5ad11af1097d58a7d028cbfc09cc3b9fb"
+  },
+  "EXJOY": {
+   "bytes": 24064,
+   "sha256": "3c33937bee403a5ef13b02f89ce5215c5b13d912209e9ad4550a55b0de805829"
+  },
+  "MATRIX": {
+   "bytes": 20480,
+   "sha256": "d5b3b48c2cb96f351d1a6c46e2042d108abef6f3c80007bd08d6e413a03bcfbb"
+  },
+  "STARFLD": {
+   "bytes": 22016,
+   "sha256": "a93a4eb2bf4e6ba0d3c613fe15b766fe159ff0521c106525ca5c9620eb19df4b"
+  },
+  "HILLS": {
+   "bytes": 11776,
+   "sha256": "8800d26b590a802079ea2ef0feef85ca8058e2ff7d5304ed96eaaea261cbb632"
+  }
+ },
+ "native_selftest": {
+  "program": "examples/MAZE/TEST.C",
+  "log": "PASS line=0 replay=1764877745"
+ },
+ "sessions": [
+  {
+   "session": "games_320x200x16",
+   "purpose": "games 320x200x16",
+   "seconds": 214.8,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 38,
+   "programs": {
+    "PINBALL": "final",
+    "MAZE": "final",
+    "SWAT": "8b7f2403c45e592dc90ae9f1628871e14297cb6fd5e273b14ff3e01ce702ac88",
+    "COOKIE2": "final"
+   },
+   "files": {
+    "new": [
+     "WINDOWS/COOKIE2.INI",
+     "WINDOWS/MAZE.INI",
+     "WINDOWS/SWAT.INI"
+    ],
+    "gone": [],
+    "changed": [
+     "APPS/COOKIE2.SAV"
+    ]
+   }
+  },
+  {
+   "session": "games_160x200x16",
+   "purpose": "games 160x200x16",
+   "seconds": 235.5,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 38,
+   "programs": {
+    "PINBALL": "final",
+    "MAZE": "final",
+    "SWAT": "8b7f2403c45e592dc90ae9f1628871e14297cb6fd5e273b14ff3e01ce702ac88",
+    "COOKIE2": "final"
+   },
+   "files": {
+    "new": [
+     "WINDOWS/COOKIE2.INI",
+     "WINDOWS/MAZE.INI"
+    ],
+    "gone": [],
+    "changed": [
+     "APPS/COOKIE2.SAV"
+    ]
+   }
+  },
+  {
+   "session": "games_320x200x4",
+   "purpose": "games 320x200x4",
+   "seconds": 238.8,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 38,
+   "programs": {
+    "PINBALL": "final",
+    "MAZE": "final",
+    "SWAT": "8b7f2403c45e592dc90ae9f1628871e14297cb6fd5e273b14ff3e01ce702ac88",
+    "COOKIE2": "final"
+   },
+   "files": {
+    "new": [
+     "WINDOWS/COOKIE2.INI",
+     "WINDOWS/MAZE.INI",
+     "WINDOWS/SWAT.INI"
+    ],
+    "gone": [],
+    "changed": [
+     "APPS/COOKIE2.SAV"
+    ]
+   }
+  },
+  {
+   "session": "games_640x200x4",
+   "purpose": "games 640x200x4",
+   "seconds": 248.2,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 38,
+   "programs": {
+    "PINBALL": "final",
+    "MAZE": "final",
+    "SWAT": "8b7f2403c45e592dc90ae9f1628871e14297cb6fd5e273b14ff3e01ce702ac88",
+    "COOKIE2": "final"
+   },
+   "files": {
+    "new": [
+     "WINDOWS/COOKIE2.INI",
+     "WINDOWS/MAZE.INI",
+     "WINDOWS/SWAT.INI"
+    ],
+    "gone": [],
+    "changed": [
+     "APPS/COOKIE2.SAV"
+    ]
+   }
+  },
+  {
+   "session": "games_640x200x2",
+   "purpose": "games 640x200x2",
+   "seconds": 247.6,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 38,
+   "programs": {
+    "PINBALL": "final",
+    "MAZE": "final",
+    "SWAT": "8b7f2403c45e592dc90ae9f1628871e14297cb6fd5e273b14ff3e01ce702ac88",
+    "COOKIE2": "final"
+   },
+   "files": {
+    "new": [
+     "WINDOWS/COOKIE2.INI",
+     "WINDOWS/MAZE.INI",
+     "WINDOWS/SWAT.INI"
+    ],
+    "gone": [],
+    "changed": [
+     "APPS/COOKIE2.SAV"
+    ]
+   }
+  },
+  {
+   "session": "desk_320x200x16",
+   "purpose": "desk 320x200x16",
+   "seconds": 345.2,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 62,
+   "programs": {
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188",
+    "TABOUT": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "EXJOY": "0161ae136544c1521294c24dd693dcdf4592131b03ac348a3489ef0d92975f16",
+    "HILLS": "final",
+    "MATRIX": "final",
+    "STARFLD": "final",
+    "MAZE": "final"
+   },
+   "files": {
+    "new": [
+     "APPS/DUCK.BMP",
+     "WINDOWS/HILLS.INI",
+     "WINDOWS/SLOSH.INI",
+     "WINDOWS/TABOUT.INI",
+     "WINDOWS/XTEYES.INI"
+    ],
+    "gone": [],
+    "changed": [
+     "WINDOWS/WIN.INI"
+    ]
+   }
+  },
+  {
+   "session": "desk_160x200x16",
+   "purpose": "desk 160x200x16",
+   "seconds": 343.5,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 62,
+   "programs": {
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188",
+    "TABOUT": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "EXJOY": "0161ae136544c1521294c24dd693dcdf4592131b03ac348a3489ef0d92975f16",
+    "HILLS": "final",
+    "MATRIX": "final",
+    "STARFLD": "final",
+    "MAZE": "final"
+   },
+   "files": {
+    "new": [
+     "APPS/DUCK.BMP",
+     "WINDOWS/HILLS.INI",
+     "WINDOWS/SLOSH.INI",
+     "WINDOWS/TABOUT.INI",
+     "WINDOWS/XTEYES.INI"
+    ],
+    "gone": [],
+    "changed": [
+     "WINDOWS/WIN.INI"
+    ]
+   }
+  },
+  {
+   "session": "desk_320x200x4",
+   "purpose": "desk 320x200x4",
+   "seconds": 345.4,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 62,
+   "programs": {
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188",
+    "TABOUT": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "EXJOY": "0161ae136544c1521294c24dd693dcdf4592131b03ac348a3489ef0d92975f16",
+    "HILLS": "final",
+    "MATRIX": "final",
+    "STARFLD": "final",
+    "MAZE": "final"
+   },
+   "files": {
+    "new": [
+     "APPS/DUCK.BMP",
+     "WINDOWS/HILLS.INI",
+     "WINDOWS/SLOSH.INI",
+     "WINDOWS/TABOUT.INI",
+     "WINDOWS/XTEYES.INI"
+    ],
+    "gone": [],
+    "changed": [
+     "WINDOWS/WIN.INI"
+    ]
+   }
+  },
+  {
+   "session": "desk_640x200x4",
+   "purpose": "desk 640x200x4",
+   "seconds": 350.3,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 62,
+   "programs": {
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188",
+    "TABOUT": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "EXJOY": "0161ae136544c1521294c24dd693dcdf4592131b03ac348a3489ef0d92975f16",
+    "HILLS": "final",
+    "MATRIX": "final",
+    "STARFLD": "final",
+    "MAZE": "final"
+   },
+   "files": {
+    "new": [
+     "APPS/DUCK.BMP",
+     "WINDOWS/HILLS.INI",
+     "WINDOWS/SLOSH.INI",
+     "WINDOWS/TABOUT.INI",
+     "WINDOWS/XTEYES.INI"
+    ],
+    "gone": [],
+    "changed": [
+     "WINDOWS/WIN.INI"
+    ]
+   }
+  },
+  {
+   "session": "desk_640x200x2",
+   "purpose": "desk 640x200x2",
+   "seconds": 350.0,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 62,
+   "programs": {
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188",
+    "TABOUT": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "EXJOY": "0161ae136544c1521294c24dd693dcdf4592131b03ac348a3489ef0d92975f16",
+    "HILLS": "final",
+    "MATRIX": "final",
+    "STARFLD": "final",
+    "MAZE": "final"
+   },
+   "files": {
+    "new": [
+     "APPS/DUCK.BMP",
+     "WINDOWS/HILLS.INI",
+     "WINDOWS/SLOSH.INI",
+     "WINDOWS/TABOUT.INI",
+     "WINDOWS/XTEYES.INI"
+    ],
+    "gone": [],
+    "changed": [
+     "WINDOWS/WIN.INI"
+    ]
+   }
+  },
+  {
+   "session": "photo_320x200x16",
+   "purpose": "final Fly Swat and Joysticks, pictures 320x200x16",
+   "seconds": 400.0,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 94,
+   "programs": {
+    "SWAT": "final",
+    "EXJOY": "final",
+    "COOKIE2": "final",
+    "MAZE": "final",
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188",
+    "TABOUT": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "HILLS": "final"
+   }
+  },
+  {
+   "session": "photo_160x200x16",
+   "purpose": "final Fly Swat and Joysticks, pictures 160x200x16",
+   "seconds": 265.3,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 92,
+   "programs": {
+    "SWAT": "final",
+    "EXJOY": "final",
+    "COOKIE2": "final",
+    "MAZE": "final",
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188",
+    "TABOUT": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "HILLS": "final"
+   }
+  },
+  {
+   "session": "photo_320x200x4",
+   "purpose": "final Fly Swat and Joysticks, pictures 320x200x4",
+   "seconds": 272.5,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 92,
+   "programs": {
+    "SWAT": "final",
+    "EXJOY": "final",
+    "COOKIE2": "final",
+    "MAZE": "final",
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188",
+    "TABOUT": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "HILLS": "final"
+   }
+  },
+  {
+   "session": "photo_640x200x4",
+   "purpose": "final Fly Swat and Joysticks, pictures 640x200x4",
+   "seconds": 297.1,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 92,
+   "programs": {
+    "SWAT": "final",
+    "EXJOY": "final",
+    "COOKIE2": "final",
+    "MAZE": "final",
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188",
+    "TABOUT": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "HILLS": "final"
+   }
+  },
+  {
+   "session": "photo_640x200x2",
+   "purpose": "final Fly Swat and Joysticks, pictures 640x200x2",
+   "seconds": 297.9,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 92,
+   "programs": {
+    "SWAT": "final",
+    "EXJOY": "final",
+    "COOKIE2": "final",
+    "MAZE": "final",
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188",
+    "TABOUT": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "HILLS": "final"
+   }
+  },
+  {
+   "session": "reset_320x200x16",
+   "purpose": "Joysticks Reset 320x200x16",
+   "seconds": 85.3,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 5,
+   "programs": {
+    "EXJOY": "final"
+   }
+  },
+  {
+   "session": "reset_320x200x4",
+   "purpose": "Joysticks Reset 320x200x4",
+   "seconds": 85.4,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 5,
+   "programs": {
+    "EXJOY": "final"
+   }
+  },
+  {
+   "session": "reset_640x200x4",
+   "purpose": "Joysticks Reset 640x200x4",
+   "seconds": 87.3,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 5,
+   "programs": {
+    "EXJOY": "final"
+   }
+  },
+  {
+   "session": "reset_640x200x2",
+   "purpose": "Joysticks Reset 640x200x2",
+   "seconds": 87.3,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 5,
+   "programs": {
+    "EXJOY": "final"
+   }
+  },
+  {
+   "session": "fin_320x200x16",
+   "purpose": "fin 320x200x16",
+   "seconds": 137.9,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 23,
+   "programs": {
+    "XTEYES": "final",
+    "GIFLOAD": "final"
+   },
+   "files": {
+    "new": [
+     "APPS/DUCK.BMP",
+     "WINDOWS/GIFLOAD.INI",
+     "WINDOWS/XTEYES.INI"
+    ],
+    "gone": [],
+    "changed": []
+   }
+  },
+  {
+   "session": "fin_160x200x16",
+   "purpose": "fin 160x200x16",
+   "seconds": 135.4,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 23,
+   "programs": {
+    "XTEYES": "final",
+    "GIFLOAD": "final"
+   },
+   "files": {
+    "new": [
+     "APPS/DUCK.BMP",
+     "WINDOWS/GIFLOAD.INI",
+     "WINDOWS/XTEYES.INI"
+    ],
+    "gone": [],
+    "changed": []
+   }
+  },
+  {
+   "session": "fin_320x200x4",
+   "purpose": "fin 320x200x4",
+   "seconds": 137.6,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 23,
+   "programs": {
+    "XTEYES": "final",
+    "GIFLOAD": "final"
+   },
+   "files": {
+    "new": [
+     "APPS/DUCK.BMP",
+     "WINDOWS/GIFLOAD.INI",
+     "WINDOWS/XTEYES.INI"
+    ],
+    "gone": [],
+    "changed": []
+   }
+  },
+  {
+   "session": "fin_640x200x4",
+   "purpose": "fin 640x200x4",
+   "seconds": 144.2,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 23,
+   "programs": {
+    "XTEYES": "final",
+    "GIFLOAD": "final"
+   },
+   "files": {
+    "new": [
+     "APPS/DUCK.BMP",
+     "WINDOWS/GIFLOAD.INI",
+     "WINDOWS/XTEYES.INI"
+    ],
+    "gone": [],
+    "changed": []
+   }
+  },
+  {
+   "session": "fin_640x200x2",
+   "purpose": "fin 640x200x2",
+   "seconds": 144.3,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 23,
+   "programs": {
+    "XTEYES": "final",
+    "GIFLOAD": "final"
+   },
+   "files": {
+    "new": [
+     "APPS/DUCK.BMP",
+     "WINDOWS/GIFLOAD.INI",
+     "WINDOWS/XTEYES.INI"
+    ],
+    "gone": [],
+    "changed": []
+   }
+  },
+  {
+   "session": "ck_160x200x16_big2",
+   "purpose": "cookie saves 160x200x16 big2",
+   "seconds": 67.4,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 5,
+   "programs": {
+    "COOKIE2": "8740cf228319b0f31c7f6736fb514857264b25ce340dd535fd8444012ec785ee",
+    "COOKIE": "final"
+   }
+  },
+  {
+   "session": "ck_160x200x16_none",
+   "purpose": "cookie saves 160x200x16 none",
+   "seconds": 55.2,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 4,
+   "programs": {
+    "COOKIE2": "2922175b9cf001b7524fd7961c943fd738ba914ec80c599ba4fba607548c0fe1",
+    "COOKIE": "final"
+   }
+  },
+  {
+   "session": "ck_160x200x16_v1",
+   "purpose": "cookie saves 160x200x16 v1",
+   "seconds": 55.1,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 4,
+   "programs": {
+    "COOKIE2": "2922175b9cf001b7524fd7961c943fd738ba914ec80c599ba4fba607548c0fe1",
+    "COOKIE": "final"
+   }
+  },
+  {
+   "session": "ck_320x200x16_none",
+   "purpose": "cookie saves 320x200x16 none",
+   "seconds": 50.0,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 3,
+   "programs": {
+    "COOKIE2": "70bff061056f189076620c43c80876053f7279ed2975257a1a53dc177bdf1f1e",
+    "COOKIE": "final"
+   }
+  },
+  {
+   "session": "ck_320x200x16_v1",
+   "purpose": "cookie saves 320x200x16 v1",
+   "seconds": 71.4,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 10,
+   "programs": {
+    "COOKIE2": "8740cf228319b0f31c7f6736fb514857264b25ce340dd535fd8444012ec785ee",
+    "COOKIE": "final"
+   }
+  },
+  {
+   "session": "ck_320x200x16_v1idle",
+   "purpose": "cookie saves 320x200x16 v1idle",
+   "seconds": 63.3,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 4,
+   "programs": {
+    "COOKIE2": "70bff061056f189076620c43c80876053f7279ed2975257a1a53dc177bdf1f1e",
+    "COOKIE": "final"
+   }
+  },
+  {
+   "session": "ck_320x200x16_v2",
+   "purpose": "cookie saves 320x200x16 v2",
+   "seconds": 50.0,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 3,
+   "programs": {
+    "COOKIE2": "8740cf228319b0f31c7f6736fb514857264b25ce340dd535fd8444012ec785ee",
+    "COOKIE": "final"
+   }
+  },
+  {
+   "session": "ck_320x200x4_big1",
+   "purpose": "cookie saves 320x200x4 big1",
+   "seconds": 53.1,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 4,
+   "programs": {
+    "COOKIE2": "8740cf228319b0f31c7f6736fb514857264b25ce340dd535fd8444012ec785ee",
+    "COOKIE": "final"
+   }
+  },
+  {
+   "session": "ck_320x200x4_v1",
+   "purpose": "cookie saves 320x200x4 v1",
+   "seconds": 55.0,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 4,
+   "programs": {
+    "COOKIE2": "2922175b9cf001b7524fd7961c943fd738ba914ec80c599ba4fba607548c0fe1",
+    "COOKIE": "final"
+   }
+  },
+  {
+   "session": "ck_640x200x2_trail1",
+   "purpose": "cookie saves 640x200x2 trail1",
+   "seconds": 50.0,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 3,
+   "programs": {
+    "COOKIE2": "8740cf228319b0f31c7f6736fb514857264b25ce340dd535fd8444012ec785ee",
+    "COOKIE": "final"
+   }
+  },
+  {
+   "session": "ck_640x200x4_trail2",
+   "purpose": "cookie saves 640x200x4 trail2",
+   "seconds": 54.6,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 4,
+   "programs": {
+    "COOKIE2": "8740cf228319b0f31c7f6736fb514857264b25ce340dd535fd8444012ec785ee",
+    "COOKIE": "final"
+   }
+  },
+  {
+   "session": "x_golden_320x200x16",
+   "purpose": "golden 320x200x16",
+   "seconds": 165.4,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 5,
+   "programs": {
+    "COOKIE2": "final",
+    "SWAT": "final",
+    "HILLS": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "EXJOY": "a688dcf8fb32a0d8cbff4f4f8d8d8787c8c51d036a32a98c5ce638855077f34e",
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188"
+   }
+  },
+  {
+   "session": "x_hunt_160x200x16",
+   "purpose": "hunt 160x200x16",
+   "seconds": 107.3,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 12,
+   "programs": {
+    "COOKIE2": "final",
+    "SWAT": "final",
+    "HILLS": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "EXJOY": "a688dcf8fb32a0d8cbff4f4f8d8d8787c8c51d036a32a98c5ce638855077f34e",
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188"
+   }
+  },
+  {
+   "session": "x_maze_320x200x16",
+   "purpose": "maze 320x200x16",
+   "seconds": 104.2,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 1,
+   "programs": {
+    "COOKIE2": "final",
+    "SWAT": "final",
+    "HILLS": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "EXJOY": "a688dcf8fb32a0d8cbff4f4f8d8d8787c8c51d036a32a98c5ce638855077f34e",
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188"
+   }
+  },
+  {
+   "session": "x_more2_320x200x16",
+   "purpose": "more2 320x200x16",
+   "seconds": 133.4,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 17,
+   "programs": {
+    "COOKIE2": "final",
+    "SWAT": "final",
+    "HILLS": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "EXJOY": "final",
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188"
+   }
+  },
+  {
+   "session": "x_more_320x200x16",
+   "purpose": "more 320x200x16",
+   "seconds": 164.3,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 18,
+   "programs": {
+    "COOKIE2": "final",
+    "SWAT": "final",
+    "HILLS": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "EXJOY": "a688dcf8fb32a0d8cbff4f4f8d8d8787c8c51d036a32a98c5ce638855077f34e",
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188"
+   }
+  },
+  {
+   "session": "x_wall_160x200x16",
+   "purpose": "wall 160x200x16",
+   "seconds": 104.9,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 4,
+   "programs": {
+    "COOKIE2": "final",
+    "SWAT": "final",
+    "HILLS": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "EXJOY": "a688dcf8fb32a0d8cbff4f4f8d8d8787c8c51d036a32a98c5ce638855077f34e",
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188"
+   }
+  },
+  {
+   "session": "x_wall_320x200x16",
+   "purpose": "wall 320x200x16",
+   "seconds": 104.9,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 4,
+   "programs": {
+    "COOKIE2": "final",
+    "SWAT": "final",
+    "HILLS": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "EXJOY": "a688dcf8fb32a0d8cbff4f4f8d8d8787c8c51d036a32a98c5ce638855077f34e",
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188"
+   }
+  },
+  {
+   "session": "x_wall_320x200x4",
+   "purpose": "wall 320x200x4",
+   "seconds": 105.0,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 4,
+   "programs": {
+    "COOKIE2": "final",
+    "SWAT": "final",
+    "HILLS": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "EXJOY": "final",
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188"
+   }
+  },
+  {
+   "session": "x_wall_640x200x2",
+   "purpose": "wall 640x200x2",
+   "seconds": 105.0,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 4,
+   "programs": {
+    "COOKIE2": "final",
+    "SWAT": "final",
+    "HILLS": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "EXJOY": "final",
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188"
+   }
+  },
+  {
+   "session": "x_wall_640x200x4",
+   "purpose": "wall 640x200x4",
+   "seconds": 105.0,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 4,
+   "programs": {
+    "COOKIE2": "final",
+    "SWAT": "final",
+    "HILLS": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "EXJOY": "final",
+    "SLOSH": "final",
+    "XTEYES": "8af9dd16dcf862a1544d31fbee9c65b18ec0166d2cb1dd8a9c9f9a7d8a448188"
+   }
+  },
+  {
+   "session": "droop",
+   "purpose": "XTEyes droopy and asleep by themselves",
+   "seconds": 224.4,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 39,
+   "programs": {
+    "COOKIE2": "final",
+    "SWAT": "final",
+    "HILLS": "final",
+    "GIFLOAD": "cda4e8fb954e5503af697683cf9d4835a7a2d1b3ca19a7fcc3510e9d3e1a7970",
+    "EXJOY": "final",
+    "SLOSH": "final",
+    "XTEYES": "final"
+   }
+  },
+  {
+   "session": "inst_A",
+   "purpose": "start after undo A",
+   "seconds": 40.7,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 9,
+   "compare": {
+    "first update": {
+     "new": 168,
+     "gone": [],
+     "changed": [
+      "WINDOWS/SYSTEM.INI",
+      "WINDOWS/SYSTEM/SETUP.INF",
+      "WINDOWS/SYSTEM/SOUND.DRV"
+     ]
+    },
+    "same update again": {
+     "new": 1,
+     "gone": [],
+     "changed": []
+    },
+    "undo": {
+     "new": 1,
+     "gone": [],
+     "changed": [
+      "WINDOWS/SYSTEM.INI",
+      "WINDOWS/SYSTEM/SETUP.INF",
+      "WINDOWS/SYSTEM/SOUND.DRV"
+     ]
+    },
+    "after undo against the stock disk": {
+     "new": 258,
+     "gone": [],
+     "changed": []
+    }
+   }
+  },
+  {
+   "session": "inst_B",
+   "purpose": "start after undo B",
+   "seconds": 40.7,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 9,
+   "compare": {
+    "first update": {
+     "new": 2,
+     "gone": [],
+     "changed": [
+      "WINDOWS/TSHELL.EXE",
+      "WINXT/FILES/FIXXT.EXE",
+      "WINXT/FILES/MATRIX.EXE",
+      "WINXT/FILES/PINBALL.EXE",
+      "WINXT/FILES/STARFLD.EXE",
+      "WINXT/FILES/TABOUT.EXE",
+      "WINXT/FILES/TSHELL.EXE",
+      "WINXT/FILES/TSHELL.INI",
+      "WINXT/FIXXT.EXE",
+      "WINXT/MATRIX.EXE",
+      "WINXT/PINBALL.EXE",
+      "WINXT/STARFLD.EXE",
+      "WINXT/TABOUT.EXE",
+      "WINXT/TSHELL.EXE",
+      "WINXT/TSHELL.INI"
+     ]
+    },
+    "same update again": {
+     "new": 1,
+     "gone": [],
+     "changed": []
+    },
+    "undo": {
+     "new": 1,
+     "gone": [],
+     "changed": [
+      "WINDOWS/SYSTEM.INI",
+      "WINDOWS/SYSTEM/SETUP.INF",
+      "WINDOWS/SYSTEM/SOUND.DRV"
+     ]
+    },
+    "after undo against the stock disk": {
+     "new": 346,
+     "gone": [],
+     "changed": []
+    }
+   }
+  },
+  {
+   "session": "r4d_320x200x16",
+   "purpose": "R4 320x200x16 update to the candidate",
+   "seconds": 84.8,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 15
+  },
+  {
+   "session": "r4d_160x200x16",
+   "purpose": "R4 160x200x16 update to the candidate",
+   "seconds": 84.8,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 15
+  },
+  {
+   "session": "drv_320x200x16",
+   "purpose": "driver only on PC DOS 3.20, 320x200x16",
+   "seconds": 97.2,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 10
+  },
+  {
+   "session": "drv_640x200x2",
+   "purpose": "driver only on PC DOS 3.20, 640x200x2",
+   "seconds": 98.3,
+   "time_limit_hit": false,
+   "stopped": true,
+   "lock_released": true,
+   "error": null,
+   "pictures": 10
+  }
+ ]
+}

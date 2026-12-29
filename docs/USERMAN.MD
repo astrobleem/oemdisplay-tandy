@@ -110,7 +110,7 @@ and Ovals screen savers. Other apps have their own download and guide.
 | App | What to try |
 | --- | --- |
 | [Wonderland Royal Pinball](../examples/PINBALL/README.MD) | Space starts; hold and release it to shoot; A and L or the arrow keys work the flippers; P pauses; S turns sound on or off. WXTEXR4.ZIP still has the earlier Pinball. |
-| [Cookie Clicker](../examples/COOKIE/README.MD) | Click or press Space, catch golden cookies, buy upgrades, save and load. |
+| [Cookie 2](../examples/COOKIE2/README.MD) | Click or press Space, catch golden cookies, buy upgrades, save and load. |
 | [Fly Swat](../examples/SWAT/README.MD) | Keep the flies off the picnic with a swatter. Four kinds, combos, rounds, a best score. |
 | [Maze](../examples/MAZE/README.MD) | A walk through a brick maze at night. The map fills in as you go; the moon is in the north. |
 | [Tandinator](../examples/TANDINAT/README.MD) | Character guessing; [0.3.8](../experiments/TANDI11/README.MD) is a separate experimental packet. |

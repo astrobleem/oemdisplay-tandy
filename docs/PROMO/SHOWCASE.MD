@@ -10,7 +10,7 @@ is installed by the disk image. No UI was generated or repainted.
 | [Desktop](../../examples/HILLS/HILL320.PNG) | Actual Windows 3.0 sixteen-color desktop with optional green hill wallpaper and Tandy Start 13; 640x400 emulator output with doubled axes. [Wallpaper guide and capture notes](../../examples/HILLS/README.MD). |
 | [Shutdown](XTEXIT.PNG) | Frame 60 from the existing `moon-cursor-80-final` native `shellsel_000.avi` recording, decoded losslessly from indexed ZMBV; 640x400 DOS text output. This was a direct FINISH artwork test, not a new full Windows exit test. An earlier [normal Windows exit capture](../SHOTS/NIGHT08.PNG) and [lifecycle provenance](../SHOTS/README.MD) remain available. |
 | [Buddy Holly animation](https://raw.githubusercontent.com/astrobleem/oemsound-tandy/5411fe5f9c2cccdbe09900a779ebda382a407a74/docs/SHOTS/BUDCAP04.GIF) | Existing BUDCAP 0.4 six-second silent GIF from a genuine native DOSBox-X capture, 320x200, 24 frames. Linked directly to the [Tandy sound companion](https://github.com/astrobleem/oemsound-tandy). [Original capture provenance](https://github.com/astrobleem/oemsound-tandy/blob/5411fe5f9c2cccdbe09900a779ebda382a407a74/docs/SHOTS/README.MD#budcap-04-animated-preview). Reused unchanged; no new video export or runtime test. |
-| [Wonderland Royal Pinball](../../examples/PINBALL/SHOTS/320X16.PNG) | The bundled game in play, 320x200x16. Shown under Wine with the project's fonts and palette, not a Windows 3.0 capture. [Guide](../../examples/PINBALL/README.MD). |
+| [Wonderland Royal Pinball](../../examples/PINBALL/SHOTS/320X16.PNG) | The bundled game in play, 320x200x16. Actual Windows 3.0 in an emulated Tandy, with both axes doubled. [Guide](../../examples/PINBALL/README.MD). |
 | [Maze preview](XTMAZE.PNG) | Exact left 320x200 frame from the published [two-frame capture](../../examples/MAZE/EVIDENCE/320X16.PNG), crop `(2,2,322,202)`, without rescaling or retouching. [Current game guide](../../examples/MAZE/README.MD). PR #116 is merged, but the disk image retains the older saver; the game is a separate preview. |
 | [Starfield](../SHOTS/STARS10.PNG) | Final cursor-fixed build 10, actual idle fast/64-star state. Direct SDL capture, 640x400 with doubled rows from logical 640x200 monochrome, reused unchanged. [Source and native scope](../../experiments/VISPART2/README.MD). |
 | [Matrix](../SHOTS/MATRIX.PNG) | Historical on-demand 320x200x16 appearance, decoded from the actual guest framebuffer and verified pixel-for-pixel. Reused unchanged; this still does not verify automatic idle or `/S` behavior. [Source and native scope](../../experiments/VISPART1/README.MD). |
@@ -63,7 +63,7 @@ de807eeab5a5840b9df4a722cd81e626f85200f1dd7c0b2420fa36789a1bedd5  PBRUSH16.PNG
 ec152976482f94ed1c0e11fa1ad64810be584f9ce19461b3f57ed7ff0e01d975  XTWAVE.GIF
 43ced11530f1fba7a354fc6f776ef8e8ad10e4c0a4f47766df2943afa4e1fc7e  examples/HILLS/HILL320.PNG
 e234470b54ccdacf61e354c964386fd1d8a5c3744e20617a34d327fdf4843208  XTEXIT.PNG
-3c1235d21bd6c63a66fd43d08e5ceb340335c9f9251698dc8cbd39eb70ad00dc  examples/PINBALL/SHOTS/320X16.PNG
+345741f72a4df69bdb3c04494aef9824b58e7296e2eaba7f02835942d6243a62  examples/PINBALL/SHOTS/320X16.PNG
 52a1d17d669cc4374787b2356b2c90d0cdeffcbb9f8b481f56764a0ffb2345b0  XTMAZE.PNG
 c1ee426a871573fd629ea932feb949a33c0a6727e2f881c8768d62f43ad48282  examples/TANDINAT/SHOTS/320x200x16.PNG
 ```
