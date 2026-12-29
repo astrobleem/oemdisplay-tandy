@@ -4,7 +4,8 @@
  *
  * It reports only what Windows says (GetVersion, GetWinFlags, GetDeviceCaps,
  * GetFreeSpace, GetNumTasks, GetTickCount, and the display driver line of
- * SYSTEM.INI) plus BIOS ROM bytes in real mode. It never probes hardware.
+ * SYSTEM.INI) plus BIOS ROM bytes in genuine Windows real mode. The W16
+ * DOS environment marker identifies ELKS; skip ROM/CPU probes there.
  *
  * Staying fast: there are no child windows. A page change invalidates the two
  * tabs and the page area, and the page area is filled once. Text is drawn opaque
@@ -105,6 +106,15 @@ static int ntasks;
 static int haveLargest = 0;
 static int lastKB = -1;
 static char drvBuf[64];
+static int underW16;
+typedef int (FAR PASCAL *TEXTEXTRAPROC)(HDC, int);
+typedef BOOL (FAR PASCAL *SCROLLDCPROC)(HDC, int, int,
+                                      const RECT FAR *, const RECT FAR *, HRGN, RECT FAR *);
+static TEXTEXTRAPROC textExtra;
+static SCROLLDCPROC scrollCopy;
+#define ABOUT_FAR FAR
+#include "RUNTIME.H"
+#undef ABOUT_FAR
 
 /* Machine names come from BIOS ROM bytes (MACHINE.H). romseg is set once, and
    only in real mode, where F000h is the ROM segment. */
@@ -321,7 +331,8 @@ static int heading(HDC dc, int l, int t, int r, char *s, int align)
     char l1[MAXBUF], l2[MAXBUF], *ln;
     int lines, i, x;
 
-    SetTextCharacterExtra(dc, 1);
+    if (textExtra)
+        textExtra(dc, 1);
     lines = wrap2(dc, s, r - l, l1, l2);
     for (i = 0; i < lines; i++) {
         ln = i ? l2 : l1;
@@ -333,7 +344,8 @@ static int heading(HDC dc, int l, int t, int r, char *s, int align)
         SetTextColor(dc, C_BLACK);
         SetBkMode(dc, OPAQUE);
     }
-    SetTextCharacterExtra(dc, 0);
+    if (textExtra)
+        textExtra(dc, 0);
     return lines;
 }
 
@@ -461,6 +473,8 @@ static void necTest(void)
 
 static char *cpuName(void)
 {
+    if (underW16)
+        return "CPU not reported";
     if (flags & WF_CPU086) {
         necTest();
         return (necOut & 0xFF) == 0x0B ? "NEC V20 processor" : "8088/8086 processor";
@@ -531,10 +545,14 @@ static void drawsys(HDC dc)
     p = addstr(p, ".");
     if (minor < 10)
         p = addstr(p, "0");
-    putnum(p, minor);
+    p = putnum(p, minor);
+    if (underW16)
+        addstr(p, " API");
     put(dc, col0, y, cR, C_BLACK, b, align, KEY_NONE);
     y += ROWH;
-    if (flags & WF_ENHANCED)
+    if (underW16)
+        lstrcpy(b, "Compatibility mode");
+    else if (flags & WF_ENHANCED)
         lstrcpy(b, "386 enhanced");
     else if (flags & WF_PMODE)
         lstrcpy(b, "Standard mode");
@@ -550,7 +568,8 @@ static void drawsys(HDC dc)
         tablerow(dc, ty, "BIOS date", dateBuf);
         ty += ROWH;
     }
-    tablerow(dc, ty, "Coprocessor", (flags & WF_80x87) ? "Present" : "None");
+    tablerow(dc, ty, "Coprocessor", underW16 ? "Not reported" :
+             (flags & WF_80x87) ? "Present" : "None");
     ty += ROWH;
     putnum(b, ntasks);
     tablerow(dc, ty, "Programs open", b);
@@ -608,7 +627,9 @@ static void drawdisp(HDC dc)
         }
         y += ROWH * para(dc, cX, y, cR, b, ALIGN_LEFT);
     }
-    if (aspy > aspx)
+    if (underW16)
+        lstrcpy(b, "Pixel shape not reported");
+    else if (aspy > aspx)
         lstrcpy(b, "Pixels are taller than wide");
     else if (aspx > aspy)
         lstrcpy(b, "Pixels are wider than tall");
@@ -685,11 +706,11 @@ static void drawmem(HDC dc)
     char b[MAXBUF], *p;
     int bt = Y(CT + 42);
 
-    put(dc, cX, Y(CT), cR, accent, "Free memory", ALIGN_LEFT, KEY_NONE);
+    put(dc, cX, Y(CT), cR, accent, underW16 ? "Free conventional memory" : "Free memory", ALIGN_LEFT, KEY_NONE);
     drawmemvalue(dc);
     put(dc, cX, bt + 10, cX + 40, C_BLACK, "0", ALIGN_LEFT, KEY_NONE);
     put(dc, cR - 60, bt + 10, cR, C_BLACK, "640 KB", ALIGN_RIGHT, KEY_NONE);
-    put(dc, cX, Y(CT + 68), cR, C_BLACK, "Largest free block", ALIGN_LEFT, KEY_NONE);
+    put(dc, cX, Y(CT + 68), cR, C_BLACK, underW16 ? "Largest Win16 block" : "Largest free block", ALIGN_LEFT, KEY_NONE);
     if (haveLargest) {
         p = putgroup(b, (long)(largest / 1024UL));
         addstr(p, " KB");
@@ -707,6 +728,17 @@ static long rate(DWORD ms, long n)
     return n * 1000L / (long)ms;
 }
 
+/* A missing optional ScrollDC is never counted as a drawing benchmark. */
+static int speedTests(void)
+{
+    return scrollCopy ? NTESTS : NTESTS - 1;
+}
+
+static char *speedIni(void)
+{
+    return underW16 ? "W16ABOUT.INI" : "TABOUT.INI";
+}
+
 static void drawspeedrow(HDC dc, int i)
 {
     int y = Y(CT + 34 + 19 * i);
@@ -717,7 +749,7 @@ static void drawspeedrow(HDC dc, int i)
 
     putgroup(b, nw);
     put(dc, cX, y, numR - 44, C_BLACK, testname[i], ALIGN_LEFT, KEY_NONE);
-    put(dc, numR - 44, y, numR, C_BLACK, nw ? b : "--", ALIGN_RIGHT, KEY_NONE);
+    put(dc, numR - 44, y, numR, C_BLACK, i >= speedTests() ? "N/A" : nw ? b : "--", ALIGN_RIGHT, KEY_NONE);
     /* This run is the accent bar (4 px); the run before it is black (2 px) below. */
     clearr(dc, cX, y + 14, numR, y + 20);
     if (mx > 0) {
@@ -902,6 +934,8 @@ static long runtest(HDC dc, int which)
     HBITMAP old = NULL;
     int iw, ih, cols, rows, k;
 
+    if (which == 3 && !scrollCopy)
+        return 0;
     in.left = boxX + 1;
     in.top = boxT + 1;
     in.right = cR - 1;
@@ -942,7 +976,7 @@ static long runtest(HDC dc, int which)
                 BitBlt(dc, in.left + (int)(n % (iw - rw)), in.top + (int)((n / 7) % (ih - RINGH)),
                        rw, RINGH, mem, ringX, 0, SRCCOPY);
         } else {
-            ScrollDC(dc, 0, -1, &in, &in, NULL, &upd);
+            scrollCopy(dc, 0, -1, &in, &in, NULL, &upd);
             FillRect(dc, &upd, ((n / 3) & 1) ? brNavy : brWhite);
         }
         n++;
@@ -976,14 +1010,14 @@ static void storeRun(void)
     char sec[16], val[12];
 
     sectionName(sec);
-    for (i = 0; i < NTESTS; i++) {
+    for (i = 0; i < speedTests(); i++) {
         long v = speedNow[i];
 
         if (v > 32767L)
             v = 32767L;
         if (v != speedStored[i]) {
             putnum(val, v);
-            WritePrivateProfileString(sec, testname[i], val, "TABOUT.INI");
+            WritePrivateProfileString(sec, testname[i], val, speedIni());
             speedStored[i] = v;
         }
     }
@@ -996,7 +1030,8 @@ static void loadRun(void)
 
     sectionName(sec);
     for (i = 0; i < NTESTS; i++) {
-        speedStored[i] = GetPrivateProfileInt(sec, testname[i], 0, "TABOUT.INI");
+        speedStored[i] = i < speedTests() ?
+            GetPrivateProfileInt(sec, testname[i], 0, speedIni()) : 0;
         speedPrev[i] = speedStored[i];
         speedNow[i] = 0;
     }
@@ -1069,7 +1104,7 @@ static void startRun(HWND w)
     }
     running = 1;
     runIdx = 0;
-    lstrcpy(statusTxt, "Run 1 of 4");
+    lstrcpy(statusTxt, scrollCopy ? "Run 1 of 4" : "Run 1 of 3");
     dc = GetDC(w);
     initdc(dc);
     for (i = 0; i < NTESTS; i++)
@@ -1100,7 +1135,7 @@ static void runStep(HWND w)
     speedNow[runIdx] = runtest(dc, runIdx);
     drawspeedrow(dc, runIdx);
     runIdx++;
-    if (runIdx >= NTESTS) {
+    if (runIdx >= speedTests()) {
         KillTimer(w, TIMER_RUN);
         running = 0;
         storeRun();
@@ -1108,7 +1143,8 @@ static void runStep(HWND w)
     } else {
         p = addstr(b, "Run ");
         p = putnum(p, runIdx + 1);
-        addstr(p, " of 4");
+        p = addstr(p, " of ");
+        putnum(p, speedTests());
         lstrcpy(statusTxt, b);
     }
     put(dc, cX, Y(CT), cR, C_BLACK, statusTxt, ALIGN_LEFT, KEY_NONE);
@@ -1228,11 +1264,24 @@ static void readFacts(HDC dc)
     int i, k, seen;
     COLORREF c;
 
+    underW16 = w16Runtime(GetDOSEnvironment());
+    if (!underW16) {
+        HMODULE gdi = GetModuleHandle("GDI");
+        HMODULE user = GetModuleHandle("USER");
+        /* These are existing Win3 services in already loaded modules.
+           Resolve known ordinals, so W16 need not import unsupported APIs. */
+        if (gdi)
+            textExtra = (TEXTEXTRAPROC)GetProcAddress(gdi, MAKEINTRESOURCE(8));
+        if (user)
+            scrollCopy = (SCROLLDCPROC)GetProcAddress(user, MAKEINTRESOURCE(221));
+    }
     version = GetVersion();
     accent = GetNearestColor(dc, RGB(0, 0, 128));
     grayc = GetNearestColor(dc, RGB(192, 192, 192));
     flags = GetWinFlags();
-    if (flags & WF_PMODE) {
+    if (underW16) {
+        machineName = "W16 under ELKS";
+    } else if (flags & WF_PMODE) {
         machineName = "PC compatible";      /* its ROM is out of reach here */
     } else {
         romseg = 0xF000U;
@@ -1240,12 +1289,16 @@ static void readFacts(HDC dc)
         haveDate = romdate(dateBuf);
     }
     /* The driver's name is in [boot.description] of SYSTEM.INI, or else in [boot]. */
-    GetPrivateProfileString("boot.description", "display.drv", "", drvBuf,
-                            sizeof(drvBuf), "SYSTEM.INI");
-    if (!drvBuf[0])
-        GetPrivateProfileString("boot", "display.drv", "", drvBuf, sizeof(drvBuf), "SYSTEM.INI");
-    if (!drvBuf[0])
-        lstrcpy(drvBuf, "Display driver not named");
+    if (underW16) {
+        lstrcpy(drvBuf, "ELKS / Nano-X");
+    } else {
+        GetPrivateProfileString("boot.description", "display.drv", "", drvBuf,
+                                sizeof(drvBuf), "SYSTEM.INI");
+        if (!drvBuf[0])
+            GetPrivateProfileString("boot", "display.drv", "", drvBuf, sizeof(drvBuf), "SYSTEM.INI");
+        if (!drvBuf[0])
+            lstrcpy(drvBuf, "Display driver not named");
+    }
     ntasks = GetNumTasks();
     hres = GetDeviceCaps(dc, HORZRES);
     vres = GetDeviceCaps(dc, VERTRES);
@@ -1351,7 +1404,11 @@ static void freeTools(void)
     mem = NULL;
 }
 
+#ifdef __WATCOMC__
+LONG FAR PASCAL __export WndProc(HWND w, UINT m, WPARAM wp, LPARAM lp)
+#else
 LONG FAR PASCAL WndProc(HWND w, UINT m, WPARAM wp, LPARAM lp)
+#endif
 {
     HDC dc;
     PAINTSTRUCT ps;

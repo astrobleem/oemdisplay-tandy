@@ -5,6 +5,9 @@
 static unsigned char rom[65536];
 #define ROM(o) (rom[(unsigned short)(o)])
 #include "MACHINE.H"
+#define ABOUT_FAR
+#include "RUNTIME.H"
+#undef ABOUT_FAR
 
 static int bad;
 
@@ -30,8 +33,25 @@ static void want(char *name, char *date)
     }
 }
 
+static void runtimeCases(void)
+{
+    const char *foreign[] = { 0, "", "W16=EL", "W16=ELKSx", "XW16=ELKS",
+                              "w16=elks", "PATH=C:\0W16=ELKS\0\0" };
+    unsigned i;
+    for (i = 0; i < sizeof(foreign)/sizeof(foreign[0]); ++i)
+        if (w16Runtime(foreign[i])) {
+            puts("FAIL foreign runtime marker");
+            bad = 1;
+        }
+    if (!w16Runtime("W16=ELKS\0\0") || !w16Runtime("W16=ELKS\0OTHER=1\0\0")) {
+        puts("FAIL W16 marker");
+        bad = 1;
+    }
+}
+
 int main(void)
 {
+    runtimeCases();
     begin(0xFF); rom[0xC000] = 0x21; put(0xFFF5, "05/19/86");
     want("Tandy 1000 family", "05/19/86");
     begin(0xFD); put(0xFFF5, "06/01/83");
@@ -58,6 +78,6 @@ int main(void)
     want("AT compatible", 0);
     begin(0x9A);
     want("Not recognized", 0);
-    puts(bad ? "FAIL" : "PASS 13 ROM pictures");
+    puts(bad ? "FAIL" : "PASS 13 ROM pictures and 9 runtime marker cases");
     return bad;
 }
