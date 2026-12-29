@@ -33,6 +33,7 @@ static unsigned char FAR *vbuf;
 static int gdipath;                     /* 1: draw with FillRect         */
 static int forcegdi;                    /* /G: always use the fallback   */
 static int hasgray, accok, ncolors;
+static COLORREF grayrgb;                /* the darkest gray that is a colour of its own */
 static COLORREF accrgb;
 static HBRUSH gbr[NSHADE];              /* fallback brushes              */
 static HBRUSH mapseen, mapacc, mapplayer; /* map brushes                */
@@ -151,7 +152,7 @@ static void makebrushes(void)
                                                  : RGB(255, 255, 255));
     gbr[SH_TEXT] = CreateSolidBrush(RGB(255, 255, 255));
     /* map: seen squares in gray, or a checker where there is no gray */
-    if (hasgray) mapseen = CreateSolidBrush(RGB(128, 128, 128));
+    if (hasgray) mapseen = CreateSolidBrush(grayrgb);
     else {
         checkbits = CreateBitmap(8, 8, 1, 1, (LPSTR)check);
         if (checkbits) mapseen = CreatePatternBrush(checkbits);
@@ -207,9 +208,13 @@ static int viewinit(HDC d, int w, int h)
         RGB(0,255,0), RGB(0,255,255), RGB(255,0,255), RGB(255,0,0),
         RGB(0,0,255) };
     BITMAP bi;
+    COLORREF near64;
     int i, y, p, ok;
 
     viewfree();
+    near64 = GetNearestColor(d, RGB(64, 64, 64));
+    grayrgb = near64 != GetNearestColor(d, RGB(0, 0, 0)) &&
+              near64 != GetNearestColor(d, RGB(128, 128, 128)) ? RGB(64, 64, 64) : RGB(128, 128, 128);
     ncolors = GetDeviceCaps(d, NUMCOLORS);
     gdipath = 1;
     hasgray = accok = 0;

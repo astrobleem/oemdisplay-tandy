@@ -15,11 +15,12 @@
 #include <windows.h>
 #include "XTEYES.H"
 #include "XTGEOM.H"
+#include "BOX.H"
 
 #define TIMER_ID        1
-#define TICK_MS         60
-#define DROOP_TICKS     1000    /* 60 s without pointer movement: the lids droop */
-#define SLEEP_TICKS     2000    /* 120 s: eyes closed, a small z now and then */
+#define TICK_MS         55      /* one clock tick. Windows 3.0 rounds up: 60 would be 110 */
+#define DROOP_TICKS     1100    /* 60 s without pointer movement: the lids droop */
+#define SLEEP_TICKS     2200    /* 120 s: eyes closed, a small z now and then */
 #define RACE_PX         90      /* pointer travel in one tick that startles */
 #define STARTLE_TICKS   16      /* small pupils */
 #define WAKE_TICKS      20      /* wide open for a moment after a nap */
@@ -448,7 +449,7 @@ static void ZStep(void) {
     DrawZ(oy + g.eh / 2 - zRow * 2, 1);
 }
 
-/* One 60 ms tick. The eyes take turns, and an eye is drawn only if it changed. */
+/* One 55 ms tick. The eyes take turns, and an eye is drawn only if it changed. */
 static void Tick(HWND w) {
     POINT pt;
     int was, turn, lv, gx, gy;
@@ -616,12 +617,12 @@ static void SetNap(void) {
 }
 
 static void About(HWND w) {
-    MessageBox(w,
+    box(hInst, w,
         "XTEyes 2.0\nWindows 3.0 / 8088\n\n"
         "Inspired by xeyes and\nWinEyes (Michael Duerr).\n"
         "Original Win16 implementation.\n"
         "MIT license; see LICENSE.TXT.",
-        "About XTEyes", MB_OK);
+        "About", BOX_OK);
 }
 
 /* ---- Window procedure -------------------------------------------------- */
@@ -632,14 +633,14 @@ long FAR PASCAL WndProc(HWND w, UINT m, WPARAM wp, LPARAM lp) {
     switch (m) {
     case WM_CREATE:
         if (!SetTimer(w, TIMER_ID, TICK_MS, NULL)) {
-            MessageBox(w, "No timer is free, so the eyes cannot move.", "XTEyes", MB_OK);
+            MessageBox(w, "No timer is free,\nso the eyes\ncannot move.", "XTEyes", MB_OK);
             return -1;
         }
         timerOn = 1;
         winDC = GetDC(w);
         AddMenus(w);
         if (!LoadArt(SetFor())) {
-            MessageBox(w, "Not enough memory for the eyes. Close some windows.", "XTEyes", MB_OK);
+            MessageBox(w, "Not enough memory\nfor the eyes.\nClose some windows.", "XTEyes", MB_OK);
         } else {
             GetClientRect(w, &cr);
             ox = Max(0, (cr.right - (2 * g.ew + g.gap)) / 2);

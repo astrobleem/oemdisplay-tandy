@@ -17,6 +17,7 @@
 #include <windows.h>
 #include "WATER.H"
 #include "SHEET.H"
+#include "BOX.H"
 
 #define TIMER_ID 1
 #define TICK_MS 55
@@ -692,10 +693,9 @@ LONG FAR PASCAL WndProc(HWND w, UINT m, WPARAM wp, LPARAM lp)
         return 0;
     case WM_SYSCOMMAND:
         if (wp == IDM_ABOUT) {
-            MessageBox(w, "Drag the title bar to shake the tank.\n"
-                          "Click or stir the water. Click the duck.\n\n"
-                          "Left and Right push, Space drops\na pebble, D sends the duck diving.",
-                       "Slosh", MB_OK);
+            box(inst, w, "Drag the title bar: the water knows.\n"
+                         "Click or stir the water. Click the duck.\n\n"
+                         "Left, Right: push\nSpace: a pebble\nD: the duck dives", "Slosh", BOX_OK);
             return 0;
         }
         break;
@@ -814,7 +814,7 @@ int PASCAL WinMain(HINSTANCE hInstance, HINSTANCE prev, LPSTR cmd, int show)
     w = CreateWindow("TandySlosh", "Slosh", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_BORDER,
                      x, y, ww, hh, NULL, NULL, hInstance, NULL);
     if (!w) {
-        MessageBox(NULL, "Slosh needs more memory. Close a program and try again.", "Slosh", MB_OK);
+        MessageBox(NULL, "Slosh needs\nmore memory.\nClose a program\nand try again.", "Slosh", MB_OK);
         return 2;
     }
     ShowWindow(w, show);

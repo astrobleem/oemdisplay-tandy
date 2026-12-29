@@ -14,6 +14,7 @@
 #include <windows.h>
 #include "JOYCORE.H"
 #include "EXJOY.H"
+#include "BOX.H"
 
 #define TICK_MS     110     /* about 9 polls a second; Windows timers step by 55 ms */
 #define TEXT_EVERY  4       /* numbers are checked every fourth poll (about 2 a second) */
@@ -61,7 +62,8 @@ static char shown[2][2][12];        /* readout text as it is on screen */
 static char notice[32];
 static PICTURE scene, base, knob, lampOn, lampOff;
 static HBRUSH trailBrush;           /* light gray on 16 colors, dots on fewer */
-static int ownTrailBrush;           /* nonzero when trailBrush must be deleted */
+static HBRUSH crossBrush;           /* gray on 16 colors, dots on fewer */
+static HBITMAP dotBits;
 static int shownAny[2];             /* the trail box on screen, per pad */
 static int trailDirty[2];           /* the box grew since it was last drawn */
 static RECT shownBox[2];
@@ -271,6 +273,16 @@ static void edgesOf(RECT *r, RECT edge[4])
     edge[3].left = r->right - 1;
 }
 
+/* Gray dots. The Tandy drivers for 2 and 4 colors have no gray and draw a gray brush in white. */
+static HBRUSH dotBrush(void)
+{
+    static const unsigned short dots[8] = {0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55};
+
+    if (!dotBits)
+        dotBits = CreateBitmap(8, 8, 1, 1, (LPSTR)dots);
+    return dotBits ? CreatePatternBrush(dotBits) : NULL;
+}
+
 static void drawField(HDC dc, int p)
 {
     RECT r;
@@ -287,12 +299,12 @@ static void drawField(HDC dc, int p)
     r.right = padX[p] + fieldW - 1;
     r.top = cy;
     r.bottom = cy + 1;
-    FillRect(dc, &r, GetStockObject(GRAY_BRUSH));
+    FillRect(dc, &r, crossBrush);
     r.left = cx;
     r.right = cx + 1;
     r.top = fieldY + 1;
     r.bottom = fieldY + fieldH - 1;
-    FillRect(dc, &r, GetStockObject(GRAY_BRUSH));
+    FillRect(dc, &r, crossBrush);
     if (calibrated) {
         drawRing(dc, p);
     }
@@ -513,6 +525,9 @@ static void makeDemo(unsigned step)
     t[1] = wave(ph * 3u + 170u, 511u);
     t[2] = wave(ph * 3u + 85u, 511u);
     t[3] = wave(ph * 3u + 255u, 511u);
+    if (wizard == 1) {                      /* "Let go of the sticks" */
+        t[0] = t[1] = t[2] = t[3] = 256u;
+    }
     bits = 0xf0;
     if ((step / 40u) & 1u) {
         bits &= ~0x10u;
@@ -884,8 +899,8 @@ static void resetAll(void)
     int ok = 1;
 
     if (calibrated) {
-        ok = MessageBox(mainWindow, "Forget the saved calibration? "
-                        "The fields will go back to raw counts.", "EXJOY", MB_YESNO) == IDYES;
+        ok = box(instance, mainWindow, "Forget the saved calibration?\n"
+                 "The fields go back to raw counts.", "Joysticks", BOX_YESNO) == IDYES;
     }
     if (!ok) {
         return;
@@ -1046,11 +1061,17 @@ static void freeAll(void)
         ReleaseDC(mainWindow, winDC);
     }
     winDC = NULL;
-    if (ownTrailBrush && trailBrush) {
+    if (trailBrush) {
         DeleteObject(trailBrush);
     }
-    ownTrailBrush = 0;
-    trailBrush = NULL;
+    if (crossBrush) {
+        DeleteObject(crossBrush);
+    }
+    if (dotBits) {
+        DeleteObject(dotBits);
+    }
+    trailBrush = crossBrush = NULL;
+    dotBits = NULL;
     pictureFree(&scene);
     pictureFree(&base);
     pictureFree(&knob);
@@ -1096,23 +1117,23 @@ static int createAll(HWND w)
     ok = ok && pictureMake(&base, screen, CreateCompatibleBitmap(screen, clientW, clientH));
     if (colors == 16) {
         trailBrush = CreateSolidBrush(RGB(192, 192, 192));
-        ownTrailBrush = trailBrush != NULL;
+        crossBrush = CreateSolidBrush(RGB(128, 128, 128));
     } else {
-        trailBrush = GetStockObject(GRAY_BRUSH);
+        trailBrush = dotBrush();
+        crossBrush = dotBrush();
     }
-    ok = ok && trailBrush != NULL;
+    ok = ok && trailBrush != NULL && crossBrush != NULL;
     ok = ok && pictureMake(&knob, screen, loadPicture(knobId));
     ok = ok && pictureMake(&lampOn, screen, loadPicture(onId));
     ok = ok && pictureMake(&lampOff, screen, loadPicture(offId));
     ReleaseDC(NULL, screen);
     if (!ok) {
-        MessageBox(w, "EXJOY is short of memory. Close a few programs and start it again.",
+        MessageBox(w, "EXJOY is short\nof memory. Close\na few programs\nand try again.",
                    "EXJOY", MB_OK);
         return 0;
     }
     if (!makeButtons(w) || !SetTimer(w, TIMER_ID, TICK_MS, NULL)) {
-        MessageBox(w, "EXJOY could not make its buttons or timer. "
-                      "Close a few programs and try again.", "EXJOY", MB_OK);
+        MessageBox(w, "EXJOY could not\nmake its buttons\nor timer. Close\na few programs\nand try again.", "EXJOY", MB_OK);
         return 0;
     }
     addAboutItem(w);
@@ -1129,10 +1150,9 @@ static int createAll(HWND w)
 
 static void aboutBox(HWND w)
 {
-    MessageBox(w, "EXJOY 2.0 for the Tandy 1000 EX.\r\n"
-                  "Numbers are loop counts at this machine speed. "
-                  "A reading does not prove that a stick is plugged in.",
-               "About EXJOY", MB_OK);
+    box(instance, w, "EXJOY 2.0 for the Tandy 1000 EX\n\n"
+        "Numbers are loop counts at this machine speed. "
+        "A reading does not prove that a stick is plugged in.", "About", BOX_OK);
 }
 
 /* ---------- window ---------- */
@@ -1254,8 +1274,7 @@ int PASCAL WinMain(HINSTANCE inst, HINSTANCE previous, LPSTR cmd, int show)
         return 0;
     }
     if (GetWinFlags() & WF_PMODE) {
-        MessageBox(NULL, "EXJOY needs real mode. Start Windows with WIN /R, "
-                         "then run EXJOY again.", "EXJOY", MB_OK);
+        MessageBox(NULL, "EXJOY needs real\nmode. Start with\nWIN /R and run\nEXJOY again.", "EXJOY", MB_OK);
         return 1;
     }
     instance = inst;
@@ -1272,8 +1291,7 @@ int PASCAL WinMain(HINSTANCE inst, HINSTANCE previous, LPSTR cmd, int show)
     wc.lpszMenuName = NULL;
     wc.lpszClassName = "TandyEXJOY";
     if (!RegisterClass(&wc)) {
-        MessageBox(NULL, "EXJOY could not register its window. "
-                         "Close a few programs and try again.", "EXJOY", MB_OK);
+        MessageBox(NULL, "EXJOY could not\nopen its window.\nClose a few\nprograms and\ntry again.", "EXJOY", MB_OK);
         return 2;
     }
     r.left = 0;

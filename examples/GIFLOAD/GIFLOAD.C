@@ -22,7 +22,7 @@
 #define PATHLEN 128
 #define STRIP_BYTES 6144
 #define REVEAL_PIXELS 1280
-#define REVEAL_MS 60
+#define REVEAL_MS 55    /* one clock tick. Windows 3.0 rounds up: 60 would be 110 */
 #define BAR_SET (WM_USER + 1)
 #define REVEAL_TIMER 1
 #define WIDE_MIN 240

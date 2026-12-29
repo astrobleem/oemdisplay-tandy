@@ -42,6 +42,7 @@ static GAME g;
 static HDC sheetDC, tableDC, foodDC;
 static HBITMAP sheetBmp, tableBmp, foodBmp;
 static HBRUSH lineBrush, edgeBrush;
+static HBITMAP dotBits;
 static HPEN rimPen, ringPen;
 static HCURSOR idleCursor, downCursor;
 static const int (*cells)[4];
@@ -601,16 +602,24 @@ static HCURSOR makecursor(int down)
 {
     static unsigned char keep[128], flip[128];
     int w = GetSystemMetrics(SM_CXCURSOR), h = GetSystemMetrics(SM_CYCURSOR);
-    int x, y, at;
+    const unsigned long *a = swatAnd[wide][down], *b = swatXor[wide][down];
+    int x, y, at, hotx = swatHotX[wide], hoty = SWAT_HOT_Y;
 
     if (w < 16 || w > 32 || h < 16 || h > 32 || (w & 7)) return LoadCursor(NULL, IDC_CROSS);
+    if (h < 32) {                       /* the Tandy and CGA drivers: 32x16 */
+        a = swatAnd16[wide][down];
+        b = swatXor16[wide][down];
+        hotx = swatHotX16[wide];
+        hoty = SWAT_HOT_Y16;
+        h = 16;
+    }
     for (y = 0; y < h; y++)
         for (x = 0; x < w; x += 8) {
             at = y * (w / 8) + x / 8;
-            keep[at] = (unsigned char)(swatAnd[wide][down][y] >> (24 - x));
-            flip[at] = (unsigned char)(swatXor[wide][down][y] >> (24 - x));
+            keep[at] = (unsigned char)(a[y] >> (24 - x));
+            flip[at] = (unsigned char)(b[y] >> (24 - x));
         }
-    return CreateCursor(inst, swatHotX[wide], SWAT_HOT_Y, w, h, (LPSTR)keep, (LPSTR)flip);
+    return CreateCursor(inst, hotx, hoty, w, h, (LPSTR)keep, (LPSTR)flip);
 }
 
 static HDC memory(HDC screen, HBITMAP *bmp, int w, int h)
@@ -620,6 +629,16 @@ static HDC memory(HDC screen, HBITMAP *bmp, int w, int h)
     if (w) *bmp = CreateCompatibleBitmap(screen, w, h);
     if (dc && *bmp) SelectObject(dc, *bmp);
     return dc;
+}
+
+/* Gray dots. The Tandy drivers for 2 and 4 colors have no gray and draw a gray brush in white. */
+static HBRUSH dotBrush(void)
+{
+    static const unsigned short dots[8] = {0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55};
+
+    if (!dotBits)
+        dotBits = CreateBitmap(8, 8, 1, 1, (LPSTR)dots);
+    return dotBits ? CreatePatternBrush(dotBits) : NULL;
 }
 
 static int setup(HWND w)
@@ -635,8 +654,8 @@ static int setup(HWND w)
     tableDC = memory(screen, &tableBmp, cw, ch);
     foodDC = memory(screen, &foodBmp, NFOOD * cells[CELL_BURGER][2], FOOD_H);
     ReleaseDC(w, screen);
-    /* Light red squares; a gray dither where there is only black and white. */
-    lineBrush = colors == 2 ? GetStockObject(GRAY_BRUSH)
+    /* Light red squares, or dots where there is only black and white. */
+    lineBrush = colors == 2 ? dotBrush()
               : CreateSolidBrush(wide == 1 && colors == 4 ? RGB(255, 0, 255) : RGB(255, 0, 0));
     edgeBrush = CreateSolidBrush(colors > 4 ? RGB(128, 128, 0) : RGB(0, 0, 0));
     rimPen = CreatePen(PS_SOLID, 1, colors > 4 ? RGB(128, 128, 128) : RGB(0, 0, 0));
@@ -675,7 +694,8 @@ static void cleanup(HWND w)
     if (sheetBmp) DeleteObject(sheetBmp);
     if (tableBmp) DeleteObject(tableBmp);
     if (foodBmp) DeleteObject(foodBmp);
-    if (lineBrush && colors != 2) DeleteObject(lineBrush);
+    if (lineBrush) DeleteObject(lineBrush);
+    if (dotBits) DeleteObject(dotBits);
     if (edgeBrush) DeleteObject(edgeBrush);
     if (rimPen) DeleteObject(rimPen);
     if (ringPen) DeleteObject(ringPen);
@@ -804,7 +824,7 @@ int PASCAL WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR cmd, int show)
     y = (GetSystemMetrics(SM_CYSCREEN) - r.bottom) / 2;
     w = CreateWindow("TandyFlySwat", title, style, x < 0 ? 0 : x, y < 0 ? 0 : y, r.right, r.bottom, NULL, NULL, instance, NULL);
     if (!w) {
-        MessageBox(NULL, "Fly Swat needs more memory. Close a program and try again.", title, MB_OK);
+        MessageBox(NULL, "Fly Swat needs\nmore memory.\nClose a program\nand try again.", title, MB_OK);
         return 2;
     }
     ShowWindow(w, show);

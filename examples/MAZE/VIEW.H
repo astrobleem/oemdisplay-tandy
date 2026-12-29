@@ -136,7 +136,8 @@ static int makeshades(void)
     mix(SH_TEXT, C_WHITE, C_WHITE, 16);
     mix(SH_FRAME, C_LIGHT, C_LIGHT, 16);
     if (brick) {
-        mix(SH_FLOOR, C_LIGHT, C_LIGHT, 16);
+        k = solidcol(C_DARK) ? C_DARK : C_LIGHT;    /* level 5 has light gray walls */
+        mix(SH_FLOOR, k, k, 16);
         mix(SH_MARK, C_WHITE, C_WHITE, 16);          /* chalk            */
         mix(SH_SKY, C_NAVY, C_NAVY, 16);
         mix(SH_DUSK, C_NAVY, C_DUSK, 8);
