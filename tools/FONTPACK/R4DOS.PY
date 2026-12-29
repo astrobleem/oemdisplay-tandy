@@ -99,7 +99,9 @@ class Bench:
     def __init__(self, a):
         self.a, self.out = a, a.out
         a.out.mkdir(parents=True, exist_ok=False)
-        with zipfile.ZipFile(a.packet/'WXTEXR4.ZIP') as z:
+        packets = list(a.packet.glob('WXTEX*.ZIP'))
+        require(len(packets) == 1, 'Expected one WXTEX*.ZIP in '+str(a.packet))
+        with zipfile.ZipFile(packets[0]) as z:
             self.packet = {n: z.read(n) for n in z.namelist()}
         with zipfile.ZipFile(HERE/'BIN/WINXT.ZIP') as z:
             self.grabber = z.read('WINXT/CGA.GR2')
@@ -397,7 +399,7 @@ def tests(b):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--packet', type=Path, required=True, help='EXR4.PY output directory after pack')
+    p.add_argument('--packet', type=Path, required=True, help='output directory of EXR4.PY pack or of EXAPPS.PY')
     p.add_argument('--watcom', type=Path, required=True, help='Open Watcom 1.9 for Linux')
     p.add_argument('--lock', type=Path, required=True, help='shared emulator lock file')
     p.add_argument('--out', type=Path, required=True, help='fresh work directory')

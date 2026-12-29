@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Independent Pillow pixel oracle plus grammar/LZW corruption tests."""
+"""Check the GIF decoder on a development computer against Pillow.
+
+  gcc -DHOSTCLI -o gif examples/GIFLOAD/GIFCORE.C
+  python3 -B examples/GIFLOAD/TESTHOST.PY --exe ./gif --out NEW-DIR
+
+Every pixel of every output mode is compared, and damaged or unsupported files must be
+refused without leaving a file behind.
+"""
 import argparse, json, random, struct, subprocess, tempfile
 from pathlib import Path
 from PIL import Image
@@ -82,4 +89,59 @@ run('SHORTPIX',literal(3,2,[0,1,2]),False)
 run('LONGPIX',literal(3,2,[0]*7),False)
 run('BADPAL',literal(3,2,[0,1,2,3,4,1],mincode=3),False)
 run('CAP',base+b'\0'*262144,False)
+# Dither, header facts and cancel, through the host driver's extra switches.
+from PIL import ImageStat
+DUCK=Path(__file__).resolve().parent/'SAMPLE'/'DUCK.GIF'
+def hostrun(args):
+ return subprocess.run([a.exe]+args,capture_output=True,timeout=60)
+def lum(im):return ImageStat.Stat(im.convert('L')).mean[0]
+def blockerr(im):
+ g=im.convert('L');sg=src.convert('L');tot=0.0;n=0
+ for by in range(0,200,8):
+  for bx in range(0,320,8):
+   box=(bx,by,bx+8,by+8);tot+=abs(ImageStat.Stat(g.crop(box)).mean[0]-ImageStat.Stat(sg.crop(box)).mean[0]);n+=1
+ return tot/n
+src=Image.open(DUCK).convert('RGB');srclum=lum(src)
+for mode in (2,4):
+ plain=a.out/('DPLAIN%d.BMP'%mode);dith=a.out/('DDITH%d.BMP'%mode)
+ for p_ in (plain,dith):p_.unlink(missing_ok=True)
+ r1=hostrun([str(DUCK),str(plain),str(mode)]);r2=hostrun([str(DUCK),str(dith),str(mode),'d'])
+ assert r1.returncode==0 and r2.returncode==0,(mode,r1.stderr,r2.stderr)
+ pl=Image.open(plain).convert('RGB');dl=Image.open(dith).convert('RGB')
+ assert pl.tobytes()!=dl.tobytes(),(mode,'dither changes nothing')
+ allowed=set(PAL[mode]);assert set(dl.getdata())<=allowed,(mode,'dither used a color outside the palette')
+ dm=abs(lum(dl)-srclum);pm=abs(lum(pl)-srclum)
+ assert dm<=10,(mode,'overall tone',round(dm,2))
+ db=blockerr(dl);pb=blockerr(pl)
+ assert db<pb,(mode,'local tone',round(db,2),round(pb,2))
+ checks.append({'name':'DUCK dither','mode':mode,'valid':True,'diagnostic':'overall tone error %.2f; 8x8 block error %.2f (plain %.2f)'%(dm,db,pb)})
+def gifhead(data):
+ w,h=struct.unpack('<HH',data[6:10]);packed=data[10];i=13;colors=0
+ if packed&0x80:colors=2**((packed&7)+1);i+=3*colors
+ while data[i]==0x21:
+  i+=2
+  while data[i]:i+=data[i]+1
+  i+=1
+ assert data[i]==0x2C,'no image descriptor'
+ flags=data[i+9]
+ if flags&0x80:colors=2**((flags&7)+1)
+ return w,h,colors,1 if flags&0x40 else 0
+for name,path in [('DUCK',DUCK),('TEST',Path(__file__).resolve().parent/'SAMPLE'/'TEST.GIF'),('INTER9',a.out/'I901.GIF')]:
+ data=path.read_bytes();w,h,colors,il=gifhead(data)
+ r=hostrun(['-i',str(path)]);got=r.stdout.decode().split()
+ assert r.returncode==0 and got[:4]==[str(w),str(h),str(colors),str(il)] and got[4]=='OK',(name,got,(w,h,colors,il))
+ assert Image.open(path).size==(w,h)
+ checks.append({'name':name+' header','mode':0,'valid':True,'diagnostic':' '.join(got)})
+two=a.out/'TWOFRAME.GIF'
+fr=[Image.new('P',(8,8),0),Image.new('P',(8,8),0)];fr[1].putdata([(x+y)%2 for y in range(8) for x in range(8)]);fr[0].save(two,save_all=True,append_images=fr[1:])
+twoout=a.out/'TWOFRAME16.BMP';twoout.unlink(missing_ok=True)
+r=hostrun([str(two),str(twoout),'16'])
+assert r.returncode!=0 and r.stderr.strip() and not twoout.exists(),('two frames',r.returncode,r.stderr)
+checks.append({'name':'TWOFRAME animated file refused','mode':16,'valid':False,'diagnostic':r.stderr.decode().strip()})
+cancel=a.out/'CANCEL16.BMP';cancel.unlink(missing_ok=True)
+r=hostrun([str(DUCK),str(cancel),'16','x'])
+assert r.returncode!=0 and b'Cancelled' in r.stderr and not cancel.exists(),('cancel',r.returncode,r.stderr)
+checks.append({'name':'DUCK cancel at 0 per cent','mode':16,'valid':False,'diagnostic':r.stderr.decode().strip()})
+r=hostrun([str(DUCK),str(cancel),'16'])
+assert r.returncode==0 and cancel.exists(),'normal run after cancel'
 (a.out/'RESULT.JSON').write_text(json.dumps({'passed':len(checks),'checks':checks},indent=2));print('PASS',len(checks))

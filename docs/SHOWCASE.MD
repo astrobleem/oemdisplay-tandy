@@ -116,7 +116,7 @@ RC6 supplies original XT Pixels System, Fixed and OEM fonts with the inspected W
 
 ## Apps, input and sound
 
-The vertical-pan test keeps cursor shape and click targets aligned as the view moves; its keyboard shortcuts and edge-dwell controls are listed in [PAN.MD](PAN.MD). Small Windows apps provide more examples: [Tandy Maze](../examples/MAZE/GAME/README.MD), [Tandinator](../examples/TANDINAT/README.MD), [Pinball](../examples/PINBALL/README.MD), [Starfield](../experiments/VISPART2/README.MD) and [Matrix](../experiments/VISPART1/README.MD).
+The vertical-pan test keeps cursor shape and click targets aligned as the view moves; its keyboard shortcuts and edge-dwell controls are listed in [PAN.MD](PAN.MD). Small Windows apps provide more examples: [Tandy Maze](../examples/MAZE/README.MD), [Tandinator](../examples/TANDINAT/README.MD), [Pinball](../examples/PINBALL/README.MD), [Starfield](../experiments/VISPART2/README.MD) and [Matrix](../experiments/VISPART1/README.MD).
 
 Owner-reported input highlights include mouse-wheel scrolling in Program
 Manager, File Manager and Notepad on a real Tandy 1000 EX, plus Hold opening

@@ -20,5 +20,35 @@ int main(void){unsigned char r[512];unsigned t[4],a,i,b;JOY_SAMPLE s;JOY_CAL c;u
  CHECK(joy_normal(&c,4,50)==-1);memset(r,255,512);joy_decode(r,512,&s);joy_track(&c,&s);CHECK(c.low[0]==10&&c.high[0]==90);joy_center(&c,&s);CHECK(c.centered==0);CHECK(c.center[0]==0);
  /* First low is latched: a later noisy high does not extend the value. */
  memset(r,255,512);r[20]&=254;joy_decode(r,512,&s);CHECK(s.axis[0]==20&&s.timed==1&&s.timeout==14);
- printf("PASS %u checks: independent synthetic pulse/timeout/button/calibration tests\n",checks);return 0;
+ {JOY_CAL k;JOY_TRAIL tr;JOY_SAMPLE q;int last,v;unsigned raw;
+  /* joy_pos, uncalibrated: raw counts over the burst, timeout reads as the middle. */
+  joy_reset(&k);CHECK(joy_pos(&k,0,0)==0);CHECK(joy_pos(&k,0,256)==50);CHECK(joy_pos(&k,0,511)==99);
+  CHECK(joy_pos(&k,0,512)==50);CHECK(joy_pos(&k,0,2000)==50);
+  last=-1;for(raw=0;raw<512;raw++){v=joy_pos(&k,2,raw);CHECK(v>=0&&v<=100);CHECK(v>=last);last=v;}
+  /* joy_ready and joy_pos, calibrated: center 50 and range 10..90. */
+  joy_reset(&k);for(a=0;a<4;a++){t[a]=50;}burst(r,t,0);joy_decode(r,512,&q);joy_track(&k,&q);joy_center(&k,&q);
+  CHECK(joy_ready(&k)==0);
+  for(a=0;a<4;a++){t[a]=10;}burst(r,t,0);joy_decode(r,512,&q);joy_track(&k,&q);
+  for(a=0;a<4;a++){t[a]=90;}burst(r,t,0);joy_decode(r,512,&q);joy_track(&k,&q);
+  CHECK(joy_ready(&k)==1);
+  for(a=0;a<4;a++){CHECK(joy_pos(&k,a,10)==0);CHECK(joy_pos(&k,a,50)==50);CHECK(joy_pos(&k,a,90)==100);CHECK(joy_pos(&k,a,512)==50);CHECK(joy_pos(&k,a,10)==joy_normal(&k,a,10));}
+  /* A center outside the measured range is not ready. */
+  joy_reset(&k);for(a=0;a<4;a++){t[a]=95;}burst(r,t,0);joy_decode(r,512,&q);joy_track(&k,&q);joy_center(&k,&q);
+  for(a=0;a<4;a++){t[a]=10;}burst(r,t,0);joy_decode(r,512,&q);joy_track(&k,&q);
+  for(a=0;a<4;a++){t[a]=90;}burst(r,t,0);joy_decode(r,512,&q);joy_track(&k,&q);
+  CHECK(joy_ready(&k)==0);
+  joy_reset(&k);CHECK(joy_ready(&k)==0);
+  /* joy_to_px and joy_span: 0 maps to 0, 100 to span-1, rounding to nearest, clamped. */
+  CHECK(joy_to_px(0,92)==0);CHECK(joy_to_px(100,92)==91);CHECK(joy_to_px(100,10)==9);
+  CHECK(joy_to_px(-5,10)==0);CHECK(joy_to_px(200,10)==9);CHECK(joy_to_px(50,11)==5);CHECK(joy_to_px(50,12)==6);
+  last=-1;for(v=0;v<=100;v++){int px=joy_to_px(v,75);CHECK(px>=0&&px<=74);CHECK(px>=last);last=px;}
+  CHECK(joy_span(0,92)==0);CHECK(joy_span(100,92)==92);CHECK(joy_span(10,92)==9);CHECK(joy_span(50,75)==38);
+  /* joy_trail_add: the box grows only when a point lies outside it. */
+  joy_trail_reset(&tr);CHECK(tr.any==0);
+  CHECK(joy_trail_add(&tr,50,50)==1);CHECK(joy_trail_add(&tr,50,50)==0);CHECK(joy_trail_add(&tr,60,50)==1);
+  CHECK(joy_trail_add(&tr,55,50)==0);CHECK(joy_trail_add(&tr,40,70)==1);
+  CHECK(tr.left==40&&tr.right==60&&tr.top==50&&tr.bottom==70&&tr.any==1);
+  joy_trail_reset(&tr);CHECK(tr.any==0);
+ }
+ printf("PASS %u checks: synthetic pulse/timeout/button/calibration, joy_pos, joy_ready, joy_to_px, joy_span, trail growth\n",checks);return 0;
 }

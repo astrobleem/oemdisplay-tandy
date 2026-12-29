@@ -36,10 +36,10 @@ The repository already has useful but narrower work:
   records a manual NE inspection for the shell example.
 - [`examples/TSHELL/DOS/NEWWIN.TXT`](../../examples/TSHELL/DOS/NEWWIN.TXT)
   preserves a loader failure and recovery diagnostic.
-- [`examples/FILEDROP/SOURCE/RUNTEST.PY`](../../examples/FILEDROP/SOURCE/RUNTEST.PY)
+- [`examples/FILEDROP/SOURCE/RUNTEST.PY`](https://github.com/astrobleem/oemdisplay-tandy/blob/a6bd25e451d0679fbb2aa7741b647a223358ee3e/examples/FILEDROP/SOURCE/RUNTEST.PY)
   exercises the cross-drive, read-only file-drop path in a cloned guest.
-- [`examples/COMMDLG/SOURCE/RUNTEST.PY`](../../examples/COMMDLG/SOURCE/RUNTEST.PY)
-  and [`examples/COMMDLG/TESTS/BUILD.PY`](../../examples/COMMDLG/TESTS/BUILD.PY)
+- [`examples/COMMDLG/SOURCE/RUNTEST.PY`](https://github.com/astrobleem/oemdisplay-tandy/blob/a6bd25e451d0679fbb2aa7741b647a223358ee3e/examples/COMMDLG/SOURCE/RUNTEST.PY)
+  and [`examples/COMMDLG/TESTS/BUILD.PY`](https://github.com/astrobleem/oemdisplay-tandy/blob/a6bd25e451d0679fbb2aa7741b647a223358ee3e/examples/COMMDLG/TESTS/BUILD.PY)
   cover the common-dialog experiment.
 - [`examples/TSHELL/TESTS/RUNHOST.PY`](../../examples/TSHELL/TESTS/RUNHOST.PY)
   and `GRPTEST.PY` cover host-side shell checks.

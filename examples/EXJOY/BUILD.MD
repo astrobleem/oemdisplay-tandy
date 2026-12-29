@@ -1,52 +1,52 @@
 BUILDING EXJOY
-The binary was built using existing Microsoft C 6.00A, MASM 5.10, and
-Segmented Executable Linker 5.01.17 tools. Tools, Windows, and SDK libraries
-are not included. Use your licensed period toolchain.
 
-DOS build layout:
+The program was built with Microsoft C 6.00A, MASM 5.10 and the Segmented
+Executable Linker 5.01.17. Tools, Windows and SDK libraries are not included.
+Use your licensed period toolchain.
+
+Build with the shared example tool (it runs BUILD.BAT in DOSBox-X, then binds
+EXJOY.RC: the icon and the three bitmaps of each screen size):
+
+python3 -B tools/EXLAB/BUILD.PY examples/EXJOY --toolchain TOOLS --watcom OW19 --lock EMU.LOCK --out NEW-DIR
+
+TOOLS holds the period tools (BIN, INCLUDE, LIB, DDK/286/INC). OW19 is Open
+Watcom 1.9, used only for its resource compiler. The output folder must be new.
+
+DOS build layout, as BUILD.BAT expects it:
 C:\BIN      CL.EXE, compiler passes, MASM.EXE, LINK4.EXE
 C:\INCLUDE  C runtime headers
 C:\DDK\286\INC  Windows headers
 C:\LIB      SLIBCEW.LIB, LIBW.LIB
-D:\         all files from SOURCE
+D:\         the source files
 
-Run D:\BUILD.BAT inside a disposable DOS environment. It selects /G0 /Gw
-/AS /W3 /Od, assembles 8086 instructions, and creates EXJOY.EXE and EXJOY.MAP.
-The output log must end in PASS. Do not replace your working Windows files.
+BUILD.BAT compiles with /nologo /c /G0 /Gw /Gs /AS /W3 /Os, assembles JOYCAP.ASM
+with MASM /Mx, links with LINK4 /MAP /NOE /NOD @EXJOY.RSP and prints PASS or FAIL
+into BUILD.LOG. The build is accepted only when the log ends in PASS.
 
-Optional Linux orchestration (DOSBox-X must already be installed):
-python3 BUILD.PY --dosbox /path/to/dosbox-x --repo /period/toolchain --out /new/build-directory
-The output directory must not already exist. The repository is only used
-as the toolchain source; outputs go to the separate D: directory.
+Host logic tests (modern compiler, no Windows):
+python3 -B RUNHOST.PY
+RUNHOST.PY compiles HOSTTEST.C with JOYCORE.C using cc -std=c89 -pedantic -Wall
+-Wextra -Werror -fsanitize=address,undefined, runs the result in a scratch folder
+and prints PASS. LeakSanitizer is turned off (ASAN_OPTIONS=detect_leaks=0).
 
-Independent modern-host logic tests:
-cc -std=c89 -pedantic -Wall -Wextra -Werror -fsanitize=address,undefined -g -x c HOSTTEST.C -x c JOYCORE.C -o hosttest
-ASAN_OPTIONS=detect_leaks=0 ./hosttest
-LeakSanitizer was unavailable under the sandbox's tracing; ASan/UBSan were
-used with leak detection disabled. No dynamic allocation is used by core.
+Capture and decode checks on the built program:
+python3 CAPTEST.PY EXJOY.EXE
+python3 AUDIT.PY EXJOY.EXE
+CAPTEST runs the exact JOYCAP bytes in a small explicit instruction model with
+simulated I/O: 128 cases, one OUT, 512 IN at 0201h. It is not an emulator or a
+hardware timing test. AUDIT follows direct control flow from the entry and the
+public symbols, excluding the Microsoft runtime __wflags word. It reports indirect
+branch sites and I/O instructions; imported Windows routines are outside the audit.
 
-python3 CAPTEST.PY /new/build-directory/EXJOY.EXE
-python3 AUDIT.PY /new/build-directory/EXJOY.EXE
-CAPTEST executes the exact capture bytes in a small explicit instruction
-model with simulated I/O. It is not a general emulator or hardware test.
-AUDIT follows direct control flow from entry/public code symbols, excluding
-the Microsoft runtime's __wflags data word. It lists indirect boundaries;
-imported Windows routines are outside the audit.
-
-Native UI test harness, using YOUR OWN expendable Windows guest copy:
-python3 TESTWIN.PY --guest /existing/fixture --out /new/test-directory --build /new/build-directory --dosbox /path/to/dosbox-x --capture
-The harness clones its fixture, never edits the original, starts win /r,
-uses /test, and verifies EXJOY.LOG plus the return-to-DOS marker. It expects
-the existing fixture's C:\TANDY88\RESERVE helper and configured display.
-For a bounded I/O no-device-path check add --arg /porttest. Joystick
-emulation is disabled in the supplied harness. No forced interrupts or
-emulated joystick motion are injected. Never aim the harness at a mounted
-physical CF card or use its QA switches in a valuable Windows session.
+Not included: the old TESTWIN.PY harness and the old BUILD.PY. TESTWIN drove the
+removed /test and /porttest modes, and BUILD.PY copied files without the resources,
+so the tools/EXLAB route above replaces both.
 
 REUSABLE READER
 JOYCAP.ASM: near C-callable fixed port capture into a 512-byte buffer.
-JOYCORE.C/H: decode, range tracking, manual center, optional normalization.
+JOYCORE.C/H: decode, range tracking, manual center, normalization, field
+positions, readiness test and trail bounds. No Windows calls.
 The raw buffer must be a valid near pointer in the caller's DS (small-model
 application). Never call the reader from a timer interrupt or IRQ handler.
-Use a normal application message/timer callback at low cadence. Do not
+Use a normal application message or timer callback at low cadence. Do not
 reinterpret a timeout or a valid pulse as reliable physical presence.

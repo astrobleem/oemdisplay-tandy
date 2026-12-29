@@ -284,3 +284,4 @@ src/tandysw/CURCHK.PY -text
 src/tandysw/TEXTSPAN.PY -text
 src/tandysw/TEXTCHK.PY -text
 src/tandysw/TPACK.PY -text
+examples/PINBALL/* -text

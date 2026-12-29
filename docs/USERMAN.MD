@@ -37,7 +37,7 @@ a group to refresh its contents. Existing groups are read-only to the shell.
 | **Programs** | Reads existing Program Manager groups, preserving arguments and working directories. It also lists the bundled entries in `TSHELL.INI`: Matrix, Cube, Starfield, About Windows XT, Pinball, Toilet Paper, Ovals, Tandinator, Eyes and GIF to BMP. An entry appears only when its program file exists, so the last three are absent from the WXTEXR4.ZIP folder. |
 | **My Computer** | Opens a file browser inside TSHELL. Choose a file there and it launches from its folder. It does not open File Manager. |
 | **Run → Browse** | Chooses an executable and launches it from its folder. Type DOS short paths in Run. |
-| **System** | Opens About This Tandy and screen-saver settings. |
+| **System** | Opens About This XT (About This Tandy in WXTEXR4.ZIP) and screen-saver settings. |
 | **Clock** | Double-click for Clock/Calendar; right-click to adjust date and time. |
 | **Exit Windows** | Confirms exit and lets apps ask about unsaved work. Hold Shift while selecting Exit to skip its chime. Enter or Escape initially cancels; E selects Exit. |
 
@@ -104,20 +104,19 @@ MIDI synthesizer.
 
 ## Games and utilities
 
-The desktop bundle includes Pinball, About and the Cube, Starfield, Matrix
+The desktop bundle includes Pinball, About This XT and the Cube, Starfield, Matrix
 and Ovals screen savers. Other apps have their own download and guide.
 
 | App | What to try |
 | --- | --- |
-| [Pinball](../examples/PINBALL/README.MD) | Hold and release Space to shoot; A and L work the left and right flippers; P pauses; S turns sound on or off. |
-| [Cookie Clicker](../examples/COOKIE/README.MD) | Click or press Space, buy upgrades, save and load. Fits 160×200. |
-| [Fly Swat](../examples/SWAT/README.MD) | Mouse-controlled fly hunting, pause/restart, windowed and fullscreen paths. |
-| [Maze](../examples/MAZE/GAME/README.MD) | A separate first-person maze game. |
+| [Wonderland Royal Pinball](../examples/PINBALL/README.MD) | Space starts; hold and release it to shoot; A and L or the arrow keys work the flippers; P pauses; S turns sound on or off. WXTEXR4.ZIP still has the earlier Pinball. |
+| [Cookie 2](../examples/COOKIE2/README.MD) | Click or press Space, catch golden cookies, buy upgrades, save and load. |
+| [Fly Swat](../examples/SWAT/README.MD) | Keep the flies off the picnic with a swatter. Four kinds, combos, rounds, a best score. |
+| [Maze](../examples/MAZE/README.MD) | A walk through a brick maze at night. The map fills in as you go; the moon is in the north. |
 | [Tandinator](../examples/TANDINAT/README.MD) | Character guessing; [0.3.8](../experiments/TANDI11/README.MD) is a separate experimental packet. |
-| [Green hill wallpaper](../examples/HILLS/README.TXT) | Native landscapes for the 160/320-pixel sixteen-color modes. |
-| [XTEyes](../examples/XTEYES/README.TXT) / [Slosh](../examples/SLOSH/README.MD) | Pointer-following eyes and a tiny moving water surface. |
-| [GIFLOAD](../examples/GIFLOAD/README.TXT) | Converts supported static GIFs to new palette-mapped BMPs for Paintbrush. |
-| [App-local dialogs](../examples/COMMDLG/README.TXT) / [FileDrop](../examples/FILEDROP/README.TXT) | Demo-specific file dialogs and path-name transfer. |
+| [Wallpapers](../examples/HILLS/README.MD) | Five scenes for every Tandy screen mode and a chooser. |
+| [XTEyes](../examples/XTEYES/README.MD) / [Slosh](../examples/SLOSH/README.MD) | Eyes that follow the pointer, and a fish tank you can shake. |
+| [GIFLOAD](../examples/GIFLOAD/README.MD) | Shows a GIF, saves it as a BMP for Paintbrush and makes it the wallpaper. |
 
 Stock Windows apps shown in captures, including Paintbrush, Notepad and File
 Manager, come from your own installation. The [TANDYLAB catalog](../examples/TANDYLAB/CATALOG.TXT)
