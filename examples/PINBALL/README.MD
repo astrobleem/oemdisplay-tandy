@@ -1,6 +1,6 @@
 # Wonderland Royal Pinball
 
-The pinball game that ships with Windows XT: the Queen of Hearts, Alice, the
+The pinball game for the next Windows XT package: the Queen of Hearts, Alice, the
 White Rabbit's pocket watch and a rabbit hole between the flippers.
 
 ![Wonderland Royal Pinball in 320x200 with 16 colors](SHOTS/320X16.PNG)

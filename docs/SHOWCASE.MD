@@ -10,6 +10,14 @@ Use [current downloads](DOWNLOADS.MD) for Windows XT and Minesweeper.
 Historical records remain in the [rc.7 notes](RELEASES/RC7.MD) and
 [rc.6 qualification](QUAL/RC6.MD).
 
+## The moving pictures on the front page
+
+[DESKTOP.GIF](PROMO/DESKTOP.GIF) and [SAVERS.GIF](PROMO/SAVERS.GIF), December 29, 2026: Windows 3.0 real mode in DOSBox-X,
+Tandy 320x200x16 driver, 60,000 cycles per millisecond, which is much faster than an EX. The desktop is one session with
+Tandy Start, the Dusk wallpaper, Slosh and XTEyes together, enlarged twice. The other windows were recorded one at
+a time and placed around it. All of them run at the speed at which they were recorded, ten pictures a second. Only the title was
+added. The programs are the files in [examples](../examples/README.MD); Ovals and Cube are the ones in WXTEXR4.ZIP.
+
 ## Compact Tandy desktop and live width
 
 Windows 3.0 real mode in DOSBox-X, using the Tandy 16-color driver and the
@@ -47,8 +55,8 @@ scrolling or a physical-hardware capture.*
 
 ## Startup, desktop and colors
 
-The front page's startup, hill desktop, moon-and-stars shutdown and before/after
-color comparison retain the original visual tour. The four-color picture comes
+The front page's startup, moon-and-stars shutdown and before/after color
+comparison, and the hill desktop below, retain the original visual tour. The four-color picture comes
 from [the owner's earlier video](https://www.youtube.com/watch?v=yNisFBDLXos&t=1230s).
 It and the sixteen-color Paintbrush picture compare appearance in different
 modes, not performance. See the [original showcase/capture notes](PROMO/SHOWCASE.MD)
