@@ -3,11 +3,13 @@
 Programs for Windows 3.0 in real mode, on a PC with an 8088. They fit every Tandy screen mode, from 160x200 with 16
 colors to 640x200 in black and white (Tandinator starts at 320x200). Click a picture to read more.
 
+![Slosh, XTEyes, Pinball, Maze, Fly Swat, Cookie 2 and Ovals, moving](../docs/PROMO/DESKTOP.GIF)
+
 ## Games
 
 | | | |
 | --- | --- | --- |
-| <a href="PINBALL/README.MD"><img src="PINBALL/SHOTS/320X16.PNG" alt="Wonderland Royal Pinball" width="250"></a><br>**[Wonderland Royal Pinball](PINBALL/README.MD)**<br>Flippers, bumpers and a queen. Ships with Windows XT. | <a href="MAZE/README.MD"><img src="MAZE/SHOTS/320X16.PNG" alt="Maze" width="250"></a><br>**[Maze](MAZE/README.MD)**<br>A brick maze at night. Behind the door the sun is shining. Also a screen saver. | <a href="SWAT/README.MD"><img src="SWAT/SHOTS/320X16.PNG" alt="Fly Swat" width="250"></a><br>**[Fly Swat](SWAT/README.MD)**<br>Keep the flies off the picnic. Mind the bee! |
+| <a href="PINBALL/README.MD"><img src="PINBALL/SHOTS/320X16.PNG" alt="Wonderland Royal Pinball" width="250"></a><br>**[Wonderland Royal Pinball](PINBALL/README.MD)**<br>Flippers, bumpers and a queen. Chosen for the next Windows XT package. | <a href="MAZE/README.MD"><img src="MAZE/SHOTS/320X16.PNG" alt="Maze" width="250"></a><br>**[Maze](MAZE/README.MD)**<br>A brick maze at night. Behind the door the sun is shining. Also a screen saver. | <a href="SWAT/README.MD"><img src="SWAT/SHOTS/320X16.PNG" alt="Fly Swat" width="250"></a><br>**[Fly Swat](SWAT/README.MD)**<br>Keep the flies off the picnic. Mind the bee! |
 | <a href="COOKIE2/README.MD"><img src="COOKIE2/SHOTS/320X16.PNG" alt="Cookie 2" width="250"></a><br>**[Cookie 2](COOKIE2/README.MD)**<br>One cookie, then a bakery, then a factory. | <a href="TANDINAT/README.MD"><img src="TANDINAT/SHOTS/320x200x16.PNG" alt="Tandinator" width="250"></a><br>**[Tandinator](TANDINAT/README.MD)**<br>Think of somebody. It guesses who. |  |
 
 ## Things for the desktop
@@ -24,6 +26,8 @@ colors to 640x200 in black and white (Tandinator starts at 320x200). Click a pic
 | <a href="TABOUT/README.MD"><img src="TABOUT/SHOTS/320X16.PNG" alt="About This XT" width="250"></a><br>**[About This XT](TABOUT/README.MD)**<br>What is in this computer, how fast it is, and what the screen can do. | <a href="GIFLOAD/README.MD"><img src="GIFLOAD/SHOTS/320X16.PNG" alt="GIF to BMP" width="250"></a><br>**[GIF to BMP](GIFLOAD/README.MD)**<br>See a GIF, save it for Paintbrush, make it the wallpaper. | <a href="EXJOY/README.MD"><img src="EXJOY/SHOTS/320X16.PNG" alt="Joysticks" width="250"></a><br>**[Joysticks](EXJOY/README.MD)**<br>Both sticks and all buttons, live, with calibration. |
 
 ## Screen savers
+
+![Matrix, Starfield, Ovals and Cube, moving](../docs/PROMO/SAVERS.GIF)
 
 | | | |
 | --- | --- | --- |
