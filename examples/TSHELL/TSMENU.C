@@ -409,7 +409,6 @@ void FAR TSMenuTrack(HMENU menu, int x, int y, HWND owner)
     row = tm.tmHeight + 1;
     screenW = GetSystemMetrics(SM_CXSCREEN);
     screenH = GetSystemMetrics(SM_CYSCREEN);
-    if (screenH > 200) screenH = 200;
     menuDC = CreateDC("DISPLAY", NULL, NULL, NULL);
     if (!menuDC) return;
     depth = 0; command = 0; quit = 0; suppressUp = 0; running = 1;
